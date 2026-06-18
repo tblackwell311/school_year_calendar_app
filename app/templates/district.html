@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ district['name'] }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1>{{ district['name'] }}</h1>
+    <div class="muted small">
+      <a href="{{ district['source_url'] }}" target="_blank" rel="noopener">
+        {{ district['source_url'] }}</a>
+    </div>
+  </div>
+  <form method="post"
+        action="{{ url_for('refresh_now', district_id=district['id']) }}">
+    <button class="btn" type="submit">↻ Refresh now</button>
+  </form>
+</div>
+
+{% if district['status'] and district['status'].startswith('error') %}
+  <div class="alert err">Last scan failed: {{ district['status'] }}</div>
+{% endif %}
+
+<section class="card subscribe">
+  <h2>Subscribe on your phone</h2>
+  <p>Tap this link on your iPhone or Android device and choose
+     <strong>Subscribe</strong>. Your calendar updates automatically each week.</p>
+  <p><a class="big-link" href="{{ webcal_url }}">{{ webcal_url }}</a></p>
+  <details>
+    <summary>How to subscribe (iPhone &amp; Android)</summary>
+    <ul>
+      <li><strong>iPhone / iPad:</strong> open the <code>webcal://</code> link
+        in Safari → <em>Subscribe</em>. Or Settings → Calendar → Accounts →
+        Add Account → Other → Add Subscribed Calendar, and paste the URL below.</li>
+      <li><strong>Android (Google Calendar):</strong> on a computer go to
+        Google Calendar → Other calendars → <em>From URL</em>, paste the
+        <code>https</code> link below. It syncs to your phone's Google Calendar.</li>
+    </ul>
+    <p class="muted small">Direct feed URL (https):<br>
+      <code>{{ feed_url }}</code></p>
+    <p><a href="{{ feed_url }}">Download a one-time .ics file</a>
+       (does not auto-update).</p>
+  </details>
+</section>
+
+<section>
+  <h2>Days school is not in session
+    <span class="muted">({{ day_count }} day{{ '' if day_count == 1 else 's' }})</span>
+  </h2>
+  {% if days %}
+  <table class="days">
+    <thead><tr><th>Date</th><th>Day</th><th>Reason</th></tr></thead>
+    <tbody>
+      {% for day, label in days.items() %}
+      <tr>
+        <td>{{ day.strftime('%b %d, %Y') }}</td>
+        <td class="muted">{{ day.strftime('%A') }}</td>
+        <td>{{ label }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">No no-school days found yet. Try “Refresh now”.</p>
+  {% endif %}
+</section>
+
+{% if changes %}
+<section>
+  <h2>Recent changes</h2>
+  <ul class="changes">
+    {% for c in changes %}
+    <li>
+      <strong>{{ c.ts }}</strong> — {{ c.summary }}
+      {% if c.added %}<div class="added">+ {{ c.added | join(', ') }}</div>{% endif %}
+      {% if c.removed %}<div class="removed">− {{ c.removed | join(', ') }}</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if in_session %}
+<section>
+  <details>
+    <summary class="muted">Entries detected but kept in the calendar as
+      in-session ({{ in_session | length }})</summary>
+    <ul class="muted small">
+      {% for e in in_session %}
+        <li>{{ e.label }} — {{ e.date_range_str() }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+</section>
+{% endif %}
+
+<form method="post" action="{{ url_for('delete', district_id=district['id']) }}"
+      onsubmit="return confirm('Remove this district?');">
+  <button class="btn danger" type="submit">Delete district</button>
+</form>
+{% endblock %}

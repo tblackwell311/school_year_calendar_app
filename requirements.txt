@@ -1,0 +1,13 @@
+# Core
+Flask>=3.0
+requests>=2.31
+pdfplumber>=0.11
+beautifulsoup4>=4.12
+icalendar>=5.0
+APScheduler>=3.10
+python-dotenv>=1.0
+
+# Optional: enables the Claude-powered extractor for arbitrary calendar
+# formats (HTML/PDF that the built-in heuristic parser can't handle).
+# Only used when ANTHROPIC_API_KEY is set. Safe to leave installed.
+anthropic>=0.40

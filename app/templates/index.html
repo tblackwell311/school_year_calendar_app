@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>School districts</h1>
+
+{% if not districts %}
+  <div class="empty">
+    <p>No districts yet.</p>
+    <a class="btn" href="{{ url_for('add_district') }}">Add your first district</a>
+  </div>
+{% else %}
+  <table class="districts">
+    <thead>
+      <tr><th>District</th><th>Status</th><th>Last checked</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for d in districts %}
+      <tr>
+        <td>
+          <a href="{{ url_for('district_detail', district_id=d['id']) }}">
+            {{ d['name'] }}
+          </a>
+          <div class="muted small">{{ d['source_url'] }}</div>
+        </td>
+        <td>
+          {% if d['status'] == 'ok' %}
+            <span class="badge ok">ok</span>
+          {% elif d['status'] and d['status'].startswith('error') %}
+            <span class="badge err" title="{{ d['status'] }}">error</span>
+          {% else %}
+            <span class="badge">{{ d['status'] or 'new' }}</span>
+          {% endif %}
+        </td>
+        <td class="muted small">{{ d['last_checked'] or '—' }}</td>
+        <td>
+          <a href="{{ url_for('district_detail', district_id=d['id']) }}">View →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

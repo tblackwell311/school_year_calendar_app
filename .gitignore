@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# App data (sqlite db, cached downloads)
+data/*.db
+data/*.sqlite3
+data/cache/
+*.log
+
+# Local secrets / config
+.env
+
+# OS
+.DS_Store

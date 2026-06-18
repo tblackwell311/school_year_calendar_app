@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Add district{% endblock %}
+{% block content %}
+<h1>Add a school district</h1>
+
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+<form method="post" class="card form">
+  <label>
+    District name
+    <input type="text" name="name" required
+           value="{{ form.get('name', '') }}"
+           placeholder="Shawnee Mission School District">
+  </label>
+
+  <label>
+    Calendar URL (the district's calendar page or PDF)
+    <input type="url" name="source_url" required
+           value="{{ form.get('source_url', '') }}"
+           placeholder="https://…/Calendar26-27.pdf">
+    <span class="muted small">A PDF or web page that lists the school-year
+      dates. The app extracts the days school is not in session.</span>
+  </label>
+
+  <label>
+    Time zone
+    <input type="text" name="timezone"
+           value="{{ form.get('timezone', default_tz) }}">
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="skip_weekends" checked>
+    Only include school weekdays (skip Saturdays/Sundays inside breaks)
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="include_partial">
+    Include partial days off (e.g. "No School for Pre-K only")
+  </label>
+
+  <button class="btn" type="submit">Add &amp; scan calendar</button>
+</form>
+{% endblock %}
