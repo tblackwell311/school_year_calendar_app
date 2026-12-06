@@ -111,7 +111,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b
 const KEY='escapePrison.v1';
 const fresh=()=>({lvl:1,str:0,spd:0,hp:0,reps:{str:0,spd:0,hp:0},best:1});
 let S=fresh(),god=false,owner=false;
-const keepOwner=()=>{const o=S.owner;return n=>{n.owner=o;return n}};
+const keepOwner=()=>{const o={owner:S.owner,cash:S.cash,jobs:S.jobs,car:S.car};return n=>Object.assign(n,o)};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lvl)S=Object.assign(fresh(),d)}catch(e){}
 owner=!!S.owner;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -477,7 +477,7 @@ function carMesh(col,police){
 }
 function startChase(free){
   if(!G)G={L:100,boss:false,parts:[],ko:0,over:false};G.free=!!free;G.over=false;H=null;TR=null;
-  const L=G.L,len=free?16000:7000,g=new T3.Group(),M=new T3.Matrix4(),q=new T3.Quaternion(),V=(x,y,z)=>new T3.Vector3(x,y,z);
+  const L=G.L,len=free?18500:7000,g=new T3.Group(),M=new T3.Matrix4(),q=new T3.Quaternion(),V=(x,y,z)=>new T3.Vector3(x,y,z);
   const gr=cTex(64,64,(c,w,h)=>noise(c,w,h,'#1c2a1b',.16));gr.repeat.set(80,30);plane(g,(len+4000)*PX,64,lam(gr),len/2*PX,-.08,6,0,-PI/2);
   const as=cTex(128,128,(c,w,h)=>noise(c,w,h,'#2e3033',.14));as.repeat.set((len+1200)/160,3);plane(g,(len+1200)*PX,10.6,lam(as),len/2*PX,0,6,0,-PI/2);
   bx(g,(len+1200)*PX,.7,.15,'#9aa0a6',len/2*PX,.35,.85);bx(g,(len+1200)*PX,.7,.15,'#9aa0a6',len/2*PX,.35,11.15);
@@ -492,9 +492,10 @@ function startChase(free){
   bx(g,1,7,40,wm(),-2,3.5,-19.3);bx(g,1,7,40,wm(),-2,3.5,31.3);bx(g,1,1.5,10.6,wm(),-2,6.25,6);
   plane(g,6,1.2,lam(TX.sign('STATE PRISON','#2a2d30','#f2c230')),-1.45,6.25,6,PI/2);
   for(const z of[-6,18])bx(g,.4,.4,.4,glow('#fff2c0'),-1.4,6.6,z);
-  // freedom: city limits and the town beyond
-  bx(g,.3,6,.3,'#555b61',len*PX,3,.6);bx(g,.3,6,.3,'#555b61',len*PX,3,11.4);
-  plane(g,10.8,1.6,lam(TX.sign('CITY LIMITS · FREEDOM','#1d6b38','#ffffff')),len*PX-.05,5.6,6,-PI/2);
+  // freedom: city limits and the town beyond (free drive has towns along the road instead)
+  if(free){buildTowns(g,len);bx(g,.6,3,10.6,'#9aa0a6',(len+60)*PX,1.5,6);plane(g,6,1.2,lam(TX.sign('ROAD ENDS','#b3261e','#ffffff')),(len+40)*PX,3.6,6,-PI/2)}
+  else{bx(g,.3,6,.3,'#555b61',len*PX,3,.6);bx(g,.3,6,.3,'#555b61',len*PX,3,11.4);
+  plane(g,10.8,1.6,lam(TX.sign('CITY LIMITS · FREEDOM','#1d6b38','#ffffff')),len*PX-.05,5.6,6,-PI/2)}
   for(let i=0;i<10;i++){const h=rnd(6,18);bx(g,rnd(5,9),h,rnd(5,9),i%2?'#2a2f3a':'#343a46',(len+300+i*160)*PX,h/2,i%2?-8:20)}
   // obstacles: stalled cars, concrete barriers, police roadblocks
   const obs=[],no=0;
@@ -508,28 +509,76 @@ function startChase(free){
   // the police that chase you
   const nc=free?0:5,pmax=900,pcs=[];
   for(let i=0;i<nc;i++){const m=carMesh(0,true);m.position.set(-400*PX,0,240*PX);g.add(m);pcs.push({x:-260-i*90,y:rnd(150,330),h:0,v:0,max:pmax*rnd(.93,1.05),cd:0,m,on:false,delay:1.2+i*.7})}
-  const car={x:240,y:240,h:0,v:0,hp:carMax(),cd:0,m:carMesh(CARCOL,false)};car.m.position.set(car.x*PX,0,car.y*PX);car.m.rotation.y=PI/2;g.add(car.m);
+  const car={x:240,y:240,h:0,v:0,hp:carMax(),cd:0,m:carMesh(carCol(),false)};hood.material=mat(carCol());car.m.position.set(car.x*PX,0,car.y*PX);car.m.rotation.y=PI/2;g.add(car.m);
   car.rect={x:car.x-86,y:car.y-38,w:172,h:76};obs.push(car.rect);
-  W={x0:-3000,x1:len+800,y0:40,y1:440,obs};
+  W={x0:free?-40:-3000,x1:free?len:len+800,y0:40,y1:440,obs};
   setWorld(g,14,115,0x0a1020);
   Object.assign(P,{x:90,y:240,a:0,pitch:0,la:0});
-  G.ch={len,car,pcs,t:0,near:false,steer:0,nitro:false,behind:0,nearD:1e9};G.parts=[];
+  G.ch={len,car,pcs,t:0,near:false,steer:0,nitro:false,behind:0,nearD:1e9,zone:-1,mission:null};G.parts=[];
   mode='out';ui();
+}
+/* ---------- Free drive: towns, jobs, money, car shop ---------- */
+const CITIES=[{n:'Pinecrest',x:1700,sign:'#2f6b4f'},{n:'Riverton',x:6700,sign:'#2b4a8a'},{n:'Harbor City',x:11700,sign:'#8a5a2b',shop:1},{n:'Sunvale',x:16700,sign:'#8a2b5a'}];
+const JOBS=[['Pizza delivery','a hot pizza'],['Taxi driver','a passenger'],['Package courier','a parcel'],['Tow truck driver','a broken-down car'],['Ice cream delivery','ice cream'],['Flower delivery','flowers'],['Mail carrier','the mail'],['Moving van','a sofa']];
+const RANKS=[[0,'No job yet'],[1,'New driver'],[4,'Delivery driver'],[10,'Pro driver'],[20,'Top driver'],[35,'Company boss']];
+const rank=()=>RANKS.filter(r=>(S.jobs||0)>=r[0]).pop()[1];
+const carCol=()=>(S.car&&S.car.col)||CARCOL,engLv=()=>(S.car&&S.car.eng)||0;
+const PAINTS=['#2f7d6d','#c0392b','#2b4a8a','#f2c230','#8e44ad','#111111','#e6e6e6','#ff7a1a'];
+const winTex=[0,1,2].map(k=>cTex(64,128,(c,w,h)=>{c.fillStyle=['#1d222b','#262b36','#2a2420'][k];c.fillRect(0,0,w,h);
+  for(let y=6;y<h-6;y+=12)for(let x=5;x<w-5;x+=12){c.fillStyle=Math.random()<.45?['#ffd98a','#fff1c4','#9fd3ff'][(Math.random()*3)|0]:'#11141a';c.fillRect(x,y,7,8)}}));
+function buildTowns(g,len){
+  const M=new T3.Matrix4(),q=new T3.Quaternion();
+  for(const c of CITIES){
+    for(const side of[-1,1])for(let i=0;i<14;i++){const h=rnd(6,22),w=rnd(5,9),d=rnd(5,9),x=c.x*PX-14+i*2.1+rnd(-.4,.4),z=side<0?-2.8-d/2-rnd(0,6):14.8+d/2+rnd(0,6);
+      const t=winTex[i%3].clone();t.needsUpdate=true;t.repeat.set(Math.max(1,w/4),Math.max(1,h/8));
+      const m=new T3.Mesh(BG,new T3.MeshBasicMaterial({map:t,color:'#bbbbbb'}));m.scale.set(w,h,d);m.position.set(x,h/2,z);g.add(m)}
+    for(const [dx,ry] of[[-800,-PI/2],[800,PI/2]]){const x=(c.x+dx)*PX;bx(g,.3,6.2,.3,'#555b61',x,3.1,.6);bx(g,.3,6.2,.3,'#555b61',x,3.1,11.4);
+      plane(g,10.8,1.5,lam(TX.sign(c.n.toUpperCase(),c.sign,'#ffffff')),x+(ry<0?-.05:.05),5.6,6,ry)}
+    const ring=new T3.Mesh(new T3.RingGeometry(2.3,2.9,40),glow('#f2c230'));ring.rotation.x=-PI/2;ring.position.set(c.x*PX,.05,6);g.add(ring);
+    bx(g,.15,3.2,.15,'#555b61',c.x*PX,1.6,.7);plane(g,3,.75,lam(TX.sign(c.shop?'JOBS · CAR SHOP':'JOB CENTER','#f2c230','#1b1d1f')),c.x*PX,3.4,.78);
+  }
+}
+function cityAt(x,y){return CITIES.findIndex(c=>Math.abs(x-c.x)<130&&Math.abs(y-240)<130)}
+function openCity(i){
+  const c=CITIES[i],ch=G.ch;unlockPtr();ch.car.v=0;
+  const others=CITIES.map((o,k)=>k).filter(k=>k!==i),jobs=[];
+  for(let n=0;n<3;n++){const to=others[(Math.random()*others.length)|0],J=JOBS[(Math.random()*JOBS.length)|0],dist=Math.abs(CITIES[to].x-c.x);
+    jobs.push({to,name:J[0],what:J[1],pay:Math.round(40+dist/55+Math.random()*30),time:Math.round(dist/700+8)})}
+  const btns=ch.mission?[]:jobs.map(j=>[`${j.name}: take ${j.what} to ${CITIES[j.to].n} · $${j.pay} · ${j.time}s`,()=>{ch.mission=Object.assign({},j,{left:j.time});flash={txt:'JOB: TO '+CITIES[j.to].n.toUpperCase(),t:1.6}}]);
+  if(c.shop)btns.push(['Car shop',()=>openShop(i)]);
+  btns.push(['Keep driving',()=>{},'go'],['Back to the prison',goHub]);
+  ov('Welcome to '+c.n,`Money: $${S.cash||0}. Your job: ${rank()} (${S.jobs||0} jobs done). `+(ch.mission?`You are already on a job: take ${ch.mission.what} to ${CITIES[ch.mission.to].n}.`:'Pick a job. Drive it to the other town before the timer runs out to get paid.'),btns);
+}
+function openShop(i){
+  S.car=S.car||{eng:0,col:CARCOL};const e=engLv(),cost=200*(e+1),cash=S.cash||0;
+  const btns=[];
+  if(e<5)btns.push([`Bigger engine (level ${e+1}) · $${cost}`,()=>{if((S.cash||0)>=cost){S.cash-=cost;S.car.eng=e+1;save();flash={txt:'ENGINE UPGRADED',t:1.4}}else flash={txt:'NOT ENOUGH MONEY',t:1.4};openShop(i)}]);
+  btns.push(['New paint colour · $50',()=>{if((S.cash||0)>=50){S.cash-=50;const k=(PAINTS.indexOf(carCol())+1)%PAINTS.length;S.car.col=PAINTS[k];save();hood.material=mat(S.car.col);flash={txt:'FRESH PAINT',t:1.4}}else flash={txt:'NOT ENOUGH MONEY',t:1.4};openShop(i)}]);
+  btns.push(['Back to the job center',()=>openCity(i)],['Keep driving',()=>{},'go']);
+  ov('Car shop',`Money: $${cash}. Engine level ${e} of 5 (each level adds top speed).`,btns);
+}
+function updJobs(dt){
+  const ch=G.ch,C=ch.car;ch.zone=cityAt(C.x,C.y);const m=ch.mission;
+  if(m){m.left-=dt;
+    if(ch.zone===m.to){const was=rank();S.cash=(S.cash||0)+m.pay;S.jobs=(S.jobs||0)+1;save();ch.mission=null;sfxHorn();
+      flash={txt:(rank()!==was?'PROMOTED: '+rank().toUpperCase():'JOB DONE')+'  +$'+m.pay,t:2}}
+    else if(m.left<=0){ch.mission=null;flash={txt:'TOO LATE! JOB LOST',t:1.8}}}
 }
 function updOut(dt){const c=G.ch.car;G.ch.t+=dt;movePlayer(dt,pSpeed());G.ch.near=Math.hypot(P.x-c.x,P.y-c.y)<150}
 function enterCar(){const c=G.ch.car;W.obs.splice(W.obs.indexOf(c.rect),1);c.m.visible=false;mode='drive';G.ch.t=0;P.pitch=0;P.la=0;engineOn();if(G.ch.pcs.length)sirenOn();for(const p of G.ch.pcs)p.on=false;ui()}
 function updDrive(dt){
   const C=G.ch.car,L=G.L,ch=G.ch;ch.t+=dt;C.cd-=dt;
   const i=moveInput(),steer=clamp(i.s+i.t);ch.steer+=(steer-ch.steer)*Math.min(1,dt*8);
-  let max=Math.min(950+S.spd*10,1700),acc=700;
+  let max=Math.min(950+S.spd*10,1700)+engLv()*120,acc=700+engLv()*40;
   ch.nitro=sprinting()&&i.f>0;if(ch.nitro){P.st=Math.max(0,P.st-30*dt);max*=1.4;acc*=1.8}else P.st=Math.min(100,P.st+12*dt);
   if(i.f>0)C.v+=acc*dt;else if(i.f<0)C.v-=(C.v>0?1100:400)*dt;else C.v-=C.v*.5*dt;
   if(C.v>max)C.v=Math.max(max,C.v-900*dt);C.v=Math.max(-220,C.v);
-  C.h=clamp(C.h+ch.steer*1.7*dt*clamp(Math.abs(C.v)/260,0,1)*(C.v<0?-1:1),-1.3,1.3);
+  C.h+=ch.steer*1.7*dt*clamp(Math.abs(C.v)/260,0,1)*(C.v<0?-1:1);C.h=G.free?wrapA(C.h):clamp(C.h,-1.3,1.3);
   C.x+=Math.cos(C.h)*C.v*dt;C.y+=Math.sin(C.h)*C.v*dt;
   const hit=W.obs.some(o=>hitR(C.x,C.y,36,o));pushOut(C,36);
   if(hit&&C.cd<=0){C.cd=.6;C.v*=.45;if(!god)C.hp-=10;sfxCrash();P.hit=.45;P.hd=0;camShake=.35}
-  if(C.y<=W.y0+37||C.y>=W.y1-37){C.v-=C.v*.6*dt;C.h-=C.h*2*dt}
+  if(C.y<=W.y0+37||C.y>=W.y1-37){C.v-=C.v*.6*dt;const tgt=Math.abs(C.h)>PI/2?PI*Math.sign(C.h):0;C.h-=wrapA(C.h-tgt)*2*dt}
+  if(G.free)updJobs(dt);
   let near=1e9,behind=0;
   for(const c of ch.pcs){
     if(!c.on){c.delay-=dt;if(c.delay<=0)c.on=true;else continue}
@@ -548,11 +597,11 @@ function updDrive(dt){
   if(engine&&AC)engine.o.frequency.setTargetAtTime(40+Math.abs(C.v)/8,AC.currentTime,.1);
   C.m.position.set(C.x*PX,0,C.y*PX);C.m.rotation.y=faceTo(Math.cos(C.h),Math.sin(C.h));
   if(C.hp<=0){G.over=true;soundsOff();caught('The police ran you off the road')}
-  else if(C.x>=ch.len){G.over=true;soundsOff();if(G.free){unlockPtr();ov('Free drive done!','You drove all the way to town. Go again?',[['Drive again',()=>startChase(true),'go'],['Back to the prison',goHub]])}else cleared()}
+  else if(!G.free&&C.x>=ch.len){G.over=true;soundsOff();cleared()}
 }
 // driver's view: dashboard, steering wheel, hood, and a rear-view mirror
 const dash=new T3.Group();cam.add(dash);dash.visible=false;
-bx(dash,1.9,.3,.5,'#1b1d20',0,-.47,-.64);bx(dash,1.9,.06,1.6,CARCOL,0,-.56,-1.6);
+bx(dash,1.9,.3,.5,'#1b1d20',0,-.47,-.64);const hood=bx(dash,1.9,.06,1.6,CARCOL,0,-.56,-1.6);
 const wheel=new T3.Group();wheel.position.set(0,-.3,-.5);wheel.rotation.x=-.45;dash.add(wheel);
 wheel.add(new T3.Mesh(new T3.TorusGeometry(.17,.02,8,28),mat('#151515')));bx(wheel,.34,.03,.02,'#222',0,0,0);bx(wheel,.03,.17,.02,'#222',0,-.085,0);bx(wheel,.08,.08,.04,'#333',0,0,0);
 const rcam=new T3.PerspectiveCamera(55,3.2,.1,150);rcam.rotation.order='YXZ';
@@ -577,7 +626,8 @@ function movePlayer(dt,speed){
 function action(){if(ovOn()||modalOpen())return;if(mode==='train')train();else if(mode==='drive')sfxHorn();else punch()}
 function use(){if(ovOn()||modalOpen())return;if(mode==='train')return exitTrain();
   if(mode==='hub'&&H.near){if(H.near.door)startLevel();else enterTrain(H.near.st)}
-  if(mode==='out'&&G.ch.near)enterCar()}
+  if(mode==='out'&&G.ch.near)enterCar()
+  if(mode==='drive'&&G.free&&G.ch.zone>=0&&Math.abs(G.ch.car.v)<200)openCity(G.ch.zone)}
 addEventListener('keydown',e=>{
   if(modalOpen()||e.target.tagName==='INPUT')return;
   const k=e.key.toLowerCase();keys[k]=true;
@@ -626,7 +676,8 @@ function ui(){
   $('act').textContent=mode==='train'?'Rep':mode==='drive'?'Horn':'Punch';
   $('use').textContent=mode==='train'?'Stop':mode==='out'?'Get in':'Use';
   $('spr').textContent=mode==='drive'?'Nitro':'Sprint';
-  $('hint').textContent=mode==='drive'?'W to drive, S to brake, A / D or arrows to steer. Hold Shift or Nitro for a speed boost. Watch the mirror for police and dodge the roadblocks. Reach the city limits.'
+  $('hint').textContent=mode==='drive'&&G&&G.free?'W to drive, S to brake or reverse, A / D to steer (you can turn all the way around). Stop on the yellow ring in a town and press E for the job center. Harbor City also has a car shop.'
+    :mode==='drive'?'W to drive, S to brake, A / D or arrows to steer. Hold Shift or Nitro for a speed boost. Watch the mirror for police and dodge the roadblocks. Reach the city limits.'
     :mode==='out'?'You made it outside! Run to the green getaway car and press E or Get in. Hold Shift or Sprint to run faster.'
     :mode==='run'?'W A S D to move, mouse or arrow keys to look, click, Space, Q or I to punch, Shift or Sprint to run faster. On a phone: left thumb moves, right thumb looks, tap to punch. You only see what is in front of you, so check behind you.'
     :mode==='train'?'Click, tap or press Space, Q or I for each rep (hold the Rep button to keep going). Press E, Esc or Stop, or just walk away, to finish.'
@@ -703,14 +754,26 @@ function drawHUD(){
     const ch=G.ch,cr=ch.car;hitFX(C);
     hrr(8,6,VW-16,30,6,'#000a');
     ht(G.free?'FREE DRIVE':'FINAL ESCAPE',18,28,16,'#f2c230','left');
-    hrr(150,13,150,16,4,'#3a1513');hrr(150,13,150*Math.max(0,cr.hp)/carMax(),16,4,god?'#3fbf6a':'#e5483b');ht(god?'GOD MODE':'CAR '+Math.ceil(Math.max(0,cr.hp)),225,26,13,'#fff','center','Barlow');
+    if(G.free){ht('$'+(S.cash||0),150,28,18,'#3fbf6a','left');ht(rank(),226,27,13,'#eceae4','left','Barlow')}
+    else{hrr(150,13,150,16,4,'#3a1513');hrr(150,13,150*Math.max(0,cr.hp)/carMax(),16,4,god?'#3fbf6a':'#e5483b');ht(god?'GOD MODE':'CAR '+Math.ceil(Math.max(0,cr.hp)),225,26,13,'#fff','center','Barlow')}
     hrr(150,31,150,4,2,'#222');hrr(150,31,150*P.st/100,4,2,'#4fb3ff');
-    const bw=Math.max(60,VW-560);hrr(320,17,bw,8,4,'#2a2d30');hrr(320,17,bw*clamp(cr.x/ch.len,0,1),8,4,'#3fbf6a');ht('FREEDOM',330+bw,28,12,'#3fbf6a','left','Barlow');
+    const bw=Math.max(60,VW-560);
+    if(G.free){const X=x=>340+bw*clamp(x/ch.len,0,1);hrr(340,19,bw,4,2,'#3d4145');
+      CITIES.forEach((c,k)=>{const tg=ch.mission&&ch.mission.to===k;ci2(X(c.x),21,tg?6:4,tg?'#f2c230':'#a5a29a');if(bw>260)ht(c.n,X(c.x),34,9,tg?'#f2c230':'#a5a29a','center','Barlow')});
+      hx.save();hx.translate(X(cr.x),21);hx.rotate(cr.h);hx.fillStyle='#3fbf6a';hx.beginPath();hx.moveTo(8,0);hx.lineTo(-5,-5);hx.lineTo(-5,5);hx.fill();hx.restore()}
+    else{hrr(320,17,bw,8,4,'#2a2d30');hrr(320,17,bw*clamp(cr.x/ch.len,0,1),8,4,'#3fbf6a');ht('FREEDOM',330+bw,28,12,'#3fbf6a','left','Barlow')}
     if(mode==='drive'){
       if(mirror){hx.strokeStyle='#111';hx.lineWidth=5;hx.beginPath();hx.roundRect(mirror.x-2,mirror.y-2,mirror.w+4,mirror.h+4,6);hx.stroke()}
       hrr(VW-150,390,138,74,10,'#000b');ht(String(Math.round(Math.abs(cr.v)/40*2.237)),VW-81,434,36,ch.nitro?'#4fb3ff':'#eceae4');ht('MPH',VW-81,454,12,'#a5a29a','center','Barlow');
       if(ch.behind){hrr(12,420,150,32,8,'#000b');ht('POLICE: '+ch.behind,87,442,16,'#ff8a7f','center','Barlow')}
-      if(ch.t<3.2){hx.globalAlpha=Math.min(1,3.2-ch.t);if(G.free){ht('FREE DRIVE',C,230,48,'#3fbf6a');ht('No police. Just drive and have fun.',C,262,18,'#eceae4','center','Barlow')}else{ht('LOSE THE COPS!',C,230,48,'#e5483b');ht('Drive to the city limits. Watch the mirror.',C,262,18,'#eceae4','center','Barlow')}hx.globalAlpha=1}}
+      if(G.free){const m=ch.mission;
+        if(m){const t=CITIES[m.to];hrr(12,388,290,76,10,'#000c');ht(m.name.toUpperCase(),24,410,15,'#f2c230','left');ht('Take '+m.what+' to '+t.n,24,430,13,'#eceae4','left','Barlow');
+          ht(Math.ceil(m.left)+'s',290,410,18,m.left<8?'#e5483b':'#eceae4','right');ht('$'+m.pay,290,452,15,'#3fbf6a','right');
+          hx.save();hx.translate(40,450);hx.rotate(wrapA(Math.atan2(240-cr.y,t.x-cr.x)-cr.h));hx.fillStyle='#f2c230';hx.beginPath();hx.moveTo(12,0);hx.lineTo(-7,-7);hx.lineTo(-3,0);hx.lineTo(-7,7);hx.fill();hx.restore();
+          ht(Math.round(Math.abs(t.x-cr.x)/10)+' m',62,456,12,'#a5a29a','left','Barlow')}
+        if(ch.zone>=0){const c=CITIES[ch.zone];hrr(C-210,330,420,42,8,'#000c');ht(Math.abs(cr.v)<200?'Press E or Use: '+c.n+(c.shop?' job center and car shop':' job center'):'Slow down to stop at the '+c.n+' job center',C,357,15,'#f2c230','center','Barlow')}
+        if(flash){hx.globalAlpha=Math.min(1,flash.t*2);ht(flash.txt,C,210,34,'#f2c230');hx.globalAlpha=1}}
+      if(ch.t<3.2){hx.globalAlpha=Math.min(1,3.2-ch.t);if(G.free){ht('FREE DRIVE',C,230,48,'#3fbf6a');ht('Drive to a town and stop on the yellow ring to get a job.',C,262,18,'#eceae4','center','Barlow')}else{ht('LOSE THE COPS!',C,230,48,'#e5483b');ht('Drive to the city limits. Watch the mirror.',C,262,18,'#eceae4','center','Barlow')}hx.globalAlpha=1}}
     else{ci2(C,240,2.5,'#ffffffaa');
       hrr(C-250,60,500,58,8,'#000b');ht('YOU MADE IT OUTSIDE!',C,86,22,'#f2c230');ht(G.free?'Run to the green car and take it for a drive.':'Run to the green getaway car. The police are coming!',C,108,14,'#eceae4','center','Barlow');
       if(ch.near){hrr(C-170,392,340,42,8,'#000c');ht('Press E or Get in: drive away',C,419,17,'#3fbf6a','center','Barlow')}}
