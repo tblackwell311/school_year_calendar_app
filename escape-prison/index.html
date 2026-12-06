@@ -494,15 +494,15 @@ function startChase(){
   for(let i=0;i<10;i++){const h=rnd(6,18);bx(g,rnd(5,9),h,rnd(5,9),i%2?'#2a2f3a':'#343a46',(len+300+i*160)*PX,h/2,i%2?-8:20)}
   // obstacles: stalled cars, concrete barriers, police roadblocks
   const obs=[],no=Math.floor(len/420);
-  for(let i=0;i<no;i++){const x=rnd(800,len-300);
+  for(let i=0;i<no;i++){const x=rnd(1500,len-300);
     if(Math.random()<.45){const o={x,y:rnd(80,300),w:172,h:76,kind:'car'};obs.push(o);const m=carMesh(CIV[i%CIV.length]);m.position.set((x+86)*PX,0,(o.y+38)*PX);m.rotation.y=PI/2;g.add(m)}
     else{const h=rnd(50,150),o={x,y:rnd(50,430-h),w:26,h,kind:'bar'};obs.push(o);bx(g,o.w*PX,.9,h*PX,'#9a9890',(x+13)*PX,.45,(o.y+h/2)*PX);bx(g,o.w*PX+.02,.18,h*PX+.02,OR,(x+13)*PX,.7,(o.y+h/2)*PX)}}
-  const nb=6;
+  const nb=0;
   for(let i=0;i<nb;i++){const x=900+(i+1)*(len-1300)/(nb+1),gap=rnd(120,360);
     for(const o of[{x,y:40,w:74,h:gap-70},{x,y:gap+70,w:74,h:440-gap-70}]){if(o.h<10)continue;obs.push(o);
       for(let k=0;k*170<o.h;k++){const m=carMesh(0,true);m.position.set((x+37)*PX,0,(Math.min(o.y+85+k*170,o.y+o.h-60))*PX);g.add(m)}}}
   // the police that chase you
-  const nc=8,pmax=900,pcs=[];
+  const nc=5,pmax=900,pcs=[];
   for(let i=0;i<nc;i++){const m=carMesh(0,true);m.position.set(-400*PX,0,240*PX);g.add(m);pcs.push({x:-260-i*90,y:rnd(150,330),h:0,v:0,max:pmax*rnd(.93,1.05),cd:0,m,on:false,delay:1.2+i*.7})}
   const car={x:240,y:240,h:0,v:0,hp:carMax(),cd:0,m:carMesh(CARCOL,false)};car.m.position.set(car.x*PX,0,car.y*PX);car.m.rotation.y=PI/2;g.add(car.m);
   car.rect={x:car.x-86,y:car.y-38,w:172,h:76};obs.push(car.rect);
@@ -530,13 +530,13 @@ function updDrive(dt){
   for(const c of ch.pcs){
     if(!c.on){c.delay-=dt;if(c.delay<=0)c.on=true;else continue}
     c.cd-=dt;const dx=C.x-c.x,dy=C.y-c.y,d=Math.hypot(dx,dy);near=Math.min(near,d);if(c.x<C.x)behind++;
-    c.h=clamp(c.h+clamp(wrapA(Math.atan2(dy,dx+60)-c.h),-2.2*dt,2.2*dt),-1.4,1.4);
-    const tv=d>260?c.max:Math.min(c.max,C.v+140);c.v+=clamp(tv-c.v,-700*dt,600*dt);
-    c.x+=Math.cos(c.h)*c.v*dt;c.y+=Math.sin(c.h)*c.v*dt;
+    const ax=C.x-110-c.x;c.h=clamp(c.h+clamp(wrapA(Math.atan2(dy,Math.max(ax,40))-c.h),-2.2*dt,2.2*dt),-1.2,1.2);
+    let tv=d>260?c.max:Math.min(c.max,C.v+140);if(c.x>C.x-100)tv=Math.min(tv,C.v*.9);c.v+=clamp(tv-c.v,-700*dt,600*dt);
+    c.x+=Math.cos(c.h)*c.v*dt;c.y+=Math.sin(c.h)*c.v*dt;c.x=Math.min(c.x,C.x-60);
     if(W.obs.some(o=>hitR(c.x,c.y,34,o)))c.v*=.5;pushOut(c,34);
     for(const o of ch.pcs){if(o===c||!o.on)continue;const ex=c.x-o.x,ey=c.y-o.y,e=Math.hypot(ex,ey);if(e>0&&e<84){c.x+=ex/e*(84-e)/2;c.y+=ey/e*(84-e)/2}}
     const d2=Math.hypot(C.x-c.x,C.y-c.y);
-    if(d2<80&&c.cd<=0){c.cd=1.1;if(!god)C.hp-=12;C.v*=.82;C.y+=(C.y>c.y?1:-1)*24;c.v*=.6;sfxCrash();P.hit=.45;P.hd=wrapA(Math.atan2(c.y-C.y,c.x-C.x)-C.h);camShake=.3}
+    if(d2<80&&c.cd<=0&&c.v>C.v+60){c.cd=1.5;if(!god)C.hp-=12;C.v*=.82;C.y+=(C.y>c.y?1:-1)*24;c.v*=.6;sfxCrash();P.hit=.45;P.hd=wrapA(Math.atan2(c.y-C.y,c.x-C.x)-C.h);camShake=.3}
     if(d2<80&&d2>0){c.x-=(C.x-c.x)/d2*(80-d2);c.y-=(C.y-c.y)/d2*(80-d2)}
     c.m.position.set(c.x*PX,0,c.y*PX);c.m.rotation.y=faceTo(Math.cos(c.h),Math.sin(c.h));
   }
