@@ -423,7 +423,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();keys[k]=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
   if(ovOn())return;
-  if(k===' '||k==='j')action();
+  if(k===' '||k==='j'||k==='q'||k==='i')action();
   if(k==='e'&&!e.repeat)use();
   if(k==='escape')exitTrain();
 });
@@ -462,8 +462,8 @@ function ui(){
   $('lvChip').textContent=`Level ${Math.min(S.lvl,100)} / 100`;$('bestChip').textContent='Best: '+S.best;
   $('act').textContent=mode==='train'?'Rep':'Punch';
   $('use').textContent=mode==='train'?'Stop':'Use';
-  $('hint').textContent=mode==='run'?'W A S D to move, mouse or arrow keys to look, click or Space to punch. On a phone: left thumb moves, right thumb looks, tap to punch. You only see what is in front of you, so check behind you.'
-    :mode==='train'?'Click, tap or press Space for each rep (hold the Rep button to keep going). Press E, Esc or Stop, or just walk away, to finish.'
+  $('hint').textContent=mode==='run'?'W A S D to move, mouse or arrow keys to look, click, Space, Q or I to punch. On a phone: left thumb moves, right thumb looks, tap to punch. You only see what is in front of you, so check behind you.'
+    :mode==='train'?'Click, tap or press Space, Q or I for each rep (hold the Rep button to keep going). Press E, Esc or Stop, or just walk away, to finish.'
     :'Walk over to the gym on the yellow side. Stand at a machine and press E (or Use) to train. The red ESCAPE door behind you starts the next level. Click the view to look around with the mouse.';
 }
 function ov(t,p,btns){$('ovT').textContent=t;$('ovP').textContent=p;const r=$('ovB');r.innerHTML='';
