@@ -559,11 +559,13 @@ let code='';
 ['1','2','3','4','5','6','7','8','9','Clear','0','Enter'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>pinKey(k);$('keys').appendChild(b)});
 function pinKey(k){
   if(k==='Clear')code='';else if(k==='Enter'){if(code==='1234'){owner=true;$('pin').classList.remove('on');openOwner()}else{$('err').textContent='Wrong passcode';code=''}}
-  else if(code.length<4){code+=k;$('err').textContent=''}
+  else if(code.length<4){code+=k;$('err').textContent='';if(code==='1234')return pinKey('Enter')}
   $('code').textContent='•'.repeat(code.length);
 }
-$('ownBtn').onclick=()=>{unlockPtr();if(owner)return openOwner();code='';$('code').textContent='';$('err').textContent='';$('pin').classList.add('on')};
-$('pin').addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))pinKey(e.key);if(e.key==='Enter'){e.preventDefault();pinKey('Enter')}if(e.key==='Backspace'){code=code.slice(0,-1);$('code').textContent='•'.repeat(code.length)}if(e.key==='Escape')$('pin').classList.remove('on')});
+$('ownBtn').onclick=()=>{unlockPtr();if(owner)return openOwner();code='';$('code').textContent='';$('err').textContent='';$('pin').classList.add('on');document.activeElement&&document.activeElement.blur()};
+document.addEventListener('keydown',e=>{if(!$('pin').classList.contains('on'))return;
+  const k=e.key;if(/^[0-9]$/.test(k))pinKey(k);else if(k==='Enter')pinKey('Enter');else if(k==='Backspace'){code=code.slice(0,-1);$('code').textContent='•'.repeat(code.length)}else if(k==='Escape')$('pin').classList.remove('on');else return;
+  e.preventDefault();e.stopPropagation()},true);
 $('pinX').onclick=()=>$('pin').classList.remove('on');
 function openOwner(){$('oLv').value=Math.min(S.lvl,100);$('oGod').textContent='God mode: '+(god?'on':'off');$('oGod').classList.toggle('on-g',god);$('owner').classList.add('on')}
 $('oX').onclick=()=>$('owner').classList.remove('on');
