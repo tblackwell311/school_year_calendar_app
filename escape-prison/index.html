@@ -57,7 +57,6 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .ach div{background:#15171a;border:1px solid #33373b;border-radius:8px;padding:6px 8px;font-size:14px;line-height:1.3;opacity:.45}
 .ach div.got{opacity:1;border-color:var(--yel)}.ach b{display:block;color:var(--yel)}
 .lb{width:100%;border-collapse:collapse;font-size:15px}.lb td{padding:3px 6px;border-bottom:1px solid #33373b}.lb td:last-child{text-align:right;font-weight:700}.lb tr.me td{color:var(--grn);font-weight:700}
-.items{display:none;gap:10px}.items.on{display:flex}
 @media(max-width:600px){.stage canvas{aspect-ratio:4/3}.big{flex:1 1 30%}}
 </style>
 </head>
@@ -81,7 +80,6 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
     <button class="big" id="act">Punch</button>
     <button class="big" id="use">Use</button>
     <button class="big" id="spr">Sprint</button>
-    <span class="items" id="items"><button id="smk">Smoke (F)</button><button id="dis">Disguise (G)</button></span>
     <button id="mute">Sound: on</button>
     <button id="fs">Full screen</button>
     <p class="hint" id="hint"></p>
@@ -104,7 +102,7 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
   <div class="r"><button id="oGod">God mode: off</button></div>
   <div class="r"><button id="oWin">Skip current level</button></div>
   <div class="r"><button id="oChase">Skip to the car chase</button><button id="oFree">Free drive (no police)</button></div>
-  <div class="r"><button id="oCash">Give $1000</button><button id="oItems">+3 of each item</button></div>
+  <div class="r"><button id="oCash">Give $1000</button></div>
   <div class="r"><button id="oReset">Reset everything</button><button id="oX" class="go">Close</button></div>
 </div></div>
 
@@ -125,9 +123,9 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b
 
 /* ---------- Save ---------- */
 const KEY='escapePrison.v1';
-const fresh=()=>({lvl:1,str:0,spd:0,hp:0,reps:{str:0,spd:0,hp:0},best:1,inv:{smoke:0,disguise:0,taser:0}});
+const fresh=()=>({lvl:1,str:0,spd:0,hp:0,reps:{str:0,spd:0,hp:0},best:1});
 // fill in anything an older save is missing
-function norm(n){n.inv=Object.assign({smoke:0,disguise:0,taser:0},n.inv);n.rec=Object.assign({ko:0,earned:0,races:0,raceWins:0,stars:0},n.rec);
+function norm(n){delete n.inv;n.rec=Object.assign({ko:0,earned:0,races:0,raceWins:0,stars:0},n.rec);
   n.ach=n.ach||{};n.cxp=n.cxp||{};n.homes=n.homes||[];n.cash=n.cash||0;n.jobs=n.jobs||0;if(n.clock===undefined)n.clock=8;if(n.fuel===undefined)n.fuel=1;
   if(!n.garage)n.garage={cur:'hatch',own:{hatch:{eng:(n.car&&n.car.eng)||0,col:(n.car&&n.car.col)||'#2f7d6d'}}};return n}
 let S=norm(fresh()),god=false,owner=false;
@@ -144,7 +142,7 @@ function addReps(k,n){S.reps[k]+=n;while(S.reps[k]>=need(k)){S.reps[k]-=need(k);
 
 /* ---------- Trophies ---------- */
 const ACH=[['esc1','First steps','Clear level 1'],['boss10','Giant slayer','Beat the Mega Guard'],['lvl50','Halfway out','Reach level 50'],['free','Free at last','Escape the prison for good'],
-  ['ko100','Knockout king','Knock out 100 guards'],['ghost','Ghost','Clear a level without knocking anyone out'],['vent','Tunnel rat','Crawl through a secret tunnel'],['smoke','Now you see me','Use a smoke bomb'],
+  ['ko100','Knockout king','Knock out 100 guards'],['ghost','Ghost','Clear a level without knocking anyone out'],['vent','Tunnel rat','Crawl through a secret tunnel'],
   ['streak3','Gym rat','Train 3 days in a row'],['job1','First paycheck','Finish a job'],['job25','Hard worker','Finish 25 jobs'],['rich','Big money','Earn $5000 in total'],
   ['home','Home owner','Buy a house'],['cars3','Collector','Own 3 cars'],['race','Speed demon','Win a street race'],['gas','Fill her up','Buy gas'],
   ['star5','Most wanted','Reach 5 wanted stars'],['lose','Slippery','Lose the police in free drive'],['night','Night owl','Drive at midnight']];
@@ -246,7 +244,7 @@ function pose(u,kind,ph){
 const SK='#c98d63',SK2='#b97c54',SK3='#ddb08c',OR='#ff7a1a';
 function fpArm(side){
   const a=new T3.Group(),h=new T3.Group();a.add(h);
-  bx(a,.075,.068,.14,SK,0,-.004,.09);a.userData.sl=bx(a,.115,.105,.5,OR,0,0,.4);bx(a,.12,.11,.04,'#d95f0a',0,0,.16);
+  bx(a,.075,.068,.14,SK,0,-.004,.09);bx(a,.115,.105,.5,OR,0,0,.4);bx(a,.12,.11,.04,'#d95f0a',0,0,.16);
   bx(h,.1,.082,.095,SK,0,0,-.02);
   for(let i=0;i<4;i++){bx(h,.022,.066,.046,i%2?SK:SK2,-.036+i*.024,-.004,-.088);bx(h,.02,.016,.02,SK3,-.036+i*.024,.036,-.072)}
   bx(h,.096,.026,.05,SK2,0,-.043,-.062);
@@ -279,8 +277,8 @@ const ST=[
   {k:'hp',type:'pull',x:1250,y:222,a:-PI/2,label:'Do pull-ups'},
   {k:'hp',type:'sit',x:1250,y:655,a:-PI/2,label:'Do sit-ups'},
   {k:'str',type:'bag',x:950,y:610,a:-PI/2,label:'Hit the punching bag',min:10}];
-const TIPS=['Grab the glowing stuff on the floor. Smoke bombs stun every guard near you.','A disguise makes the guards ignore you for a while. Punching blows your cover.',
-  'Green rings on the grass are secret tunnels. They skip a big chunk of the level. Red ones need a key card.','Tasers hit three times as hard and break a boss\'s block.',
+const TIPS=['Grab the glowing first aid kits on the grass. They give you health back.',
+  'Green rings on the grass are secret tunnels. They skip a big chunk of the level. Red ones need a key card.','When a boss blocks, wait for him to drop his arms, then punch.',
   'Bosses from level 20 slam the ground. When the red ring grows, get out of it!','From level 30 bosses call backup, and from level 40 they block punches.',
   'Make it through a level without knocking anyone out and you get a ghost bonus.','Train every day. Each day in a row gives you bonus reps.','The punching bag gives double strength reps once you have 10 strength.'];
 function goHub(){
@@ -337,10 +335,10 @@ function goHub(){
   npcs.push({u:person({shirt:OR,pants:OR}),x:1100,y:228,kind:'run',ph:0,face:PI});
   npcs.push({u:person({shirt:OR,pants:OR}),x:1120,y:560,kind:'jacks',ph:0,face:0});
   const buddy={u:person({shirt:OR,pants:OR,hair:'#c9a15a'}),x:200,y:310,kind:'buddy',ph:0,face:0};bx(buddy.u.g,.38,.07,.35,'#c0392b',0,1.86,0);
-  const bang=bx(buddy.u.g,.08,.3,.08,glow('#f2c230'),0,2.55,0);bx(bang,1,.28,1,glow('#f2c230'),0,-.85,0);buddy.bang=bang;npcs.push(buddy);
+  npcs.push(buddy);
   for(const [x,y] of[[70,290],[70,510],[1330,690]])npcs.push({u:person({shirt:'#2b4fb0',pants:'#16264f',guard:true}),x,y,kind:'guard',ph:rnd(0,6),face:PI/2});
   for(const n of npcs){place(n.u,n.x,n.y,n.face);g.add(n.u.g)}
-  H={npcs,belts,rackBar:rb,legs,near:null,t:0,bag,buddy,gift:true};
+  H={npcs,belts,rackBar:rb,legs,near:null,t:0,bag,buddy};
   setWorld(g,14,46,0x1b1d20);
   Object.assign(P,{x:150,y:400,a:0,pitch:0,hp:pMax(),cd:0,pa:0,hit:0});
   G=null;TR=null;mode='hub';ui();
@@ -362,7 +360,7 @@ function updHub(dt){
     else if(n.kind==='lift')pose(u,'lift',n.ph*.4);
     else if(n.kind==='run')pose(u,'run',n.ph*1.8);
     else if(n.kind==='jacks')pose(u,'jacks',n.ph*.5);
-    else if(n.kind==='buddy'){pose(u,'idle',n.ph);u.g.rotation.y=faceTo(P.x-n.x,P.y-n.y);n.bang.visible=H.gift;n.bang.rotation.y+=dt*2}
+    else if(n.kind==='buddy'){pose(u,'idle',n.ph);u.g.rotation.y=faceTo(P.x-n.x,P.y-n.y)}
     else if(n.kind==='guard'){pose(u,'idle',n.ph);if(Math.hypot(P.x-n.x,P.y-n.y)<320)u.g.rotation.y=faceTo(P.x-n.x,P.y-n.y)}
     else{
       if(n.wait>0){n.wait-=dt;pose(u,'idle',n.ph)}
@@ -377,9 +375,8 @@ function updHub(dt){
 }
 function enterTrain(s){TR=s;mode='train';Object.assign(P,{x:s.x,y:s.y,a:s.a,pitch:0,mv:0});rep={t:9,n:0};H.rackBar.visible=s.type!=='lift';H.legs.visible=s.type==='sit';
   if(s.type==='sit'){H.legs.position.set(s.x*PX,0,s.y*PX);H.legs.rotation.y=faceTo(Math.cos(s.a),Math.sin(s.a))}unlockPtr();ui()}
-function openBuddy(){unlockPtr();const tip=TIPS[(Math.random()*TIPS.length)|0];let gift='';
-  if(H.gift){H.gift=false;const k=['smoke','disguise','taser'][(Math.random()*3)|0];if(k==='taser')S.inv.taser+=3;else S.inv[k]++;save();gift=' Here, take this for your next escape: '+{smoke:'a smoke bomb',disguise:'a guard disguise',taser:'a taser with 3 shots'}[k]+'.'}
-  ov('Buddy, your cellmate','"'+tip+'"'+gift,[['Thanks, Buddy',()=>{},'go']])}
+function openBuddy(){unlockPtr();const tip=TIPS[(Math.random()*TIPS.length)|0];
+  ov('Buddy, your cellmate','"'+tip+'"',[['Thanks, Buddy',()=>{},'go']])}
 function exitTrain(){if(mode!=='train')return;mode='hub';H.rackBar.visible=true;H.legs.visible=false;P.x-=Math.cos(P.a)*40;P.y-=Math.sin(P.a)*40;P.pitch=0;TR=null;ui()}
 function train(){
   if(mode!=='train')return;const k=TR.k;rep={t:0,n:rep.n+1};
@@ -406,7 +403,7 @@ function startLevel(){
   const clear=(x,y)=>{for(let i=obs.length-1;i>=0;i--)if(hitR(x,y,60,obs[i]))obs.splice(i,1)};
   for(const v of vents){clear(v.x,v.y);clear(v.x2,v.y2)}
   // things to pick up
-  const items=[],KINDS=['med','smoke','disguise','taser','med'];
+  const items=[],KINDS=['med'];
   const addItem=(k,x0,x1)=>{let x,y,n=0;do{x=rnd(x0,x1);y=rnd(70,1210)}while(obs.some(o=>hitR(x,y,30,o))&&++n<30);items.push({k,x,y})};
   for(let i=0;i<Math.min(2+Math.floor(L/12),7);i++)addItem(KINDS[(Math.random()*KINDS.length)|0],200,end);
   for(const v of vents)if(v.locked)addItem('key',150,Math.max(200,v.x-60));
@@ -436,9 +433,6 @@ function startLevel(){
       if(isIn){v.ring=ringAt(x,y,v.locked?'#e5483b':'#3fbf6a');if(v.locked)v.lock=bx(g,.22,.26,.1,glow('#f2c230'),x*PX,.35,y*PX)}}}
   for(const it of items){const m=new T3.Group();m.position.set(it.x*PX,.55,it.y*PX);g.add(m);it.m=m;ringAt(it.x,it.y,'#f2c230').scale.setScalar(.5);
     if(it.k==='med'){bx(m,.32,.32,.32,'#f4f4f4',0,0,0);bx(m,.22,.07,.34,glow('#e5483b'),0,0,0);bx(m,.07,.22,.34,glow('#e5483b'),0,0,0)}
-    else if(it.k==='smoke'){bx(m,.26,.32,.26,'#4a4e53',0,0,0);bx(m,.12,.08,.12,glow('#f2c230'),0,.2,0)}
-    else if(it.k==='disguise'){bx(m,.38,.14,.38,'#0f1d47',0,0,0);bx(m,.36,.03,.18,'#0a1433',0,-.06,.22);bx(m,.08,.08,.02,'#f2c230',0,0,.2)}
-    else if(it.k==='taser'){bx(m,.36,.12,.12,'#f2c230',0,0,0);bx(m,.06,.08,.08,glow('#4fb3ff'),.2,0,0)}
     else bx(m,.34,.03,.22,glow('#3fbf6a'),0,0,0)}
   const cops=[];let nc=Math.min(5+Math.floor(L*1.1),110);if(boss)nc=Math.ceil(nc*.6);
   const chp=2+L*0.4,csp=Math.min(90+L*3.3,430);
@@ -454,28 +448,20 @@ function startLevel(){
   setWorld(g,30,110,0x86b4dc);
   W={x0:0,x1:len,y0:40,y1:1240,obs};
   Object.assign(P,{x:70,y:640,a:0,pitch:0,hp:pMax(),cd:0,pa:0,hit:0});
-  G={L,len,cops,inm,boss,doorMat,parts,ko:0,aggro:260+L*2.2,t:0,over:false,msg:0,items,vents,keys:0,dis:0,smoke:0,crawl:null,slamRing,chp,csp,cdmg:5+L*0.4,note:null};H=null;TR=null;
+  G={L,len,cops,inm,boss,doorMat,parts,ko:0,aggro:260+L*2.2,t:0,over:false,msg:0,items,vents,keys:0,crawl:null,slamRing,chp,csp,cdmg:5+L*0.4,note:null};H=null;TR=null;
   P.st=100;mode='run';ui();sfxAlarm();
 }
 function punch(){
   if(P.cd>0)return;P.cd=.32;P.pa=.2;
   if(mode!=='run'||!G||G.over||G.crawl)return;
-  if(G.dis>0){G.dis=0;G.note={txt:'DISGUISE BLOWN!',t:1.5}}
-  let oh=0,zap=false;
-  const tz=S.inv.taser>0&&G.cops.some(c=>!c.dead&&Math.hypot(c.x-P.x,c.y-P.y)<46+c.r&&Math.abs(wrapA(Math.atan2(c.y-P.y,c.x-P.x)-P.a))<.75);
-  if(tz){S.inv.taser--;zap=true;sfxZap();ui()}
+  let oh=0;
   for(const c of G.cops){if(c.dead)continue;const d=Math.hypot(c.x-P.x,c.y-P.y),rel=wrapA(Math.atan2(c.y-P.y,c.x-P.x)-P.a);
-    if(d<46+c.r&&Math.abs(rel)<.75&&c.boss&&c.blk>0&&!zap){(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:2.4*c.u.g.scale.x,t:.8,big:true,w:'BLOCKED!'});if(AC)tone('square',1400,1100,AC.currentTime,.08,.08);c.ag=true;continue}
-    if(d<46+c.r&&Math.abs(rel)<.75){c.hp-=pDmg()*(zap?3:1);if(zap){c.blk=0;burst(c.x,c.y,1.5,'#4fb3ff',10)}const ko=c.hp<=0,w=ko?'OOOH':['OW','OOF','UGH','OH'][Math.random()*4|0];if(!oh){sfxPunch();oh={w,deep:c.boss,ko}}(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:c.boss?2.4*c.u.g.scale.x:2.3,t:ko?1.3:.9,big:c.boss,w:w+'!'});c.stun=zap?(c.boss?.6:1.5):c.boss?.12:.35;c.ag=true;const k=c.boss?8:34;c.x+=Math.cos(P.a)*k;c.y+=Math.sin(P.a)*k;
+    if(d<46+c.r&&Math.abs(rel)<.75&&c.boss&&c.blk>0){(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:2.4*c.u.g.scale.x,t:.8,big:true,w:'BLOCKED!'});if(AC)tone('square',1400,1100,AC.currentTime,.08,.08);c.ag=true;continue}
+    if(d<46+c.r&&Math.abs(rel)<.75){c.hp-=pDmg();const ko=c.hp<=0,w=ko?'OOOH':['OW','OOF','UGH','OH'][Math.random()*4|0];if(!oh){sfxPunch();oh={w,deep:c.boss,ko}}(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:c.boss?2.4*c.u.g.scale.x:2.3,t:ko?1.3:.9,big:c.boss,w:w+'!'});c.stun=c.boss?.12:.35;c.ag=true;const k=c.boss?8:34;c.x+=Math.cos(P.a)*k;c.y+=Math.sin(P.a)*k;
       burst(c.x,c.y,c.boss?2.6:1.6,'#f2c230',6);if(c.hp<=0){c.dead=.001;G.ko++;S.rec.ko++;if(S.rec.ko>=100)achieve('ko100');burst(c.x,c.y,1.2,'#4f78e0',c.boss?30:14);
         if(c.boss){G.doorMat.color.set('#3fbf6a');G.doorMat.emissive.set('#14532d')}}}}
   if(oh)sfxHurt(oh.w,oh.deep,oh.ko?1.1:oh.w==='OOF'?.28:.42);
 }
-function useSmoke(){if(mode!=='run'||!G||G.over||G.crawl||S.inv.smoke<1)return;S.inv.smoke--;save();ui();G.smoke=3.2;achieve('smoke');sfxNoise(.9,.9,500);
-  for(const c of G.cops)if(!c.dead&&Math.hypot(c.x-P.x,c.y-P.y)<320){c.stun=c.boss?1.5:3.2;c.ag=false;c.cd=1}
-  burst(P.x+Math.cos(P.a)*60,P.y+Math.sin(P.a)*60,1,'#b8bcc0',40);G.note={txt:'SMOKE BOMB!',t:1.3}}
-function useDisguise(){if(mode!=='run'||!G||G.over||G.crawl||S.inv.disguise<1||G.dis>0)return;S.inv.disguise--;save();ui();G.dis=10;
-  for(const c of G.cops)if(!c.boss)c.ag=false;G.note={txt:'DISGUISED: GUARDS IGNORE YOU',t:1.6}}
 function useVent(v){if(v.locked){if(G.keys<1){G.note={txt:'LOCKED: FIND A KEY CARD',t:1.5};return}G.keys--;v.locked=false;v.lock.visible=false;v.ring.material=glow('#3fbf6a')}
   G.crawl={t:1.6,v,moved:false};achieve('vent');sfxNoise(.5,.4,300)}
 function spawnBackup(b){const n=2+Math.floor(G.L/40);G.note={txt:'BACKUP!',t:1.5};sfxAlarm();
@@ -483,22 +469,19 @@ function spawnBackup(b){const n=2+Math.floor(G.L/40);G.note={txt:'BACKUP!',t:1.5
     c.u=person({shirt:'#2b4fb0',pants:'#16264f',guard:true});place(c.u,c.x,c.y,0);world.add(c.u.g);G.cops.push(c)}}
 function burst(x,y,h,col,n){let k=0;for(const q of G.parts){if(q.t>0)continue;const a=rnd(0,6.28),s=rnd(1,4);Object.assign(q,{x:x*PX,y:h,z:y*PX,vx:Math.cos(a)*s,vy:rnd(1,3),vz:Math.sin(a)*s,t:rnd(.3,.6)});q.m.material=glow(col);if(++k>=n)break}}
 function updRun(dt){
-  const p=P;G.t+=dt;G.msg-=dt;G.dis-=dt;G.smoke-=dt;if(G.note){G.note.t-=dt;if(G.note.t<=0)G.note=null}
+  const p=P;G.t+=dt;G.msg-=dt;if(G.note){G.note.t-=dt;if(G.note.t<=0)G.note=null}
   if(G.crawl){const cr=G.crawl;cr.t-=dt;if(cr.t<.8&&!cr.moved){cr.moved=true;p.x=cr.v.x2+30;p.y=cr.v.y2;p.a=0;for(const c of G.cops)if(!c.boss&&Math.hypot(c.x-p.x,c.y-p.y)<200)c.ag=false}if(cr.t<=0)G.crawl=null;return}
   movePlayer(dt,pSpeed());
   for(const it of G.items){if(it.taken)continue;it.m.rotation.y+=dt*2;it.m.position.y=.55+Math.sin(G.t*3+it.x)*.08;
     if(Math.hypot(it.x-p.x,it.y-p.y)<36){it.taken=true;it.m.visible=false;sfxHorn();
       if(it.k==='med'){p.hp=Math.min(pMax(),p.hp+pMax()*.35);G.note={txt:'+ HEALTH',t:1.2}}
-      else if(it.k==='key'){G.keys++;G.note={txt:'+ KEY CARD (opens red tunnels)',t:1.6}}
-      else{if(it.k==='taser')S.inv.taser+=3;else S.inv[it.k]++;save();ui();G.note={txt:{smoke:'+ SMOKE BOMB (press F)',disguise:'+ DISGUISE (press G)',taser:'+ TASER: 3 SUPER PUNCHES'}[it.k],t:1.6}}}}
+      else if(it.k==='key'){G.keys++;G.note={txt:'+ KEY CARD (opens red tunnels)',t:1.6}}}}
   G.vent=G.vents.find(v=>Math.hypot(v.x-p.x,v.y-p.y)<55)||null;
   for(const c of G.cops){
     const u=c.u;
     if(c.dead){c.dead+=dt;u.g.rotation.x=-Math.min(1,c.dead*3)*PI/2;u.g.visible=c.dead<1.6;continue}
     c.cd-=dt;c.stun-=dt;c.ph+=dt*8;const d=Math.hypot(p.x-c.x,p.y-c.y);
-    const hidden=G.dis>0&&!c.boss;
-    if(hidden&&d>55)c.ag=false;
-    if(!c.ag&&d<(c.boss?520:hidden?55:G.aggro))c.ag=true;
+    if(!c.ag&&d<(c.boss?520:G.aggro))c.ag=true;
     let sp=c.sp,moving=false;
     if(c.boss&&c.ag){c.ct-=dt;c.ch-=dt;if(c.ct<=0&&!(c.slam>0)){c.ch=.7;c.ct=rnd(2.5,4.5)-Math.min(1.5,G.L/80)}if(c.ch>0)sp*=2.1;
       // ground slam (level 20+): a red ring grows, then a shockwave
@@ -575,7 +558,6 @@ function sfxHurt(word,deep,dur){if(!audio())return;const t=AC.currentTime+.03,F=
   // breathy edge on the voice
   const h=AC.createBufferSource(),hf=AC.createBiquadFilter(),hg=AC.createGain();h.buffer=noiseBuf;h.loop=true;hf.type='bandpass';hf.frequency.value=F[0][1]*k;hf.Q.value=3;
   hg.gain.setValueAtTime(0,v);hg.gain.linearRampToValueAtTime(.12,v+.04);hg.gain.exponentialRampToValueAtTime(.001,v+dur);h.connect(hf);hf.connect(hg);hg.connect(MG);h.start(v);h.stop(v+dur+.05)}
-function sfxZap(){if(!audio())return;const t=AC.currentTime;tone('square',1800,600,t,.18,.08);sfxNoise(.15,.4,4000)}
 function sfxCrash(){sfxNoise(.5,1,1800);if(AC)tone('square',80,40,AC.currentTime,.25,.14)}
 function sfxHorn(){if(!audio())return;const t=AC.currentTime;tone('square',415,415,t,.35,.07);tone('square',523,523,t,.35,.06)}
 function sirenOn(){if(!audio()||siren)return;const o=AC.createOscillator(),o2=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),lg2=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
@@ -952,8 +934,6 @@ addEventListener('keydown',e=>{
   if(ovOn())return;
   if(k===' '||k==='j'||k==='q'||k==='i')action();
   if(k==='e'&&!e.repeat)use();
-  if(k==='f'&&!e.repeat)useSmoke();
-  if(k==='g'&&!e.repeat)useDisguise();
   if(k==='escape')exitTrain();
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
@@ -986,7 +966,6 @@ $('act').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e
 $('use').addEventListener('click',use);
 $('spr').addEventListener('pointerdown',e=>{e.preventDefault();sprintBtn=true});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('spr').addEventListener(ev,()=>{sprintBtn=false}));
-$('smk').addEventListener('click',useSmoke);$('dis').addEventListener('click',useDisguise);
 $('troBtn').addEventListener('click',()=>{unlockPtr();openTrophies()});$('troX').addEventListener('click',()=>$('tro').classList.remove('on'));
 $('mute').addEventListener('click',()=>{muted=!muted;if(audio())MG.gain.value=muted?0:.55;$('mute').textContent='Sound: '+(muted?'off':'on')});
 $('fs').addEventListener('click',()=>{try{const r=document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}});
@@ -997,12 +976,12 @@ function ui(){
   $('act').textContent=mode==='train'?'Rep':mode==='drive'?'Horn':'Punch';
   $('use').textContent=mode==='train'?'Stop':mode==='out'?'Get in':'Use';
   $('spr').textContent=mode==='drive'?'Nitro':'Sprint';
-  $('items').classList.toggle('on',mode==='run');$('smk').textContent=`Smoke (F): ${S.inv.smoke}`;$('dis').textContent=`Disguise (G): ${S.inv.disguise}`;
+
   $('hint').textContent=mode==='drive'&&G&&G.free?'W to drive, S to brake or reverse, A / D to steer (you can turn all the way around). In a town, stop and press E to get out and walk to the shops. Red rings are gas stations. Speeding in town or crashing into cars brings the police.'
     :mode==='out'&&G&&G.free?'W A S D to walk, mouse or arrows to look. Walk up to a shop door or your house and press E to go in. Press E at your car to drive.'
     :mode==='drive'?'W to drive, S to brake, A / D or arrows to steer. Hold Shift or Nitro for a speed boost. Watch the mirror for police and dodge the roadblocks. Reach the city limits.'
     :mode==='out'?'You made it outside! Run to the green getaway car and press E or Get in. Hold Shift or Sprint to run faster.'
-    :mode==='run'?'Grab glowing items. F smoke bomb, G disguise, E at a green ring to crawl through a tunnel. W A S D to move, mouse or arrow keys to look, click, Space, Q or I to punch, Shift or Sprint to run faster. On a phone: left thumb moves, right thumb looks, tap to punch. You only see what is in front of you, so check behind you.'
+    :mode==='run'?'Grab glowing first aid kits for health. Press E at a green ring to crawl through a tunnel. W A S D to move, mouse or arrow keys to look, click, Space, Q or I to punch, Shift or Sprint to run faster. On a phone: left thumb moves, right thumb looks, tap to punch. You only see what is in front of you, so check behind you.'
     :mode==='train'?'Click, tap or press Space, Q or I for each rep (hold the Rep button to keep going). Press E, Esc or Stop, or just walk away, to finish.'
     :'Walk over to the gym on the yellow side. Stand at a machine and press E (or Use) to train. The red ESCAPE door behind you starts the next level. Click the view to look around with the mouse.';
 }
@@ -1042,7 +1021,6 @@ function render(){
   if(drv){wheel.rotation.z=-G.ch.steer*1.3;wheel.updateMatrix();
     for(const [arr,x] of[[lp,-.17],[rp,.17]]){v3.set(x,0,.03).applyMatrix4(wheel.matrix);arr[0]=v3.x;arr[1]=v3.y-.02;arr[2]=v3.z}lr=[.95,-.3,0];rr=[.95,.3,0]}
   setArm(armL,lp,lr);setArm(armR,rp,rr);
-  const sm=mode==='run'&&G&&G.dis>0?mat('#2b4fb0'):mat(OR);armL.userData.sl.material=sm;armR.userData.sl.material=sm;
   renderer.render(scene,cam);mirror=null;
   if(drv){const w=gl.clientWidth,hh=gl.clientHeight,mw=Math.round(w*.3),mh=Math.round(mw/3.2),mx=Math.round((w-mw)/2),top=Math.round(hh*44/480);
     if(Math.abs(rcam.aspect-mw/mh)>.01){rcam.aspect=mw/mh;rcam.updateProjectionMatrix()}
@@ -1144,9 +1122,7 @@ function drawHUD(){
       hx.beginPath();hx.moveTo(sx-6,sy+sz*.28);hx.lineTo(sx+4,sy+sz*.28);hx.lineTo(sx-8,sy+sz*.6);hx.fill();ht(q.w,sx,sy,sz,'#c0392b');hx.globalAlpha=1}
     if(G.pops)G.pops=G.pops.filter(q=>q.t>0);
     if(G.msg>0){hrr(C-230,108,460,36,6,'#000c');ht('Gate locked! Beat '+bossName(G.L)+' first',C,134,22,'#ffb0a8')}
-    if(G.smoke>0){hx.fillStyle=`rgba(190,194,198,${Math.min(.45,G.smoke/3.2*.5)})`;hx.fillRect(0,0,VW,480)}
-    if(G.dis>0){hx.strokeStyle='rgba(79,179,255,.55)';hx.lineWidth=10;hx.strokeRect(5,5,VW-10,470);hrr(C-110,44,220,26,6,'#000b');ht('DISGUISED  '+Math.ceil(G.dis)+'s',C,63,16,'#4fb3ff')}
-    const inv=[['SMOKE (F)',S.inv.smoke,'#b8bcc0'],['DISGUISE (G)',S.inv.disguise,'#4fb3ff'],['TASER',S.inv.taser,'#f2c230'],['KEY CARDS',G.keys,'#3fbf6a']].filter(x=>x[1]>0);
+    const inv=[['KEY CARDS',G.keys,'#3fbf6a']].filter(x=>x[1]>0);
     inv.forEach(([n,v,c],i)=>{hrr(12+i*112,438,106,28,6,'#000b');ht(n+' '+v,65+i*112,457,12,c,'center','Barlow')});
     if(G.vent&&!G.crawl){const v=G.vent;hrr(C-200,392,400,42,8,'#000c');ht(v.locked?(G.keys?'Press E or Use: unlock the tunnel with a key card':'Locked tunnel: find a key card'):'Press E or Use: crawl through the tunnel',C,419,16,v.locked&&!G.keys?'#ff8a7f':'#3fbf6a','center','Barlow')}
     if(G.note){hx.globalAlpha=Math.min(1,G.note.t*2);ht(G.note.txt,C,170,30,'#f2c230');hx.globalAlpha=1}
@@ -1195,7 +1171,6 @@ $('oWin').onclick=()=>{$('owner').classList.remove('on');if(['run','out','drive'
 $('oChase').onclick=()=>{$('owner').classList.remove('on');$('ov').classList.remove('on');soundsOff();S.lvl=100;save();G=null;startChase(false)};
 $('oFree').onclick=()=>{$('owner').classList.remove('on');$('ov').classList.remove('on');soundsOff();G=null;startChase(true)};
 $('oCash').onclick=()=>{addCash(1000);openOwner()};
-$('oItems').onclick=()=>{S.inv.smoke+=3;S.inv.disguise+=3;S.inv.taser+=9;save();ui()};
 $('oReset').onclick=()=>{S=keepOwner()(fresh());god=false;save();$('ov').classList.remove('on');goHub();openOwner()};
 
 /* ---------- Start ---------- */
