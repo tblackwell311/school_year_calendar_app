@@ -67,6 +67,7 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
     <span class="chip" id="lvChip">Level 1 / 100</span>
     <span class="chip" id="bestChip">Best: 1</span>
     <span class="sp"></span>
+    <button id="slotBtn">Save slot 1</button>
     <button id="troBtn">Trophies</button>
     <button id="ownBtn">Owner</button>
   </header>
@@ -106,6 +107,12 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
   <div class="r"><button id="oReset">Reset everything</button><button id="oX" class="go">Close</button></div>
 </div></div>
 
+<div class="modal" id="slots"><div class="box" style="width:min(460px,100%)">
+  <h3>Save slots</h3>
+  <p style="margin:0 0 10px;color:var(--dim)">Each slot is a separate game, so different players can keep their own progress.</p>
+  <div id="slotL" class="own"></div>
+  <div style="display:flex;margin-top:12px"><button id="slotX" class="go" style="flex:1">Close</button></div>
+</div></div>
 <div class="modal" id="tro"><div class="box tro">
   <h3>Trophies and records</h3>
   <div id="troL"></div>
@@ -122,15 +129,17 @@ const T3=THREE,PX=1/40,EYE=1.6,PI=Math.PI;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v)),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 
 /* ---------- Save ---------- */
-const KEY='escapePrison.v1';
+let SLOT=1;try{SLOT=+localStorage.getItem('escapePrison.slot')||1}catch(e){}
+const slotKey=n=>n===1?'escapePrison.v1':'escapePrison.v1.s'+n;
+let KEY=slotKey(SLOT);
 const fresh=()=>({lvl:1,str:0,spd:0,hp:0,reps:{str:0,spd:0,hp:0},best:1});
 // fill in anything an older save is missing
-function norm(n){delete n.inv;n.rec=Object.assign({ko:0,earned:0,races:0,raceWins:0,stars:0},n.rec);
+function norm(n){delete n.inv;n.gym=n.gym||0;n.decor=n.decor||[];n.rec=Object.assign({ko:0,earned:0,races:0,raceWins:0,stars:0},n.rec);
   n.ach=n.ach||{};n.cxp=n.cxp||{};n.homes=n.homes||[];n.cash=n.cash||0;n.jobs=n.jobs||0;if(n.clock===undefined)n.clock=8;if(n.fuel===undefined)n.fuel=1;
   if(!n.garage)n.garage={cur:'hatch',own:{hatch:{eng:(n.car&&n.car.eng)||0,col:(n.car&&n.car.col)||'#2f7d6d'}}};return n}
 let S=norm(fresh()),god=false,owner=false;
 // what survives being caught: owner access, money, cars, houses, career, trophies
-const KEEP=['owner','cash','jobs','garage','homes','home','career','cxp','ach','rec','fuel','clock','day','streak'];
+const KEEP=['owner','cash','jobs','garage','homes','home','career','cxp','ach','rec','fuel','clock','day','gym','decor','daily','pet','streak'];
 const keepOwner=()=>{const o={};KEEP.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return n=>norm(Object.assign(n,o))};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lvl)S=norm(Object.assign(fresh(),d))}catch(e){}
 owner=!!S.owner;
@@ -148,6 +157,12 @@ const ACH=[['esc1','First steps','Clear level 1'],['boss10','Giant slayer','Beat
   ['star5','Most wanted','Reach 5 wanted stars'],['lose','Slippery','Lose the police in free drive'],['night','Night owl','Drive at midnight']];
 let toasts=[];
 function achieve(id){if(S.ach[id])return;S.ach[id]=1;save();const a=ACH.find(x=>x[0]===id);if(a)toasts.push({t:3.4,txt:a[1],sub:a[2]})}
+const DAILY=[['ko','Knock out 25 guards',25],['clear','Clear 3 escape levels',3],['reps','Do 60 workout reps',60],['dogs','Knock out 5 police dogs',5],
+  ['nohit','Clear a level without getting hit',1],['jobs','Finish 2 jobs in free drive',2],['race','Win a street race',1],['boss','Beat a boss',1]];
+const today=()=>new Date().toDateString(),dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function daily(){const d=DAILY[dayNum()%DAILY.length];if(!S.daily||S.daily.day!==today())S.daily={day:today(),prog:0,done:false};return{id:d[0],txt:d[1],goal:d[2],prog:S.daily.prog,done:S.daily.done}}
+function dailyAdd(id,n=1){const d=daily();if(d.id!==id||d.done)return;S.daily.prog=Math.min(d.goal,S.daily.prog+n);
+  if(S.daily.prog>=d.goal){S.daily.done=true;addCash(300);toasts.push({t:3.6,txt:'Daily challenge done!',sub:d.txt+': +$300',head:'★ '})}save()}
 function addCash(n){S.cash=(S.cash||0)+n;if(n>0){S.rec.earned+=n;if(S.rec.earned>=5000)achieve('rich')}save()}
 // computer rivals for the leaderboards
 const BOARDS=[['Most money earned',()=>S.rec.earned,[['Rico Racer',9000],['Big Lou',5200],['Dina Wheels',2600],['Sly Mo',1100],['Tiny Tim',300]],v=>'$'+v],
@@ -160,6 +175,7 @@ function openTrophies(){
   for(const [title,mine,riv,f] of BOARDS){const rows=riv.map(r=>[r[0],r[1],0]).concat([['You',mine()||0,1]]).sort((a,b)=>b[1]-a[1]);
     h+=`<h4>${title}</h4><table class="lb">`+rows.map((r,i)=>`<tr class="${r[2]?'me':''}"><td>${i+1}. ${r[0]}</td><td>${f(r[1])}</td></tr>`).join('')+'</table>'}
   h+=`<h4>Your records</h4><table class="lb"><tr><td>Jobs done</td><td>${S.jobs}</td></tr><tr><td>Street races</td><td>${S.rec.races}</td></tr><tr><td>Most wanted stars</td><td>${S.rec.stars}</td></tr><tr><td>Training streak</td><td>${S.streak||0} days</td></tr><tr><td>Houses</td><td>${S.homes.length}</td></tr><tr><td>Cars</td><td>${Object.keys(S.garage.own).length}</td></tr></table>`;
+  const d=daily();h=`<h4>Today's challenge</h4><p style="margin:0">${d.txt}: ${d.prog} of ${d.goal}${d.done?' ✓ done, you got $300':' (reward $300)'}. A new one comes every day.</p>`+h;
   $('troL').innerHTML=h;$('tro').classList.add('on')}
 
 /* ---------- Renderer ---------- */
@@ -276,7 +292,12 @@ const ST=[
   {k:'spd',type:'tread',x:1000,y:228,a:-PI/2,label:'Run on the treadmill'},
   {k:'hp',type:'pull',x:1250,y:222,a:-PI/2,label:'Do pull-ups'},
   {k:'hp',type:'sit',x:1250,y:655,a:-PI/2,label:'Do sit-ups'},
-  {k:'str',type:'bag',x:950,y:610,a:-PI/2,label:'Hit the punching bag',min:10}];
+  {k:'str',type:'bag',x:950,y:610,a:-PI/2,label:'Hit the punching bag',min:10},
+  {k:'str',type:'bench',x:700,y:450,a:0,label:'Bench press'},
+  {k:'hp',type:'row',x:690,y:320,a:0,label:'Use the rowing machine'},
+  {k:'spd',type:'rope',x:700,y:600,a:0,label:'Jump rope'}];
+const GYMUP=[150,300,600,1200,2400];
+const DECOR=[['poster','Poster',50],['rug','Rug',80],['plant','Plant',60],['lamp','Lamp',100],['bed','Better bed',150],['tv','TV',200]];
 const TIPS=['Grab the glowing first aid kits on the grass. They give you health back.',
   'Green rings on the grass are secret tunnels. They skip a big chunk of the level. Red ones need a key card.','When a boss blocks, wait for him to drop his arms, then punch.',
   'Bosses from level 20 slam the ground. When the red ring grows, get out of it!','From level 30 bosses call backup, and from level 40 they block punches.',
@@ -309,6 +330,23 @@ function goHub(){
   bx(g,.1,2.9,.1,'#555b61',(950-40)*PX,1.45,545*PX);bx(g,1.1,.08,.08,'#555b61',950*PX,2.86,545*PX);
   const bag=new T3.Group();bag.position.set(950*PX,2.82,545*PX);g.add(bag);bx(bag,.03,.6,.03,'#888',0,-.3,0);
   const bm=new T3.Mesh(new T3.CylinderGeometry(.27,.27,1.1,14),mat('#9b2a22'));bm.position.y=-1.15;bag.add(bm);bx(bag,.56,.06,.56,'#1a1a1a',0,-.62,0);
+  // bench press, rowing machine, jump rope mat
+  bx(g,1.6,.12,.42,'#2b2e31',700*PX,.42,450*PX);bx(g,.1,.4,.1,'#555b61',680*PX,.2,450*PX);bx(g,.1,.4,.1,'#555b61',720*PX,.2,450*PX);
+  for(const z of[-.35,.35]){bx(g,.08,1.25,.08,'#555b61',672*PX,.62,450*PX+z)}const bb=new T3.Group();bx(bb,.035,.035,1.5,'#a3a9af',0,0,0);[-.6,.6].forEach(z=>bx(bb,.36,.36,.06,'#1d1f22',0,0,z));bb.position.set(672*PX,1.2,450*PX);g.add(bb);
+  bx(g,2.4,.1,.26,'#3e4347',700*PX,.15,320*PX);const seat=bx(g,.36,.12,.34,'#1d1f22',690*PX,.3,320*PX);bx(g,.3,.6,.5,'#2b4a8a',736*PX,.35,320*PX);bx(g,.5,.05,.05,'#9aa0a6',724*PX,.65,320*PX);
+  bx(g,1.5,.04,1.5,'#2b4a8a',700*PX,.02,600*PX);bx(g,.06,1.6,.06,'#555b61',662*PX,.8,560*PX);bx(g,.25,.05,.05,'#c0392b',662*PX,1.5,560*PX+.05);
+  // gym upgrades kiosk and the commissary (cell decorations)
+  const kiosk=(x,y,label,c)=>{bx(g,.7,1.4,.5,'#3e4347',x*PX,.7,y*PX);bx(g,.5,.35,.03,glow(c),x*PX,1.15,y*PX+.26);plane(g,2.2,.55,lam(TX.sign(label,c,'#1b1d1f')),x*PX,2.05,y*PX+.27)};
+  kiosk(660,120,'GYM UPGRADES','#3fbf6a');kiosk(560,105,'COMMISSARY','#f2c230');
+  // your cell (second cell on the north side) and the things you bought for it
+  plane(g,2.4,.55,lam(TX.sign('YOUR CELL','#ff7a1a','#1b1d1f')),180*PX,2.9,80*PX+.17);
+  const dc=S.decor;
+  if(dc.includes('poster'))plane(g,.9,1.2,lam(TX.sign('★','#2b4a8a','#f2c230')),150*PX,1.7,.03);
+  if(dc.includes('rug'))bx(g,1.8,.02,1,'#8a2b5a',180*PX,.01,50*PX);
+  if(dc.includes('plant')){bx(g,.3,.3,.3,'#8a5a2b',130*PX,.15,60*PX);const pl=new T3.Mesh(new T3.ConeGeometry(.3,.8,7),mat('#2f7d3a'));pl.position.set(130*PX,.7,60*PX);g.add(pl)}
+  if(dc.includes('lamp')){bx(g,.05,1.4,.05,'#555b61',232*PX,.7,40*PX);bx(g,.3,.25,.3,glow('#ffe7a8'),232*PX,1.45,40*PX)}
+  if(dc.includes('bed')){bx(g,1.95,.5,.85,'#5a3a22',180*PX,.3,22*PX);bx(g,1.9,.12,.82,'#3f6bb0',180*PX,.6,22*PX);bx(g,.4,.12,.6,'#f4f4f4',(180-34)*PX,.68,22*PX)}
+  if(dc.includes('tv')){bx(g,.6,.5,.4,'#3e4347',215*PX,.25,62*PX);bx(g,.8,.5,.08,'#111',215*PX,.78,62*PX);bx(g,.7,.4,.02,glow('#4fb3ff'),215*PX,.78,62*PX+.05)}
   // treadmills
   const belts=[];
   for(const x of[1000,1100]){bx(g,1.3,.16,2.6,'#2a2e32',x*PX,.08,215*PX);const bt=TX.belt();bt.repeat.set(1,4);belts.push(bt);plane(g,1.05,2.5,lam(bt),x*PX,.165,215*PX,0,-PI/2);
@@ -325,9 +363,10 @@ function goHub(){
   // your own legs, shown only while doing sit-ups
   const legs=new T3.Group();for(const x of[-.12,.12]){const th=bx(legs,.17,.17,.55,OR,x,.22,.2);th.rotation.x=-.75;const sh=bx(legs,.16,.16,.5,OR,x,.25,.57);sh.rotation.x=.95;bx(legs,.17,.12,.26,'#1a1a1a',x,.06,.78)}
   legs.visible=false;g.add(legs);
-  W={x0:0,x1:1400,y0:80,y1:720,obs:[...tables,{x:780,y:150,w:80,h:40},{x:780,y:680,w:80,h:40},{x:970,y:145,w:60,h:25},{x:1070,y:145,w:60,h:25},{x:1072,y:170,w:56,h:100},{x:1202,y:192,w:16,h:16},{x:1282,y:192,w:16,h:16},{x:1345,y:300,w:40,h:200},{x:1090,y:590,w:60,h:70},{x:928,y:525,w:44,h:40},{x:898,y:535,w:16,h:20}]};
+  W={x0:0,x1:1400,y0:80,y1:720,obs:[...tables,{x:780,y:150,w:80,h:40},{x:780,y:680,w:80,h:40},{x:970,y:145,w:60,h:25},{x:1070,y:145,w:60,h:25},{x:1072,y:170,w:56,h:100},{x:1202,y:192,w:16,h:16},{x:1282,y:192,w:16,h:16},{x:1345,y:300,w:40,h:200},{x:1090,y:590,w:60,h:70},{x:928,y:525,w:44,h:40},{x:898,y:535,w:16,h:20},{x:668,y:440,w:72,h:20},{x:665,y:312,w:90,h:16},{x:645,y:108,w:30,h:26},{x:545,y:93,w:30,h:26}]};
   // people: inmates in cells, others walking around, some working out, guards watching
   const npcs=[];
+  for(let i=people.length-1;i>=0;i--)if(people[i].y<80&&people[i].x>120&&people[i].x<240)people.splice(i,1);
   for(const c of people)npcs.push({u:person({shirt:OR,pants:OR}),x:c.x,y:c.y,kind:'cell',ph:c.ph,face:c.face});
   for(let i=0;i<12;i++){let x,y;do{x=rnd(80,1300);y=rnd(120,680)}while(W.obs.some(o=>hitR(x,y,24,o))||Math.hypot(x-150,y-400)<90);
     npcs.push({u:person({shirt:OR,pants:i%3?OR:'#d95f0a'}),x,y,kind:'wander',wait:rnd(0,3),tx:x,ty:y,ph:rnd(0,6)})}
@@ -338,7 +377,7 @@ function goHub(){
   npcs.push(buddy);
   for(const [x,y] of[[70,290],[70,510],[1330,690]])npcs.push({u:person({shirt:'#2b4fb0',pants:'#16264f',guard:true}),x,y,kind:'guard',ph:rnd(0,6),face:PI/2});
   for(const n of npcs){place(n.u,n.x,n.y,n.face);g.add(n.u.g)}
-  H={npcs,belts,rackBar:rb,legs,near:null,t:0,bag,buddy};
+  H={npcs,belts,rackBar:rb,legs,near:null,t:0,bag,buddy,bench:bb,seat};
   setWorld(g,14,46,0x1b1d20);
   Object.assign(P,{x:150,y:400,a:0,pitch:0,hp:pMax(),cd:0,pa:0,hit:0});
   G=null;TR=null;mode='hub';ui();
@@ -352,10 +391,12 @@ function updHub(dt){
     H.near=null;
     for(const s of ST)if(Math.hypot(P.x-s.x,P.y-s.y)<60){H.near=s.min&&S[s.k]<s.min?{locked:1,label:s.label+' (needs '+s.min+' strength)'}:{st:s,label:s.label+' (+'+STAT[s.k].toLowerCase()+(s.type==='bag'?', double reps':'')+')'};break}
     if(Math.hypot(P.x-H.buddy.x,P.y-H.buddy.y)<70)H.near={buddy:1,label:'Talk to Buddy, your cellmate'};
+    if(Math.hypot(P.x-660,P.y-140)<60)H.near={gym:1,label:'Gym upgrades (gym level '+S.gym+' of 5)'};
+    if(Math.hypot(P.x-560,P.y-125)<60)H.near={shop:1,label:'Commissary: buy things for your cell'};
     if(P.x<100&&Math.abs(P.y-400)<90)H.near={door:1,label:'Break out: level '+Math.min(S.lvl,100)};
   }else{const i=moveInput();if(i.f||i.s)exitTrain();if(rep.t<.6)runPh+=dt*12;
     // reps happen on their own while you're on a machine
-    if(mode==='train'&&rep.t>=(TR.type==='tread'?.5:.6))train()}
+    if(mode==='train'&&rep.t>=Math.max(.28,(TR.type==='tread'?.5:.6)-S.gym*.06))train()}
   for(const n of H.npcs){
     n.ph+=dt*6;const u=n.u;
     if(n.kind==='cell')pose(u,'cheer',n.ph*.5);
@@ -373,16 +414,27 @@ function updHub(dt){
       u.g.position.set(n.x*PX,0,n.y*PX)}
   }
   H.bag.rotation.x=mode==='train'&&TR.type==='bag'?-repP()*.35:Math.sin(H.t*1.3)*.03;
+  H.bench.visible=!(mode==='train'&&TR.type==='bench');H.seat.position.x=(690-(mode==='train'&&TR.type==='row'?repP()*26:0))*PX;
   H.belts[1].offset.y+=dt*2.2;if(mode==='train'&&TR.type==='tread'&&rep.t<.6)H.belts[0].offset.y+=dt*2.2;
 }
-function enterTrain(s){TR=s;mode='train';Object.assign(P,{x:s.x,y:s.y,a:s.a,pitch:0,mv:0});rep={t:9,n:0};H.rackBar.visible=s.type!=='lift';H.legs.visible=s.type==='sit';
+function enterTrain(s){TR=s;mode='train';Object.assign(P,{x:s.x,y:s.y,a:s.a,pitch:0,mv:0});rep={t:9,n:0};H.rackBar.visible=s.type!=='lift';H.bench.visible=s.type!=='bench';H.legs.visible=s.type==='sit';
   if(s.type==='sit'){H.legs.position.set(s.x*PX,0,s.y*PX);H.legs.rotation.y=faceTo(Math.cos(s.a),Math.sin(s.a))}unlockPtr();ui()}
 function openBuddy(){unlockPtr();const tip=TIPS[(Math.random()*TIPS.length)|0];
   ov('Buddy, your cellmate','"'+tip+'"',[['Thanks, Buddy',()=>{},'go']])}
+function openGymUp(note=''){unlockPtr();const lv=S.gym,btns=[];
+  if(lv<5)btns.push([`Upgrade to gym level ${lv+1} · $${GYMUP[lv]}`,()=>{if(S.cash<GYMUP[lv])return openGymUp('Not enough money. ');addCash(-GYMUP[lv]);S.gym++;save();openGymUp('Gym upgraded! ')}]);
+  btns.push(['Leave',()=>{},'go']);
+  ov('Gym upgrades',note+`Money: $${S.cash}. Gym level ${lv} of 5. Each level makes reps faster and every rep count for more. Earn money by clearing escape levels and knocking out guards, or with jobs in free drive.`,btns)}
+function openShop(note=''){unlockPtr();const btns=DECOR.map(([k,n,c])=>S.decor.includes(k)?[`✓ ${n} (in your cell)`,()=>openShop()]:[`${n} · $${c}`,()=>{
+    if(S.cash<c)return openShop('Not enough money. ');addCash(-c);S.decor.push(k);save();openShop(`You bought the ${n.toLowerCase()}! Go look in your cell. `)}]);
+  btns.push(['Leave',()=>{if(S.decor.length)goHubKeep()},'go']);
+  ov('Commissary',note+`Money: $${S.cash}. Buy things to decorate your cell. YOUR CELL is the one with the orange sign, next to Buddy.`,btns)}
+// rebuild the prison but stay where you are (so new cell decorations show up)
+function goHubKeep(){const x=P.x,y=P.y,a=P.a;goHub();Object.assign(P,{x,y,a})}
 function exitTrain(){if(mode!=='train')return;mode='hub';H.rackBar.visible=true;H.legs.visible=false;P.x-=Math.cos(P.a)*40;P.y-=Math.sin(P.a)*40;P.pitch=0;TR=null;ui()}
 function train(){
   if(mode!=='train')return;const k=TR.k;rep={t:0,n:rep.n+1};
-  addReps(k,TR.type==='bag'?2:1);if(TR.type==='bag')sfxNoise(.1,.5,500);
+  const n=(TR.type==='bag'?2:1)*(1+Math.floor(S.gym/2));addReps(k,n);dailyAdd('reps',n);if(TR.type==='bag')sfxNoise(.1,.5,500);
   const today=new Date().toDateString();
   if(S.day!==today){const y=new Date(Date.now()-864e5).toDateString();S.streak=S.day===y?(S.streak||0)+1:1;S.day=today;const b=Math.min(S.streak,5);
     for(const s of['str','spd','hp'])addReps(s,b);flash={txt:'DAY '+S.streak+' STREAK: +'+b+' BONUS REPS',t:2.2};if(S.streak>=3)achieve('streak3')}
@@ -460,7 +512,7 @@ function punch(){
   for(const c of G.cops){if(c.dead)continue;const d=Math.hypot(c.x-P.x,c.y-P.y),rel=wrapA(Math.atan2(c.y-P.y,c.x-P.x)-P.a);
     if(d<46+c.r&&Math.abs(rel)<.75&&c.boss&&c.blk>0){(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:2.4*c.u.g.scale.x,t:.8,big:true,w:'BLOCKED!'});if(AC)tone('square',1400,1100,AC.currentTime,.08,.08);c.ag=true;continue}
     if(d<46+c.r&&Math.abs(rel)<.75){c.hp-=pDmg();const ko=c.hp<=0,w=ko?'OOOH':['OW','OOF','UGH','OH'][Math.random()*4|0];if(!oh){sfxPunch();oh={w,deep:c.boss,ko}}(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:c.boss?2.4*c.u.g.scale.x:2.3,t:ko?1.3:.9,big:c.boss,w:w+'!'});c.stun=c.boss?.12:.35;c.ag=true;const k=c.boss?8:34;c.x+=Math.cos(P.a)*k;c.y+=Math.sin(P.a)*k;
-      burst(c.x,c.y,c.boss?2.6:1.6,'#f2c230',6);if(c.hp<=0){c.dead=.001;G.ko++;S.rec.ko++;if(S.rec.ko>=100)achieve('ko100');burst(c.x,c.y,1.2,'#4f78e0',c.boss?30:14);
+      burst(c.x,c.y,c.boss?2.6:1.6,'#f2c230',6);if(c.hp<=0){c.dead=.001;G.ko++;S.rec.ko++;dailyAdd(c.dog?'dogs':'ko');if(S.rec.ko>=100)achieve('ko100');burst(c.x,c.y,1.2,'#4f78e0',c.boss?30:14);
         if(c.boss){G.doorMat.color.set('#3fbf6a');G.doorMat.emissive.set('#14532d')}}}}
   if(oh)sfxHurt(oh.w,oh.deep,oh.ko?1.1:oh.w==='OOF'?.28:.42);
 }
@@ -498,7 +550,7 @@ function updRun(dt){
     if(c.ag&&c.stun<=0&&d>c.r+22){c.x+=(p.x-c.x)/d*sp*dt;c.y+=(p.y-c.y)/d*sp*dt;moving=true}
     for(const o of G.cops){if(o===c||o.dead)continue;const ex=c.x-o.x,ey=c.y-o.y,e=Math.hypot(ex,ey),mn=c.r+o.r;if(e>0&&e<mn){c.x+=ex/e*(mn-e)/2;c.y+=ey/e*(mn-e)/2}}
     pushOut(c,c.r);
-    if(d<c.r+30&&c.cd<=0&&c.stun<=0&&c.ag&&!(c.slam>0)){c.cd=c.boss?.9:.8;c.atk=.25;if(!god)p.hp-=c.dmg;p.hit=.45;p.hd=wrapA(Math.atan2(c.y-p.y,c.x-p.x)-p.a)}
+    if(d<c.r+30&&c.cd<=0&&c.stun<=0&&c.ag&&!(c.slam>0)){c.cd=c.boss?.9:.8;c.atk=.25;if(!god)p.hp-=c.dmg;G.hurt=true;p.hit=.45;p.hd=wrapA(Math.atan2(c.y-p.y,c.x-p.x)-p.a)}
     c.atk=(c.atk||0)-dt;
     if(c.ag)c.face=faceTo(p.x-c.x,p.y-c.y);
     u.g.visible=d<3500;u.g.position.set(c.x*PX,0,c.y*PX);u.g.rotation.y=c.face;
@@ -515,10 +567,11 @@ function level100(){unlockPtr();soundsOff();
     [['Police chase: get in the car and lose 5 police cars',()=>startChase(false),'go'],['Free drive: no police, drive to towns and get a job',()=>{S.lvl=101;S.best=100;S.owner=true;owner=true;achieve('free');save();startChase(true)}]])}
 function cleared(){
   unlockPtr();soundsOff();const was=G.L,wasBoss=G.boss,ghost=G.ko===0&&!G.ch;
-  S.lvl++;S.best=Math.max(S.best,Math.min(S.lvl,100));if(ghost){S.spd++;achieve('ghost')}save();
+  S.lvl++;S.best=Math.max(S.best,Math.min(S.lvl,100));if(ghost){S.spd++;achieve('ghost')}const pay=10+was*2+G.ko;addCash(pay);save();
+  dailyAdd('clear');if(!G.hurt)dailyAdd('nohit');if(wasBoss)dailyAdd('boss');
   achieve('esc1');if(was===10)achieve('boss10');if(S.lvl>=50)achieve('lvl50');if(S.lvl>100)achieve('free');
   if(S.lvl>100){S.best=100;S.owner=true;owner=true;save();ov('You escaped!','You beat The Warden, stole a car and lost the police. You are free! Reward: owner access is now unlocked for good. The passcode is 1234, and the Owner button opens the panel straight away. Try Free drive in there.',[['Play again from level 1',()=>{S=keepOwner()(fresh());S.best=100;save();goHub()},'go'],['Open the owner panel',()=>{goHub();openOwner()}]]);return}
-  ov('Level cleared!',`${wasBoss?'You beat '+bossName(was)+'! ':''}You made it through level ${was}. Guards knocked out: ${G.ko}.${ghost?' GHOST BONUS: nobody saw you coming, +1 speed!':''} Next up: level ${S.lvl}.`,
+  ov('Level cleared!',`${wasBoss?'You beat '+bossName(was)+'! ':''}You made it through level ${was}. Guards knocked out: ${G.ko}. You earned $${pay}.${ghost?' GHOST BONUS: nobody saw you coming, +1 speed!':''} Next up: level ${S.lvl}.`,
     [['Keep running',startLevel,'go'],['Back to the prison',goHub]]);
 }
 function caught(why){
@@ -767,7 +820,7 @@ function openGas(){unlockPtr();G.ch.car.v=0;const need=1-S.fuel,cost=Math.ceil(n
 function openDoor(d){unlockPtr();({jobs:()=>openJobs(d.ci),dealer:()=>openDealer(),garage:()=>openGarage(),homes:()=>openHomes(),house:()=>openHouse(d.ci)})[d.k]()}
 const DOORS={jobs:'Go into the job center',dealer:'Go into the car dealer',garage:'Go into the garage',homes:'Go into the homes office'};
 function updJobs(dt){const ch=G.ch,C=ch.car,m=ch.mission;if(!m)return;m.left-=dt;
-  if(mode==='drive'&&Math.abs(C.x-CITIES[m.to].x)<300){const was=rank(),lv=clvl(m.c);addCash(m.pay);S.jobs++;S.cxp[m.c]=(S.cxp[m.c]||0)+1;save();ch.mission=null;sfxHorn();achieve('job1');if(S.jobs>=25)achieve('job25');
+  if(mode==='drive'&&Math.abs(C.x-CITIES[m.to].x)<300){const was=rank(),lv=clvl(m.c);addCash(m.pay);S.jobs++;S.cxp[m.c]=(S.cxp[m.c]||0)+1;save();ch.mission=null;sfxHorn();achieve('job1');dailyAdd('jobs');if(S.jobs>=25)achieve('job25');
     flash={txt:(rank()!==was?'PROMOTED: '+rank().toUpperCase():clvl(m.c)>lv&&S.career===m.c?CAREERS[m.c].n.toUpperCase()+' LEVEL '+clvl(m.c):'JOB DONE')+'  +$'+m.pay,t:2}}
   else if(m.left<=0){ch.mission=null;flash={txt:'TOO LATE! JOB LOST',t:1.8}}}
 function startRace(i,to,prize){const ch=G.ch,C=ch.car,dir=CITIES[to].x>CITIES[i].x?1:-1;if(mode==='out')enterCar();
@@ -776,7 +829,7 @@ function startRace(i,to,prize){const ch=G.ch,C=ch.car,dir=CITIES[to].x>CITIES[i]
     return{x:C.x+off,y,ty:y,v:0,max:base*rnd(.95,1.06),m,done:0}});
   ch.race={to,dir,prize,rs,t:-3.5,fin:0,late:0};ch.mission=null;flash=null}
 function endRace(place){const ch=G.ch,R=ch.race;if(!R)return;for(const r of R.rs)world.remove(r.m);ch.race=null;if(!place)return;
-  S.rec.races++;const won=Math.round(R.prize*[0,1,.4,.15,0][place]);if(place===1){S.rec.raceWins++;achieve('race')}if(place<=3)S.cxp.racer=(S.cxp.racer||0)+1;if(won)addCash(won);save();
+  S.rec.races++;const won=Math.round(R.prize*[0,1,.4,.15,0][place]);if(place===1){S.rec.raceWins++;achieve('race');dailyAdd('race')}if(place<=3)S.cxp.racer=(S.cxp.racer||0)+1;if(won)addCash(won);save();
   flash={txt:['','1ST PLACE!','2ND PLACE','3RD PLACE','4TH PLACE'][place]+(won?'  +$'+won:''),t:2.6};sfxHorn()}
 const racePos=()=>{const R=G.ch.race,C=G.ch.car;return 1+R.rs.filter(r=>r.done||(r.x-C.x)*R.dir>0).length};
 function updRace(dt){const ch=G.ch,R=ch.race;if(!R)return;const C=ch.car,dest=CITIES[R.to].x;R.t+=dt;if(R.t<0)C.v=0;
@@ -909,7 +962,7 @@ let mirror=null;
 
 /* ---------- Input ---------- */
 const keys={};
-const modalOpen=()=>$('pin').classList.contains('on')||$('owner').classList.contains('on')||$('tro').classList.contains('on');
+const modalOpen=()=>['pin','owner','tro','slots'].some(id=>$(id).classList.contains('on'));
 const ovOn=()=>$('ov').classList.contains('on');
 let joy=null,look=null;
 function moveInput(){
@@ -925,7 +978,7 @@ function movePlayer(dt,speed){
 }
 function action(){if(ovOn()||modalOpen())return;if(mode==='train')train();else if(mode==='drive')sfxHorn();else punch()}
 function use(){if(ovOn()||modalOpen())return;if(mode==='train')return exitTrain();
-  if(mode==='hub'&&H.near){if(H.near.door)startLevel();else if(H.near.buddy)openBuddy();else if(H.near.locked)flash={txt:'NEED 10 STRENGTH',t:1.3};else enterTrain(H.near.st)}
+  if(mode==='hub'&&H.near){if(H.near.door)startLevel();else if(H.near.buddy)openBuddy();else if(H.near.gym)openGymUp();else if(H.near.shop)openShop();else if(H.near.locked)flash={txt:'NEED 10 STRENGTH',t:1.3};else enterTrain(H.near.st)}
   if(mode==='run'&&G&&G.vent&&!G.crawl)useVent(G.vent);
   if(mode==='out'){if(G.free&&G.ch.door)openDoor(G.ch.door);else if(G.ch.near)enterCar()}
   else if(mode==='drive'&&G.free){const ch=G.ch,v=Math.abs(ch.car.v);if(ch.gas>=0&&v<200)openGas();else if(ch.town>=0){if(v<80)getOut();else flash={txt:'SLOW DOWN TO STOP',t:1.2}}}}
@@ -968,6 +1021,20 @@ $('act').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e
 $('use').addEventListener('click',use);
 $('spr').addEventListener('pointerdown',e=>{e.preventDefault();sprintBtn=true});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('spr').addEventListener(ev,()=>{sprintBtn=false}));
+function loadSlot(n){const k=slotKey(n);try{const d=JSON.parse(localStorage.getItem(k));return d&&d.lvl?d:null}catch(e){return null}}
+function openSlots(){unlockPtr();const L=$('slotL');L.innerHTML='';
+  for(const n of[1,2,3]){const d=n===SLOT?S:loadSlot(n),row=document.createElement('div');row.className='r';
+    const info=document.createElement('span');info.style.flex='2';info.textContent=`Slot ${n}: `+(d?`level ${Math.min(d.lvl,100)}, $${d.cash||0}${d.owner?', escaped':''}`:'empty');
+    const play=document.createElement('button');play.textContent=n===SLOT?'Playing':d?'Play':'New game';play.disabled=n===SLOT;if(n!==SLOT)play.className='go';
+    play.onclick=()=>switchSlot(n);row.append(info,play);
+    if(d&&n!==SLOT){const er=document.createElement('button');er.textContent='Erase';er.onclick=()=>{if(confirm(`Erase slot ${n}? This cannot be undone.`)){try{localStorage.removeItem(slotKey(n))}catch(e){}openSlots()}};row.append(er)}
+    L.append(row)}
+  $('slots').classList.add('on')}
+function switchSlot(n){save();SLOT=n;KEY=slotKey(n);try{localStorage.setItem('escapePrison.slot',String(n))}catch(e){}
+  const d=loadSlot(n);S=norm(Object.assign(fresh(),d||{}));owner=!!S.owner;god=false;save();
+  $('slots').classList.remove('on');$('ov').classList.remove('on');soundsOff();G=null;goHub();slotUI()}
+const slotUI=()=>{$('slotBtn').textContent='Save slot '+SLOT};slotUI();
+$('slotBtn').addEventListener('click',openSlots);$('slotX').addEventListener('click',()=>$('slots').classList.remove('on'));
 $('troBtn').addEventListener('click',()=>{unlockPtr();openTrophies()});$('troX').addEventListener('click',()=>$('tro').classList.remove('on'));
 $('mute').addEventListener('click',()=>{muted=!muted;if(audio())MG.gain.value=muted?0:.55;$('mute').textContent='Sound: '+(muted?'off':'on')});
 $('fs').addEventListener('click',()=>{try{const r=document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}});
@@ -1004,6 +1071,9 @@ function render(){
     if(TR.type==='lift')pitch=.08+p*.2;
     if(TR.type==='tread'){h+=.15+Math.sin(runPh*2)*.04*(rep.t<.6);pitch=-.05}
     if(TR.type==='pull'){h=1.72+p*.5;pitch=.62-p*.45}
+    if(TR.type==='bench'){h=.72;pitch=1.35;ex=TR.x+12;ey=TR.y}
+    if(TR.type==='row'){h=.95;pitch=.05;ex=TR.x-Math.cos(TR.a)*p*26;ey=TR.y-Math.sin(TR.a)*p*26}
+    if(TR.type==='rope'){h+=Math.abs(Math.sin(runPh))*.14;pitch=-.05}
     if(TR.type==='sit'){const al=p*1.2,c=Math.cos(TR.a),s=Math.sin(TR.a);ex=TR.x-c*Math.cos(al)*30;ey=TR.y-s*Math.cos(al)*30;h=.2+Math.sin(al)*.62;pitch=1.35-p*1.8}
   }
   const drv=mode==='drive'&&G&&G.ch;dash.visible=!!drv;
@@ -1018,6 +1088,9 @@ function render(){
     if(TR.type==='tread'){const s=Math.sin(runPh)*(rep.t<.6?1:.15);lp=[-.23,-.22+Math.abs(s)*.03,-.5+s*.12];rp=[.23,-.22+Math.abs(s)*.03,-.5-s*.12];lr=[.4+s*.4,-.2,0];rr=[.4-s*.4,.2,0]}
     if(TR.type==='pull'){for(const [arr,dx] of[[lp,-.26],[rp,.26]]){v3.set(TR.x*PX+dx,2.4,200*PX);cam.worldToLocal(v3);arr[0]=v3.x;arr[1]=v3.y-.03;arr[2]=v3.z}lr=[1.3,0,0];rr=[1.3,0,0]}
     if(TR.type==='sit'){lp=[-.08,-.25,-.42];rp=[.08,-.23,-.43];lr=[.1,-.95,0];rr=[.1,.95,0]}
+    if(TR.type==='bench'){const z=-.3-p*.28;lp=[-.27,-.1,z];rp=[.27,-.1,z];lr=[.25,-.1,0];rr=[.25,.1,0];fpBar.visible=true;fpBar.position.set(0,-.1,z-.06)}
+    if(TR.type==='row'){const z=-.62+p*.24;lp=[-.16,-.26,z];rp=[.16,-.26,z];lr=[.3,-.15,0];rr=[.3,.15,0]}
+    if(TR.type==='rope'){const sn=Math.sin(runPh),cs=Math.cos(runPh);lp=[-.33,-.3+sn*.04,-.42+cs*.05];rp=[.33,-.3+sn*.04,-.42+cs*.05];lr=[.6,-.35,0];rr=[.6,.35,0]}
     if(TR.type==='bag'){const r=rep.n%2;lp=[-.2+(r?0:.1*p),-.19+(r?0:.06*p),-.5-(r?0:.3*p)];rp=[.2-(r?.1*p:0),-.19+(r?.06*p:0),-.5-(r?.3*p:0)]}
   }
   if(drv){wheel.rotation.z=-G.ch.steer*1.3;wheel.updateMatrix();
@@ -1047,6 +1120,8 @@ function drawHUD(){
       ht(STAT[k],20,y,13,'#eceae4','left','Barlow');ht(String(S[k]),196,y,16,'#f2c230','right');
       hrr(20,y+5,176,6,3,'#2a2d30');hrr(20,y+5,176*S.reps[k]/need(k),6,3,c)});
     hrr(VW-196,10,186,30,8,'#000b');ht('Next escape: level '+Math.min(S.lvl,100),VW-103,30,13,'#f2c230','center','Barlow');
+    if(mode==='hub'){const d=daily();hrr(VW-256,44,246,56,8,'#000b');ht('$'+S.cash+'  ·  gym level '+S.gym,VW-133,62,13,'#3fbf6a','center','Barlow');
+      ht('Today: '+d.txt,VW-133,80,12,d.done?'#3fbf6a':'#eceae4','center','Barlow');ht(d.done?'Done! +$300':d.prog+' / '+d.goal+'  (reward $300)',VW-133,95,11,'#a5a29a','center','Barlow')}
     if(mode==='hub'){ci2(C,240,2.5,'#ffffffaa');
       if(H.near){hrr(C-200,392,400,42,8,'#000c');ht('Press E or Use: '+H.near.label,C,419,17,H.near.door?'#ff8a7f':'#f2c230','center','Barlow')}
       if(H.t<7){hx.globalAlpha=Math.min(1,7-H.t);hrr(C-240,128,480,62,8,'#000b');ht('You are in the cell block',C,154,22,'#f2c230');ht('Walk to the YARD GYM to train, or the red ESCAPE door behind you to break out',C,178,14,'#eceae4','center','Barlow');hx.globalAlpha=1}}
@@ -1133,7 +1208,7 @@ function drawHUD(){
   }
   if(toasts.length){const q=toasts[0];q.t-=1/60;if(q.t<=0)toasts.shift();else{hx.globalAlpha=Math.min(1,q.t*3,(3.4-q.t)*4);const x=VW-262,y=mode==='drive'?44:44;
     hrr(x,y,250,50,10,'#000d');hx.strokeStyle='#f2c230';hx.lineWidth=2;hx.beginPath();hx.roundRect(x,y,250,50,10);hx.stroke();
-    ht('★ TROPHY: '+q.txt.toUpperCase(),x+12,y+22,14,'#f2c230','left');ht(q.sub,x+12,y+41,12,'#eceae4','left','Barlow');hx.globalAlpha=1}}
+    ht((q.head||'★ TROPHY: ')+q.txt.toUpperCase(),x+12,y+22,14,'#f2c230','left');ht(q.sub,x+12,y+41,12,'#eceae4','left','Barlow');hx.globalAlpha=1}}
   if(joy){hx.globalAlpha=.35;ci2(joy.ox,joy.oy,46,'#fff');hx.globalAlpha=.7;const jx=joy.x-joy.ox,jy=joy.y-joy.oy,m=Math.max(1,Math.hypot(jx,jy)),r=Math.min(m,46);ci2(joy.ox+jx/m*r,joy.oy+jy/m*r,20,'#fff');hx.globalAlpha=1}
 }
 
