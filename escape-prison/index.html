@@ -860,7 +860,7 @@ function updFree(dt){
   updTraffic(dt);updPeds(dt);updJobs(dt);
   if(drv&&ch.t>3.2)ch.seen=true;
   if(drv){updRace(dt);ch.town=townAt(C.x);ch.gas=GAS.findIndex(x=>Math.abs(C.x-x)<130&&Math.abs(C.y-372)<100);
-    S.fuel=Math.max(0,S.fuel-Math.abs(C.v)*dt/curCar().range);
+    S.fuel=Math.max(0,S.fuel-Math.abs(C.v)*dt/(curCar().range*5));
     if(S.fuel<.15&&!ch.lowFuel){ch.lowFuel=true;flash={txt:S.fuel>0?'LOW ON GAS':'OUT OF GAS',t:1.8}}if(S.fuel>.2)ch.lowFuel=false;
     ch.speeding=ch.town>=0&&Math.abs(C.v)>1250&&cur()!=='police';if(ch.speeding)addWanted(.35*dt)}
   else{ch.door=ch.doors.find(d=>Math.abs(P.x-d.x)<60&&Math.abs(P.y-d.y)<55)||null}
