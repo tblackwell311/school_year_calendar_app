@@ -437,9 +437,9 @@ function startLevel(){
   const cops=[];let nc=Math.min(5+Math.floor(L*1.1),110);if(boss)nc=Math.ceil(nc*.6);
   const chp=2+L*0.4,csp=Math.min(90+L*3.3,430);
   for(let i=0;i<nc;i++){let c;do{c={x:rnd(420,len-120),y:rnd(70,1210)}}while(obs.some(o=>hitR(c.x,c.y,20,o)));
-    Object.assign(c,{r:14,hp:chp,max:chp,sp:csp*rnd(.85,1.1),dmg:5+L*0.4,cd:0,stun:0,ag:false,dead:0,ph:rnd(0,6),face:rnd(-PI,PI)});
+    Object.assign(c,{r:14,hp:chp,max:chp,sp:csp*rnd(.85,1.1),dmg:5+L*0.4,cd:0,stun:0,ag:true,dead:0,ph:rnd(0,6),face:rnd(-PI,PI)});
     c.u=person({shirt:'#2b4fb0',pants:'#16264f',guard:true});cops.push(c)}
-  if(boss){const b=L/10,hp=(20+L*2.6)*(L===100?1.6:1),c={boss:true,x:len-230,y:640,r:24,hp,max:hp,sp:Math.min(70+L*2.5,340),dmg:10+L*0.75+b*2,cd:0,stun:0,ag:false,dead:0,ct:2,ch:0,ph:0,face:-PI/2,sl:4,slam:0,bt:3,blk:0,bk:0};
+  if(boss){const b=L/10,hp=(20+L*2.6)*(L===100?1.6:1),c={boss:true,x:len-230,y:640,r:24,hp,max:hp,sp:Math.min(70+L*2.5,340),dmg:10+L*0.75+b*2,cd:0,stun:0,ag:true,dead:0,ct:2,ch:0,ph:0,face:-PI/2,sl:4,slam:0,bt:3,blk:0,bk:0};
     c.u=person({shirt:'#1a2f73',pants:'#0f1d47',guard:true,boss:true,warden:L===100,hair:'#1a1a1a'});c.u.g.scale.setScalar(L===100?1.9:1.45+b*.03);cops.push(c)}
   for(const c of cops){place(c.u,c.x,c.y,c.face);g.add(c.u.g)}
   const inm=people.slice(0,40).map(c=>{const u=person({shirt:OR,pants:OR});place(u,c.x,c.y,c.face);g.add(u.g);return{u,x:c.x,y:c.y,ph:c.ph}});
