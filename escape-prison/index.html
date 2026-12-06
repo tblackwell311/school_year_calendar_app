@@ -359,10 +359,12 @@ function startLevel(){
 function punch(){
   if(P.cd>0)return;P.cd=.32;P.pa=.2;
   if(mode!=='run'||!G||G.over)return;
+  let oh=0;
   for(const c of G.cops){if(c.dead)continue;const d=Math.hypot(c.x-P.x,c.y-P.y),rel=wrapA(Math.atan2(c.y-P.y,c.x-P.x)-P.a);
-    if(d<46+c.r&&Math.abs(rel)<.75){c.hp-=pDmg();sfxPunch();c.stun=c.boss?.12:.35;c.ag=true;const k=c.boss?8:34;c.x+=Math.cos(P.a)*k;c.y+=Math.sin(P.a)*k;
+    if(d<46+c.r&&Math.abs(rel)<.75){c.hp-=pDmg();if(!oh){sfxPunch();oh=c.boss?2:1}(G.pops||(G.pops=[])).push({x:c.x,y:c.y,h:c.boss?2.4*c.u.g.scale.x:2.3,t:.9,big:c.boss});c.stun=c.boss?.12:.35;c.ag=true;const k=c.boss?8:34;c.x+=Math.cos(P.a)*k;c.y+=Math.sin(P.a)*k;
       burst(c.x,c.y,c.boss?2.6:1.6,'#f2c230',6);if(c.hp<=0){c.dead=.001;G.ko++;burst(c.x,c.y,1.2,'#4f78e0',c.boss?30:14);
         if(c.boss){G.doorMat.color.set('#3fbf6a');G.doorMat.emissive.set('#14532d')}}}}
+  if(oh)sfxOh(oh===2);
 }
 function burst(x,y,h,col,n){let k=0;for(const q of G.parts){if(q.t>0)continue;const a=rnd(0,6.28),s=rnd(1,4);Object.assign(q,{x:x*PX,y:h,z:y*PX,vx:Math.cos(a)*s,vy:rnd(1,3),vz:Math.sin(a)*s,t:rnd(.3,.6)});q.m.material=glow(col);if(++k>=n)break}}
 function updRun(dt){
@@ -417,6 +419,12 @@ function sfxAlarm(){if(!audio())return;const t=AC.currentTime+.05;
 function sfxNoise(dur,vol,freq){if(!audio())return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;s.buffer=noiseBuf;f.type='lowpass';f.frequency.value=freq;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+dur)}
 const sfxPunch=()=>sfxNoise(.12,.6,800);
+// a guard shouting "Oh!": a voice buzz shaped by the mouth sounds of an "oh" vowel
+function sfxOh(deep){if(!audio())return;const t=AC.currentTime+.04,o=AC.createOscillator(),g=AC.createGain(),p=(deep?90:150)*rnd(.88,1.15);
+  o.type='sawtooth';o.frequency.setValueAtTime(p*1.3,t);o.frequency.exponentialRampToValueAtTime(p*.75,t+.42);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.025);g.gain.setValueAtTime(1,t+.18);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);
+  for(const [f,q,v] of[[470,6,1.6],[820,8,1],[2550,10,.25]]){const b=AC.createBiquadFilter(),bg=AC.createGain();b.type='bandpass';b.frequency.value=f*(deep?.88:1);b.Q.value=q;bg.gain.value=v;g.connect(b);b.connect(bg);bg.connect(MG)}
+  o.start(t);o.stop(t+.55)}
 function sfxCrash(){sfxNoise(.5,1,1800);if(AC)tone('square',80,40,AC.currentTime,.25,.14)}
 function sfxHorn(){if(!audio())return;const t=AC.currentTime;tone('square',415,415,t,.35,.07);tone('square',523,523,t,.35,.06)}
 function sirenOn(){if(!audio()||siren)return;const o=AC.createOscillator(),o2=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),lg2=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
@@ -706,6 +714,10 @@ function drawHUD(){
     if(G.t<2.8){hx.globalAlpha=Math.min(1,2.8-G.t);
       if(G.boss){ht('BOSS LEVEL',C,200,26,'#eceae4');ht(bossName(G.L),C,250,56,'#e5483b');ht('Knock him out to unlock the door',C,282,20,'#eceae4','center','Barlow')}
       else{ht('LEVEL '+G.L,C,230,52,'#f2c230');ht('Find the green door. Watch your back.',C,262,20,'#eceae4','center','Barlow')}hx.globalAlpha=1}
+    for(const q of G.pops||[]){q.t-=1/60;if(q.t<=0)continue;v3.set(q.x*PX,q.h+(.9-q.t)*.6,q.y*PX).project(cam);if(v3.z>1)continue;
+      const sx=(v3.x+1)/2*VW,sy=(1-v3.y)/2*480,sz=q.big?40:28;hx.globalAlpha=Math.min(1,q.t*3);hrr(sx-sz*1.2,sy-sz*.95,sz*2.4,sz*1.25,sz*.5,'#fff');
+      hx.beginPath();hx.moveTo(sx-6,sy+sz*.28);hx.lineTo(sx+4,sy+sz*.28);hx.lineTo(sx-8,sy+sz*.6);hx.fill();ht('OH!',sx,sy,sz,'#c0392b');hx.globalAlpha=1}
+    if(G.pops)G.pops=G.pops.filter(q=>q.t>0);
     if(G.msg>0){hrr(C-230,108,460,36,6,'#000c');ht('Door locked! Beat '+bossName(G.L)+' first',C,134,22,'#ffb0a8')}
   }
   if(joy){hx.globalAlpha=.35;ci2(joy.ox,joy.oy,46,'#fff');hx.globalAlpha=.7;const jx=joy.x-joy.ox,jy=joy.y-joy.oy,m=Math.max(1,Math.hypot(jx,jy)),r=Math.min(m,46);ci2(joy.ox+jx/m*r,joy.oy+jy/m*r,20,'#fff');hx.globalAlpha=1}
