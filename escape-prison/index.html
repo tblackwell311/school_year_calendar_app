@@ -128,7 +128,7 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
   <div class="tools" id="mkTools"></div>
   <canvas id="mkC" width="1200" height="300"></canvas>
   <p id="mkTip" class="mktip"></p>
-  <div class="own"><div class="r"><button id="mkRand">Add 10 guards</button><button id="mkUndo">Undo</button><button id="mkClear">Clear map</button></div>
+  <div class="own"><div class="r"><button id="mkRand">Add 10 guards</button><button id="mkDogs">Add 10 police dogs</button><button id="mkUndo">Undo</button><button id="mkClear">Clear map</button></div>
   <div class="r"><button id="mkSave">Save</button><button id="mkPlay" class="go">Save and play</button><button id="mkX">Close</button></div></div>
 </div></div>
 <div class="modal" id="mine"><div class="box" style="width:min(520px,100%);max-height:90vh;overflow:auto">
@@ -1548,9 +1548,9 @@ function mkDraw(){const M=MK.map,c=mkX,pl=PLACES[M.place]||PLACES[0];
   for(const [x,y] of M.meds){c.fillStyle='#f4f4f4';c.fillRect(mkSX(x)-6,mkSY(y)-6,12,12);c.fillStyle='#e5483b';c.fillRect(mkSX(x)-4,mkSY(y)-1.5,8,3);c.fillRect(mkSX(x)-1.5,mkSY(y)-4,3,8)}
   for(const [x,y] of M.keys){c.fillStyle='#3fbf6a';c.fillRect(mkSX(x)-7,mkSY(y)-4,14,8)}
   for(const [x,y] of M.guards){c.beginPath();c.arc(mkSX(x),mkSY(y),6,0,7);c.fillStyle='#2b4fb0';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}
-  for(const [x,y] of M.dogs){c.beginPath();c.arc(mkSX(x),mkSY(y),5,0,7);c.fillStyle='#7a4a22';c.fill();c.strokeStyle='#f2c230';c.lineWidth=1.5;c.stroke()}
+  for(const [x,y] of M.dogs){c.beginPath();c.arc(mkSX(x),mkSY(y),6.5,0,7);c.fillStyle='#e0913a';c.fill();c.strokeStyle='#2a1500';c.lineWidth=2;c.stroke()}
   if(M.boss){c.beginPath();c.arc(mkSX(M.len-230),mkSY(640),12,0,7);c.fillStyle='#c0392b';c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 12px Barlow';c.fillText('BOSS',mkSX(M.len-230),mkSY(640)-16)}
-  const tip={guard:'Tap the field to put a guard there.',dog:'Tap to put a police dog there.',med:'Tap to put a first aid kit there.',key:'Tap to put a key card there. Key cards open locked tunnels.',
+  const tip={guard:'Tap to put a guard there. Hold and swipe to paint lots of them.',dog:'Tap to put a police dog there. Hold and swipe to paint lots of them.',med:'Tap to put a first aid kit there. Hold to add more.',key:'Tap to put a key card there. Key cards open locked tunnels.',
     tunnel:MK.pend?'Now tap where the tunnel comes out.':'Tap where the tunnel goes in, then where it comes out.',ltunnel:MK.pend?'Now tap where the locked tunnel comes out.':'Tap where the locked tunnel goes in, then where it comes out. Add a key card too.',erase:'Tap something to remove it.'}[MK.tool];
   $('mkTip').textContent=`${tip}  ·  ${M.guards.length} guards, ${M.dogs.length} dogs, ${M.meds.length} first aid, ${M.keys.length} key cards, ${M.tunnels.length} tunnels`}
 const mkSnap=()=>{MK.hist.push(JSON.stringify(MK.map));if(MK.hist.length>60)MK.hist.shift()};
@@ -1559,14 +1559,27 @@ mkC.addEventListener('pointerdown',e=>{if(!MK)return;e.preventDefault();const r=
   if(t==='erase'){let best=null,bd=20;for(const k of['guards','dogs','meds','keys'])M[k].forEach((o,i)=>{const d=P2D(o[0],o[1]);if(d<bd){bd=d;best=[k,i]}});
     M.tunnels.forEach((o,i)=>{const d=Math.min(P2D(o[0],o[1]),P2D(o[2],o[3]));if(d<bd){bd=d;best=['tunnels',i]}});if(best){mkSnap();M[best[0]].splice(best[1],1)}}
   else if(t==='tunnel'||t==='ltunnel'){if(!MK.pend)MK.pend={x,y};else{if(Math.hypot(x-MK.pend.x,y-MK.pend.y)>120){mkSnap();M.tunnels.push([MK.pend.x,MK.pend.y,x,y,t==='ltunnel'?1:0])}MK.pend=null}}
-  else{const k={guard:'guards',dog:'dogs',med:'meds',key:'keys'}[t];if((k==='guards'||k==='dogs')&&M.guards.length+M.dogs.length>=150){$('mkTip').textContent='That is the most guards and dogs a level can have (150).';return}
-    mkSnap();M[k].push([Math.round(x),Math.round(y)])}
+  else{mkSnap();MK.paint={sx:e.clientX,sy:e.clientY,id:e.pointerId,x,y};try{mkC.setPointerCapture(e.pointerId)}catch(_){}mkPut(x,y);
+    // holding still keeps adding them around your finger
+    clearInterval(MK.hold);MK.hold=setInterval(()=>{const q=MK&&MK.paint;if(!q)return;mkPut(q.x+rnd(-90,90),q.y+rnd(-90,90))},220)}
   mkDraw()});
+// hold and drag to paint: the faster you swipe, the more you drop
+function mkPut(x,y){const M=MK.map,k={guard:'guards',dog:'dogs',med:'meds',key:'keys'}[MK.tool];if(!k)return;
+  x=clamp(x,140,M.len-60);y=clamp(y,70,1210);
+  if((k==='guards'||k==='dogs')&&M.guards.length+M.dogs.length>=150){$('mkTip').textContent='That is the most guards and dogs a level can have (150).';return}
+  M[k].push([Math.round(x),Math.round(y)]);mkDraw()}
+mkC.addEventListener('pointermove',e=>{const q=MK&&MK.paint;if(!q||e.pointerId!==q.id)return;const r=mkC.getBoundingClientRect(),M=MK.map;
+  const d=Math.hypot(e.clientX-q.sx,e.clientY-q.sy);if(d<12)return;
+  const n=Math.min(4,Math.floor(d/12));for(let i=1;i<=n;i++){const cx=q.sx+(e.clientX-q.sx)*i/n,cy=q.sy+(e.clientY-q.sy)*i/n;
+    mkPut((cx-r.left)/r.width*M.len+rnd(-25,25),40+(cy-r.top)/r.height*1200+rnd(-25,25))}
+  q.sx=e.clientX;q.sy=e.clientY;q.x=(e.clientX-r.left)/r.width*M.len;q.y=40+(e.clientY-r.top)/r.height*1200});
+const mkStop=()=>{if(MK){MK.paint=null;clearInterval(MK.hold)}};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mkC.addEventListener(ev,mkStop));
 $('mkName').oninput=()=>{MK.map.name=$('mkName').value};
 $('mkLen').onchange=()=>{const M=MK.map,n=+$('mkLen').value;mkSnap();M.len=n;const ok=o=>o[0]<n-60;for(const k of['guards','dogs','meds','keys'])M[k]=M[k].filter(ok);M.tunnels=M.tunnels.filter(t=>t[0]<n-60&&t[2]<n-60);mkDraw()};
 $('mkPlace').onchange=()=>{MK.map.place=+$('mkPlace').value;mkDraw()};
 $('mkDiff').onchange=()=>{MK.map.diff=clamp(parseInt($('mkDiff').value)||1,1,100);$('mkDiff').value=MK.map.diff};
 $('mkBoss').onchange=()=>{MK.map.boss=$('mkBoss').checked;mkDraw()};
+$('mkDogs').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10&&M.guards.length+M.dogs.length<150;i++)M.dogs.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
 $('mkRand').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10&&M.guards.length+M.dogs.length<150;i++)M.guards.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
 $('mkUndo').onclick=()=>{if(MK.hist.length){MK.map=JSON.parse(MK.hist.pop());MK.pend=null;$('mkLen').value=MK.map.len;$('mkBoss').checked=MK.map.boss;mkDraw()}};
 $('mkClear').onclick=()=>{mkSnap();Object.assign(MK.map,{guards:[],dogs:[],meds:[],keys:[],tunnels:[]});MK.pend=null;mkDraw()};
