@@ -42,7 +42,8 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .hint{color:var(--dim);font-size:14px;margin:0;flex:1 1 260px}
 .modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:9;padding:16px}
 .modal.on{display:grid}
-.box{background:#24272a;border:3px solid var(--yel);border-radius:12px;padding:20px;width:min(360px,100%)}
+.box{background:#24272a;border:3px solid var(--yel);border-radius:12px;padding:20px;width:min(360px,100%);max-height:calc(100dvh - 32px);overflow:auto;position:relative}
+.xb{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;font-size:20px;line-height:1}
 .box h3{font:400 24px/1.1 "Black Ops One",sans-serif;margin:0 0 10px;color:var(--yel)}
 .code{font:700 32px/1 Barlow;letter-spacing:12px;text-align:center;background:#15171a;border-radius:8px;padding:12px;margin-bottom:10px;min-height:56px}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -103,6 +104,7 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 </div></div>
 
 <div class="modal" id="owner"><div class="box own">
+  <button class="xb" id="oX2" aria-label="Close">✕</button>
   <h3>Owner panel</h3>
   <div class="r"><input id="oLv" type="number" min="1" max="100" value="1" aria-label="Level"><button id="oLvB">Set level</button></div>
   <div class="r"><button data-a="str">+5 Strength</button><button data-a="spd">+5 Speed</button></div>
@@ -1507,7 +1509,11 @@ document.addEventListener('keydown',e=>{if(!$('pin').classList.contains('on'))re
 $('pinX').onclick=()=>$('pin').classList.remove('on');
 function openOwner(msg){$('oMsg').textContent=msg||'';$('oXray').textContent='X-ray vision: '+(XRAY?'on':'off');$('oXray').classList.toggle('on-g',XRAY);$('oMine').textContent='My levels ('+S.maps.length+')';
   $('oLv').value=Math.min(S.lvl,100);$('oGod').textContent='God mode: '+(god?'on':'off');$('oGod').classList.toggle('on-g',god);$('owner').classList.add('on')}
-$('oX').onclick=()=>$('owner').classList.remove('on');
+$('oX').onclick=$('oX2').onclick=()=>$('owner').classList.remove('on');
+// any panel closes when you tap the dark area around it, or press Esc
+const MODALS=['owner','tro','slots','maker','mine','pin'];
+MODALS.forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))$(id).classList.remove('on')}));
+addEventListener('keydown',e=>{if(e.key==='Escape'){const m=MODALS.find(id=>$(id).classList.contains('on'));if(m){$(m).classList.remove('on');e.stopImmediatePropagation()}}},true);
 $('oLvB').onclick=()=>{S.lvl=Math.max(1,Math.min(100,parseInt($('oLv').value)||1));S.best=Math.max(S.best,S.lvl);save();$('ov').classList.remove('on');goHub()};
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S[b.dataset.a]+=5;save();ui()});
 $('oMax').onclick=()=>{S.str=S.spd=S.hp=40;save();ui()};
