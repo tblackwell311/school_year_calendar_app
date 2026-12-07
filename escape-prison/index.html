@@ -51,6 +51,12 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .own{display:grid;gap:8px}.own .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.own .r>*{flex:1}
 .own input{font:700 16px Barlow;min-height:44px;border-radius:8px;border:2px solid #474c51;background:#15171a;color:var(--ink);padding:0 10px;width:100%}
 .on-g{background:var(--grn);color:#08150c;border-color:#7fe0a0}
+.mk{width:min(920px,100%);max-height:94vh;overflow:auto}
+.mk select{font:700 16px Barlow;min-height:44px;border-radius:8px;border:2px solid #474c51;background:#15171a;color:var(--ink);padding:0 8px;width:100%}
+.ml{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.ml input[type=number]{width:80px;flex:0 0 80px}.ck input{width:22px;height:22px;min-height:0;flex:0 0 22px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}.tools button{flex:1 1 90px;min-height:40px;font-size:14px}.tools button.sel{background:var(--yel);color:#1b1d1f;border-color:#ffe07a}
+#mkC{width:100%;height:auto;border-radius:8px;touch-action:none;display:block;cursor:crosshair}
+.mktip{margin:6px 0 10px;color:var(--dim);font-size:14px;min-height:20px}
 .tro{width:min(640px,100%);max-height:88vh;overflow:auto}
 .tro h4{margin:14px 0 6px;font:400 18px/1.1 "Black Ops One",sans-serif;color:var(--org)}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
@@ -105,9 +111,30 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
   <div class="r"><button id="oWin">Skip current level</button></div>
   <div class="r"><button id="oChase">Skip to the car chase</button><button id="oFree">Free drive (no police)</button></div>
   <div class="r"><button id="oCash">Give $1000</button></div>
+  <div class="r"><button id="oXray">X-ray vision: off</button><button id="oTun">Spawn a secret tunnel</button></div>
+  <div class="r"><button id="oMake">Level maker</button><button id="oMine">My levels</button></div>
+  <p id="oMsg" style="margin:0;color:var(--yel);min-height:18px;font-size:14px"></p>
   <div class="r"><button id="oReset">Reset everything</button><button id="oX" class="go">Close</button></div>
 </div></div>
 
+<div class="modal" id="maker"><div class="box mk">
+  <h3>Level maker</h3>
+  <div class="own"><div class="r"><input id="mkName" maxlength="18" placeholder="Level name" aria-label="Level name">
+    <select id="mkLen" aria-label="Length"><option value="2000">Short field</option><option value="3500">Medium field</option><option value="5500">Long field</option><option value="7400">Huge field</option></select>
+    <select id="mkPlace" aria-label="Place"></select></div>
+  <div class="r"><label class="ml">Guard strength (1 to 100) <input id="mkDiff" type="number" min="1" max="100" value="10"></label><label class="ml ck"><input id="mkBoss" type="checkbox"> Boss at the gate</label></div></div>
+  <div class="tools" id="mkTools"></div>
+  <canvas id="mkC" width="1200" height="300"></canvas>
+  <p id="mkTip" class="mktip"></p>
+  <div class="own"><div class="r"><button id="mkRand">Add 10 guards</button><button id="mkUndo">Undo</button><button id="mkClear">Clear map</button></div>
+  <div class="r"><button id="mkSave">Save</button><button id="mkPlay" class="go">Save and play</button><button id="mkX">Close</button></div></div>
+</div></div>
+<div class="modal" id="mine"><div class="box" style="width:min(520px,100%);max-height:90vh;overflow:auto">
+  <h3>My levels</h3>
+  <p style="margin:0 0 10px;color:var(--dim)">Levels you made in the level maker. Only the owner panel can play them, and getting caught in them never resets your progress.</p>
+  <div id="mineL" class="own"></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button id="mineNew" style="flex:1">Make a new level</button><button id="mineX" class="go" style="flex:1">Close</button></div>
+</div></div>
 <div class="modal" id="slots"><div class="box" style="width:min(460px,100%)">
   <h3>Save slots</h3>
   <p style="margin:0 0 10px;color:var(--dim)">Each slot is a separate game, so different players can keep their own progress.</p>
@@ -136,11 +163,11 @@ let KEY=slotKey(SLOT);
 const fresh=()=>({lvl:1,str:0,spd:0,hp:0,reps:{str:0,spd:0,hp:0},best:1});
 // fill in anything an older save is missing
 function norm(n){delete n.inv;n.gym=n.gym||0;n.decor=n.decor||[];n.rec=Object.assign({ko:0,earned:0,races:0,raceWins:0,stars:0},n.rec);
-  n.ach=n.ach||{};n.cxp=n.cxp||{};n.homes=n.homes||[];n.pets=n.pets||[];n.cash=n.cash||0;n.jobs=n.jobs||0;if(n.clock===undefined)n.clock=8;if(n.fuel===undefined)n.fuel=1;
+  n.ach=n.ach||{};n.cxp=n.cxp||{};n.homes=n.homes||[];n.pets=n.pets||[];n.maps=n.maps||[];n.cash=n.cash||0;n.jobs=n.jobs||0;if(n.clock===undefined)n.clock=8;if(n.fuel===undefined)n.fuel=1;
   if(!n.garage)n.garage={cur:'hatch',own:{hatch:{eng:(n.car&&n.car.eng)||0,col:(n.car&&n.car.col)||'#2f7d6d'}}};return n}
 let S=norm(fresh()),god=false,owner=false;
 // what survives being caught: owner access, money, cars, houses, career, trophies
-const KEEP=['owner','cash','jobs','garage','homes','home','career','cxp','ach','rec','fuel','clock','day','gym','decor','daily','pet','pets','streak'];
+const KEEP=['owner','cash','jobs','garage','homes','home','career','cxp','ach','rec','fuel','clock','day','gym','decor','daily','pet','pets','maps','streak'];
 const keepOwner=()=>{const o={};KEEP.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return n=>norm(Object.assign(n,o))};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lvl)S=norm(Object.assign(fresh(),d))}catch(e){}
 owner=!!S.owner;
@@ -470,23 +497,26 @@ function dogMesh(pet){const g=new T3.Group(),u={g,dog:true},fur=pet?'#c08a4a':['
   return u}
 function dogPose(u,kind,ph){const s=Math.sin(ph*1.4),run=kind==='run';u.legs.forEach((l,i)=>{l.rotation.x=run?(i%2?s:-s)*(i<2?.9:-.9):0});
   u.tail.rotation.y=Math.sin(ph*(run?3:1.5))*.6;u.body.position.y=run?Math.abs(s)*.06:0;u.body.rotation.x=kind==='punch'?-.3:0;u.body.position.z=kind==='punch'?.15:0}
-const bossName=L=>L===100?'THE WARDEN':L===10?'MEGA GUARD':'MEGA GUARD '+(L/10);
-function startLevel(){
-  const L=Math.min(S.lvl,100),len=Math.min(1400+L*60,7400),boss=isBoss(L),g=new T3.Group(),HH=3.2,people=[],PL=spotOf(L);
+const bossName=L=>L===100?'THE WARDEN':L<20?'MEGA GUARD':'MEGA GUARD '+Math.floor(L/10);
+function startLevel(cm){
+  if(cm&&!cm.guards)cm=null;
+  const L=cm?clamp(cm.diff|0,1,100):Math.min(S.lvl,100),len=cm?cm.len:Math.min(1400+L*60,7400),boss=cm?!!cm.boss:isBoss(L),g=new T3.Group(),HH=3.2,people=[],PL=cm?PLACES[cm.place]||PLACES[0]:spotOf(L);
   // outside the prison walls: open grass and guards, nothing else in the way
   const obs=[];const no=0;
   for(let i=0;i<no;i++){const w=rnd(40,110),h=rnd(30,90);obs.push({x:rnd(260,len-(boss?420:260)),y:rnd(60,420-h),w,h})}
   // secret tunnels: a shortcut under the field (red ones are locked and need a key card)
   const vents=[],end=len-(boss?600:280);
-  if(len>=1900)for(let v=0;v<(len>4000?2:1);v++){const x=rnd(320+v*len*.3,len*(.3+v*.3)),y=Math.random()<.5?rnd(75,300):rnd(980,1205),x2=Math.min(end,x+rnd(700,1100));
+  if(cm)for(const t of cm.tunnels)vents.push({x:t[0],y:t[1],x2:t[2],y2:t[3],locked:!!t[4]});
+  else if(len>=1900)for(let v=0;v<(len>4000?2:1);v++){const x=rnd(320+v*len*.3,len*(.3+v*.3)),y=Math.random()<.5?rnd(75,300):rnd(980,1205),x2=Math.min(end,x+rnd(700,1100));
     if(x2-x<450)continue;vents.push({x,y,x2,y2:y,locked:L>=5&&Math.random()<.5})}
   const clear=(x,y)=>{for(let i=obs.length-1;i>=0;i--)if(hitR(x,y,60,obs[i]))obs.splice(i,1)};
   for(const v of vents){clear(v.x,v.y);clear(v.x2,v.y2)}
   // things to pick up
   const items=[],KINDS=['med'];
   const addItem=(k,x0,x1)=>{let x,y,n=0;do{x=rnd(x0,x1);y=rnd(70,1210)}while(obs.some(o=>hitR(x,y,30,o))&&++n<30);items.push({k,x,y})};
-  for(let i=0;i<Math.min(2+Math.floor(L/12),7);i++)addItem(KINDS[(Math.random()*KINDS.length)|0],200,end);
-  for(const v of vents)if(v.locked)addItem('key',150,Math.max(200,v.x-60));
+  if(cm){cm.meds.forEach(([x,y])=>items.push({k:'med',x,y}));cm.keys.forEach(([x,y])=>items.push({k:'key',x,y}))}
+  else{for(let i=0;i<Math.min(2+Math.floor(L/12),7);i++)addItem(KINDS[(Math.random()*KINDS.length)|0],200,end);
+  for(const v of vents)if(v.locked)addItem('key',150,Math.max(200,v.x-60))}
   const gr=cTex(64,64,(c,w,h)=>{noise(c,w,h,PL.g[0],.22);for(let i=0;i<60;i++){c.fillStyle=Math.random()<.5?PL.g[1]:PL.g[2];c.fillRect(Math.random()*w,Math.random()*h,PL.tree==='pine'?1:3,PL.tree==='pine'?4:2)}});
   gr.repeat.set((len+4000)/80,6000/80);plane(g,(len+4000)*PX,150,lam(gr),len/2*PX,0,6,0,-PI/2);
   // chain-link fences with barbed wire along both sides
@@ -523,18 +553,17 @@ function startLevel(){
   plane(g,2,.5,lam(TX.sign('EXIT','#0e3a1f','#5dff96')),ex-.08,3.4,16,-PI/2);
   for(const o of obs){const cx=(o.x+o.w/2)*PX,cz=(o.y+o.h/2)*PX;bx(g,o.w*PX,.72,o.h*PX,'#6a5640',cx,.36,cz);bx(g,o.w*PX+.04,.06,o.h*PX+.04,'#8a7458',cx,.75,cz)}
   const ringAt=(x,y,c)=>{const r=new T3.Mesh(new T3.RingGeometry(.7,.9,32),glow(c));r.rotation.x=-PI/2;r.position.set(x*PX,.03,y*PX);g.add(r);return r};
-  for(const v of vents){for(const [x,y,isIn] of[[v.x,v.y,1],[v.x2,v.y2,0]]){bx(g,1.1,.04,1.1,'#15171a',x*PX,.02,y*PX);for(let k=-2;k<=2;k++)bx(g,1,.05,.05,'#7d848b',x*PX,.04,y*PX+k*.2);
-      if(isIn){v.ring=ringAt(x,y,v.locked?'#e5483b':'#3fbf6a');if(v.locked)v.lock=bx(g,.22,.26,.1,glow('#f2c230'),x*PX,.35,y*PX)}}}
+  for(const v of vents)ventMesh(g,v);
   for(const it of items){const m=new T3.Group();m.position.set(it.x*PX,.55,it.y*PX);g.add(m);it.m=m;ringAt(it.x,it.y,'#f2c230').scale.setScalar(.5);
     if(it.k==='med'){bx(m,.32,.32,.32,'#f4f4f4',0,0,0);bx(m,.22,.07,.34,glow('#e5483b'),0,0,0);bx(m,.07,.22,.34,glow('#e5483b'),0,0,0)}
     else bx(m,.34,.03,.22,glow('#3fbf6a'),0,0,0)}
-  const cops=[];let nc=Math.min(5+Math.floor(L*1.1),110);if(boss)nc=Math.ceil(nc*.6);
+  const cops=[];let nc=cm?cm.guards.length:Math.min(5+Math.floor(L*1.1),110);if(boss&&!cm)nc=Math.ceil(nc*.6);
   const chp=2+L*0.4,csp=Math.min(90+L*3.3,430);
-  for(let i=0;i<nc;i++){let c;do{c={x:rnd(420,len-120),y:rnd(70,1210)}}while(obs.some(o=>hitR(c.x,c.y,20,o)));
+  for(let i=0;i<nc;i++){let c;do{c=cm?{x:cm.guards[i][0],y:cm.guards[i][1]}:{x:rnd(420,len-120),y:rnd(70,1210)}}while(obs.some(o=>hitR(c.x,c.y,20,o)));
     Object.assign(c,{r:14,hp:chp,max:chp,sp:csp*rnd(.85,1.1),dmg:5+L*0.4,cd:0,stun:0,ag:true,dead:0,ph:rnd(0,6),face:rnd(-PI,PI)});
     c.u=person({shirt:'#2b4fb0',pants:'#16264f',guard:true});cops.push(c)}
-  const nd=L<5?0:Math.min(1+Math.floor((L-5)/4),20)*(boss?.5:1)|0;
-  for(let i=0;i<nd;i++){const c={x:rnd(600,len-120),y:rnd(70,1210),r:11,hp:chp*.45,max:chp*.45,sp:Math.min(csp*1.45,600)*rnd(.9,1.1),dmg:(5+L*0.4)*.55,cd:0,stun:0,ag:true,dead:0,ph:rnd(0,6),face:rnd(-PI,PI),dog:true,bark:rnd(1,4)};
+  const nd=cm?cm.dogs.length:L<5?0:Math.min(1+Math.floor((L-5)/4),20)*(boss?.5:1)|0;
+  for(let i=0;i<nd;i++){const c={x:cm?cm.dogs[i][0]:rnd(600,len-120),y:cm?cm.dogs[i][1]:rnd(70,1210),r:11,hp:chp*.45,max:chp*.45,sp:Math.min(csp*1.45,600)*rnd(.9,1.1),dmg:(5+L*0.4)*.55,cd:0,stun:0,ag:true,dead:0,ph:rnd(0,6),face:rnd(-PI,PI),dog:true,bark:rnd(1,4)};
     c.u=dogMesh();cops.push(c)}
   if(boss){const b=L/10,hp=(20+L*2.6)*(L===100?1.6:1),c={boss:true,x:len-230,y:640,r:24,hp,max:hp,sp:Math.min(70+L*2.5,340),dmg:10+L*0.75+b*2,cd:0,stun:0,ag:true,dead:0,ct:2,ch:0,ph:0,face:-PI/2,sl:4,slam:0,bt:3,blk:0,bk:0};
     c.u=person({shirt:'#1a2f73',pants:'#0f1d47',guard:true,boss:true,warden:L===100,hair:'#1a1a1a'});c.u.g.scale.setScalar(L===100?1.9:1.45+b*.03);cops.push(c)}
@@ -549,7 +578,7 @@ function startLevel(){
   let b1=null,b2=null;
   if(two){Object.assign(P2,{x:70,y:690,a:0,pitch:0,hp:pMax(),cd:0,pa:0,hit:0,hd:0,walk:0,mv:0,st:100,down:false,vent:null,spr:false});
     b1=person({shirt:OR,pants:OR,skin:SK,hair:'#2b1d14'});setLayer(b1.g,5);b2=person({shirt:'#ffc21a',pants:OR,skin:'#8d5a3b',hair:'#151515'});setLayer(b2.g,6);g.add(b1.g,b2.g)}
-  G={L,len,cops,inm,boss,doorMat,parts,ko:0,aggro:260+L*2.2,t:0,over:false,msg:0,items,vents,keys:0,crawl:null,slamRing,chp,csp,cdmg:5+L*0.4,note:null,place:PL,lights,snow,dogs:nd,two,b1,b2,spotted:0};H=null;TR=null;
+  G={L,len,cops,inm,boss,doorMat,parts,ko:0,aggro:260+L*2.2,t:0,over:false,msg:0,items,vents,keys:0,crawl:null,slamRing,chp,csp,cdmg:5+L*0.4,note:null,place:PL,lights,snow,dogs:nd,two,b1,b2,spotted:0,custom:cm||null};H=null;TR=null;
   P.st=100;mode='run';ui();sfxAlarm();
 }
 function punch(pl=P){
@@ -563,6 +592,19 @@ function punch(pl=P){
         if(c.boss){G.doorMat.color.set('#3fbf6a');G.doorMat.emissive.set('#14532d')}}}}
   if(oh){if(oh.dog)sfxYelp(oh.ko);else sfxHurt(oh.w,oh.deep,oh.ko?1.1:oh.w==='OOF'?.28:.42)}
 }
+let XRAY=false;
+function ventMesh(g,v){const ring=(x,y,c)=>{const r=new T3.Mesh(new T3.RingGeometry(.7,.9,32),glow(c));r.rotation.x=-PI/2;r.position.set(x*PX,.03,y*PX);g.add(r);return r};
+  for(const [x,y,isIn] of[[v.x,v.y,1],[v.x2,v.y2,0]]){bx(g,1.1,.04,1.1,'#15171a',x*PX,.02,y*PX);for(let k=-2;k<=2;k++)bx(g,1,.05,.05,'#7d848b',x*PX,.04,y*PX+k*.2);
+    if(isIn){v.ring=ring(x,y,v.locked?'#e5483b':'#3fbf6a');if(v.locked)v.lock=bx(g,.22,.26,.1,glow('#f2c230'),x*PX,.35,y*PX)}}
+  // X-ray (owner panel): glowing pillars at both ends and the path underground, seen through everything
+  const xm=c=>new T3.MeshBasicMaterial({color:c,transparent:true,opacity:.5,depthTest:false,depthWrite:false});v.xr=[];
+  [[v.x,v.y,v.locked?'#ff5a4a':'#5dff96'],[v.x2,v.y2,'#7fc8ff']].forEach(([x,y,c])=>{const m=new T3.Mesh(BG,xm(c));m.scale.set(.4,14,.4);m.position.set(x*PX,7,y*PX);m.renderOrder=20;g.add(m);v.xr.push(m)});
+  const dx=(v.x2-v.x)*PX,dz=(v.y2-v.y)*PX,ln=new T3.Mesh(BG,xm('#f2c230'));ln.scale.set(Math.hypot(dx,dz),.06,.3);ln.position.set((v.x+v.x2)/2*PX,.08,(v.y+v.y2)/2*PX);ln.rotation.y=-Math.atan2(dz,dx);ln.renderOrder=20;g.add(ln);v.xr.push(ln);
+  v.xr.forEach(m=>m.visible=XRAY)}
+function xrayOn(on){XRAY=on;if(G&&G.vents)for(const v of G.vents)(v.xr||[]).forEach(m=>m.visible=on)}
+function spawnTunnel(){if(mode!=='run'||!G||G.over)return false;const ca=Math.cos(P.a),sa=Math.sin(P.a);
+  let x=clamp(P.x+ca*80,100,G.len-150),y=clamp(P.y+sa*80,70,1210),x2=Math.min(G.len-200,x+rnd(800,1100));if(x2-x<250)x2=Math.max(150,x-rnd(800,1100));
+  const v={x,y,x2,y2:clamp(y+rnd(-300,300),70,1210),locked:false};ventMesh(world,v);G.vents.push(v);G.note={txt:'SECRET TUNNEL SPAWNED',t:1.6};sfxNoise(.4,.4,300);return true}
 function useVent(v,pl=P){if(v.locked){if(G.keys<1){G.note={txt:'LOCKED: FIND A KEY CARD',t:1.5};return}G.keys--;v.locked=false;v.lock.visible=false;v.ring.material=glow('#3fbf6a')}
   achieve('vent');sfxNoise(.5,.4,300);
   if(G.two){pl.x=v.x2+30;pl.y=v.y2;pl.a=0;G.note={txt:(pl===P?'PLAYER 1':'PLAYER 2')+' WENT THROUGH A TUNNEL',t:1.4};return}
@@ -629,10 +671,11 @@ function updRun(dt){
   else if(p.x>G.len-70){if(bossUp)G.msg=1.5;else if(G.L===100){G.over=true;level100()}else{G.over=true;cleared()}}
 }
 function updParts(dt){if(!G)return;for(const q of G.parts){if(q.t<=0){q.m.position.y=-5;continue}q.t-=dt;q.vy-=9*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.m.position.set(q.x,Math.max(.03,q.y),q.z)}}
-function level100(){unlockPtr();soundsOff();
+function level100(){if(G&&G.custom)return customEnd(true);unlockPtr();soundsOff();
   ov('You beat The Warden!','You made it past the last fence. How do you want to finish your escape? Both ways set you free and unlock the owner panel (passcode 1234).',
     [['Police chase: get in the car and lose 5 police cars',()=>startChase(false),'go'],['Free drive: no police, drive to towns and get a job',()=>{S.lvl=101;S.best=100;S.owner=true;owner=true;achieve('free');save();startChase(true)}]])}
 function cleared(){
+  if(G&&G.custom)return customEnd(true);
   unlockPtr();soundsOff();const was=G.L,wasBoss=G.boss,ghost=G.ko===0&&!G.ch;
   S.lvl++;S.best=Math.max(S.best,Math.min(S.lvl,100));if(ghost){S.spd++;achieve('ghost')}const pay=10+was*2+G.ko;addCash(pay);save();
   dailyAdd('clear');if(!G.hurt)dailyAdd('nohit');if(wasBoss)dailyAdd('boss');
@@ -641,7 +684,11 @@ function cleared(){
   ov('Level cleared!',`${wasBoss?'You beat '+bossName(was)+'! ':''}You made it through level ${was}. Guards knocked out: ${G.ko}. You earned $${pay}.${ghost?' GHOST BONUS: nobody saw you coming, +1 speed!':''} Next up: level ${S.lvl}.`,
     [['Keep running',startLevel,'go'],['Back to the prison',goHub]]);
 }
+function customEnd(won,why){unlockPtr();soundsOff();const m=G.custom,ko=G.ko;
+  ov(won?'You beat '+m.name+'!':'Caught!',won?`You made it through your own level. Guards knocked out: ${ko}.`:`${why||'The guards got you'} in ${m.name}. Getting caught in your own levels never resets your progress.`,
+    [['Play it again',()=>startLevel(m),'go'],['Edit this level',()=>{goHub();openMaker(m)}],['Back to the prison',goHub]])}
 function caught(why){
+  if(G&&G.custom)return customEnd(false,why);
   unlockPtr();soundsOff();const was=G.L,best=S.best;S=keepOwner()(fresh());S.best=best;save();
   ov('Caught!',`${why||'The guards got you'} on level ${was}. You are back in the cell block at level 1, and your training starts over.`,[['Back to the prison',goHub,'go']]);
 }
@@ -1150,7 +1197,7 @@ let mirror=null;
 
 /* ---------- Input ---------- */
 const keys={};
-const modalOpen=()=>['pin','owner','tro','slots'].some(id=>$(id).classList.contains('on'));
+const modalOpen=()=>['pin','owner','tro','slots','maker','mine'].some(id=>$(id).classList.contains('on'));
 const ovOn=()=>$('ov').classList.contains('on');
 let joy=null,look=null;
 function moveInput(){
@@ -1175,7 +1222,7 @@ function use(){if(ovOn()||modalOpen())return;if(mode==='train')return exitTrain(
   if(mode==='out'){if(G.ch.arc){G.ch.arc=null;return}if(G.free&&G.ch.door)openDoor(G.ch.door);else if(G.ch.near)enterCar();else if(G.free&&G.ch.nearPet)petPet()}
   else if(mode==='drive'&&G.free){const ch=G.ch,v=Math.abs(ch.car.v);if(ch.gas>=0&&v<200)openGas();else if(ch.town>=0){if(v<80)getOut();else flash={txt:'SLOW DOWN TO STOP',t:1.2}}}}
 addEventListener('keydown',e=>{
-  if(modalOpen()||e.target.tagName==='INPUT')return;
+  if(modalOpen()||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   const k=e.key.toLowerCase();keys[k]=true;keys['#'+e.code]=true;
   if(mode==='run'&&G&&G.two&&!ovOn()){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();punch(P2);return}
     if((e.code==='Slash'||e.code==='Numpad0')&&!e.repeat){e.preventDefault();if(P2.vent&&!P2.down)useVent(P2.vent,P2);return}}
@@ -1324,7 +1371,7 @@ function ci2(x,y,r,c){hx.fillStyle=c;hx.beginPath();hx.arc(x,y,r,0,7);hx.fill()}
 function runHUD(p,cm,VW){const C=VW/2,KT=p===P2?'Press /':'Press E or Use';
 ci2(C,240,2.5,'#ffffffaa');hitFX(C,p,VW);
     hrr(8,6,VW-16,30,6,'#000a');
-    ht('LEVEL '+G.L,18,28,18,G.boss?'#e5483b':'#f2c230','left');
+    ht(G.custom?G.custom.name.toUpperCase().slice(0,12):'LEVEL '+G.L,18,28,G.custom?14:18,G.boss?'#e5483b':'#f2c230','left');
     hrr(120,13,180,16,4,'#3a1513');hrr(120,13,180*Math.max(0,p.hp)/pMax(),16,4,god?'#3fbf6a':'#e5483b');
     ht(god?'GOD MODE':Math.ceil(Math.max(0,p.hp))+' / '+pMax(),210,26,13,'#fff','center','Barlow');hrr(120,31,180,4,2,'#222');hrr(120,31,180*p.st/100,4,2,'#4fb3ff');
     ht('KO '+G.ko,VW<600?306:322,28,17,'#eceae4','left');
@@ -1336,11 +1383,16 @@ ci2(C,240,2.5,'#ffffffaa');hitFX(C,p,VW);
     if(G.t<2.8){hx.globalAlpha=Math.min(1,2.8-G.t);
       if(G.boss){ht('BOSS LEVEL',C,200,26,'#eceae4');ht(bossName(G.L),C,250,56,'#e5483b');ht('Knock him out to unlock the gate',C,282,20,'#eceae4','center','Barlow');
         ht('Moves: charge'+(G.L>=20?', ground slam':'')+(G.L>=30?', calls backup':'')+(G.L>=40?', blocks punches':''),C,308,16,'#ffb0a8','center','Barlow')}
-      else{ht(G.place.n.toUpperCase(),C,186,20,'#a5d8ff');ht('LEVEL '+G.L,C,230,52,'#f2c230');if(G.dogs)ht('Watch out for police dogs!',C,290,17,'#ffb0a8','center','Barlow');ht('Run for the green gate. Watch your back.',C,262,20,'#eceae4','center','Barlow')}hx.globalAlpha=1}
+      else{ht(G.place.n.toUpperCase(),C,186,20,'#a5d8ff');ht(G.custom?G.custom.name.toUpperCase():'LEVEL '+G.L,C,230,G.custom?40:52,'#f2c230');if(G.dogs)ht('Watch out for police dogs!',C,290,17,'#ffb0a8','center','Barlow');ht('Run for the green gate. Watch your back.',C,262,20,'#eceae4','center','Barlow')}hx.globalAlpha=1}
     for(const q of G.pops||[]){if(p===P)q.t-=1/60;if(q.t<=0)continue;v3.set(q.x*PX,q.h+(.9-q.t)*.6,q.y*PX).project(cm);if(v3.z>1)continue;
       const sx=(v3.x+1)/2*VW,sy=(1-v3.y)/2*480,sz=q.big?40:28,bw=sz*(.9+q.w.length*.6);hx.globalAlpha=Math.min(1,q.t*3);hrr(sx-bw/2,sy-sz*.95,bw,sz*1.25,sz*.5,'#fff');
       hx.beginPath();hx.moveTo(sx-6,sy+sz*.28);hx.lineTo(sx+4,sy+sz*.28);hx.lineTo(sx-8,sy+sz*.6);hx.fill();ht(q.w,sx,sy,sz,'#c0392b');hx.globalAlpha=1}
     if(G.pops)G.pops=G.pops.filter(q=>q.t>0);
+    if(XRAY){for(const v of G.vents)for(const [x,y,ent] of[[v.x,v.y,1],[v.x2,v.y2,0]]){v3.set(x*PX,2.4,y*PX).project(cm);if(v3.z>1)continue;
+        const sx=(v3.x+1)/2*VW,sy=(1-v3.y)/2*480;if(sx<-60||sx>VW+60||sy<40||sy>470)continue;
+        hrr(sx-46,sy-15,92,30,6,'#000b');ht(ent?(v.locked?'LOCKED TUNNEL':'TUNNEL'):'TUNNEL EXIT',sx,sy-1,11,ent?(v.locked?'#ff8a7f':'#5dff96'):'#a5d8ff','center','Barlow');
+        ht(Math.round(Math.hypot(x-p.x,y-p.y)/40)+' m away',sx,sy+11,10,'#eceae4','center','Barlow')}
+      hrr(VW-96,40,86,20,6,'#000a');ht('X-RAY ON',VW-53,55,12,'#5dff96','center','Barlow')}
     if(G.msg>0){hrr(C-230,108,460,36,6,'#000c');ht('Gate locked! Beat '+bossName(G.L)+' first',C,134,22,'#ffb0a8')}
     const inv=[['KEY CARDS',G.keys,'#3fbf6a']].filter(x=>x[1]>0);
     inv.forEach(([n,v,c],i)=>{hrr(12+i*112,438,106,28,6,'#000b');ht(n+' '+v,65+i*112,457,12,c,'center','Barlow')});
@@ -1453,7 +1505,8 @@ document.addEventListener('keydown',e=>{if(!$('pin').classList.contains('on'))re
   const k=e.key;if(/^[0-9]$/.test(k))pinKey(k);else if(k==='Enter')pinKey('Enter');else if(k==='Backspace'){code=code.slice(0,-1);$('code').textContent='•'.repeat(code.length)}else if(k==='Escape')$('pin').classList.remove('on');else return;
   e.preventDefault();e.stopPropagation()},true);
 $('pinX').onclick=()=>$('pin').classList.remove('on');
-function openOwner(){$('oLv').value=Math.min(S.lvl,100);$('oGod').textContent='God mode: '+(god?'on':'off');$('oGod').classList.toggle('on-g',god);$('owner').classList.add('on')}
+function openOwner(msg){$('oMsg').textContent=msg||'';$('oXray').textContent='X-ray vision: '+(XRAY?'on':'off');$('oXray').classList.toggle('on-g',XRAY);$('oMine').textContent='My levels ('+S.maps.length+')';
+  $('oLv').value=Math.min(S.lvl,100);$('oGod').textContent='God mode: '+(god?'on':'off');$('oGod').classList.toggle('on-g',god);$('owner').classList.add('on')}
 $('oX').onclick=()=>$('owner').classList.remove('on');
 $('oLvB').onclick=()=>{S.lvl=Math.max(1,Math.min(100,parseInt($('oLv').value)||1));S.best=Math.max(S.best,S.lvl);save();$('ov').classList.remove('on');goHub()};
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S[b.dataset.a]+=5;save();ui()});
@@ -1463,6 +1516,68 @@ $('oWin').onclick=()=>{$('owner').classList.remove('on');if(['run','out','drive'
 $('oChase').onclick=()=>{$('owner').classList.remove('on');$('ov').classList.remove('on');soundsOff();S.lvl=100;save();G=null;startChase(false)};
 $('oFree').onclick=()=>{$('owner').classList.remove('on');$('ov').classList.remove('on');soundsOff();G=null;startChase(true)};
 $('oCash').onclick=()=>{addCash(1000);openOwner()};
+$('oXray').onclick=()=>{xrayOn(!XRAY);openOwner(XRAY?'X-ray is on: every tunnel glows through the ground in escape levels.':'')};
+$('oTun').onclick=()=>{if(spawnTunnel())$('owner').classList.remove('on');else openOwner('Start an escape level first, then spawn a tunnel right in front of you.')};
+$('oMake').onclick=()=>{$('owner').classList.remove('on');openMaker()};
+$('oMine').onclick=()=>{$('owner').classList.remove('on');openMine()};
+// level maker: draw your own escape field from above
+const MKT=[['guard','Guard'],['dog','Police dog'],['med','First aid'],['key','Key card'],['tunnel','Tunnel'],['ltunnel','Locked tunnel'],['erase','Eraser']];
+let MK=null;const mkC=$('mkC'),mkX=mkC.getContext('2d');
+PLACES.forEach((pl,i)=>{const o=document.createElement('option');o.value=i;o.textContent=pl.n;$('mkPlace').appendChild(o)});
+MKT.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.t=k;b.onclick=()=>{MK.tool=k;MK.pend=null;mkDraw()};$('mkTools').appendChild(b)});
+const blankMap=()=>({id:Date.now(),name:'',len:3500,place:0,boss:false,diff:10,guards:[],dogs:[],meds:[],keys:[],tunnels:[]});
+function openMaker(m){unlockPtr();MK={map:JSON.parse(JSON.stringify(m||blankMap())),tool:'guard',pend:null,hist:[]};const M=MK.map;
+  $('mkName').value=M.name;$('mkLen').value=M.len;$('mkPlace').value=M.place;$('mkDiff').value=M.diff;$('mkBoss').checked=M.boss;$('maker').classList.add('on');mkDraw()}
+const mkSX=x=>x/MK.map.len*1200,mkSY=y=>(y-40)/1200*300;
+function mkDraw(){const M=MK.map,c=mkX,pl=PLACES[M.place]||PLACES[0];
+  document.querySelectorAll('#mkTools button').forEach(b=>b.classList.toggle('sel',b.dataset.t===MK.tool));
+  c.fillStyle=pl.g[0];c.fillRect(0,0,1200,300);c.fillStyle='#0003';for(let x=0;x<1200;x+=60)c.fillRect(x,0,1,300);
+  c.fillStyle='#b8bec4';c.fillRect(0,0,1200,3);c.fillRect(0,297,1200,3);
+  c.fillStyle='#2a2d30';c.fillRect(0,0,14,300);c.fillStyle=M.boss?'#c0392b':'#3fbf6a';c.fillRect(1192,0,8,300);c.fillRect(1186,mkSY(560),14,mkSY(720)-mkSY(560));
+  c.font='700 16px Barlow';c.lineWidth=4;c.strokeStyle='#000a';c.fillStyle='#fff';c.textAlign='left';c.strokeText('START',20,mkSY(640)+5);c.fillText('START',20,mkSY(640)+5);c.textAlign='right';c.strokeText('EXIT',1180,mkSY(640)-24);c.fillText('EXIT',1180,mkSY(640)-24);
+  c.beginPath();c.arc(mkSX(70),mkSY(640),7,0,7);c.fillStyle='#ff7a1a';c.fill();
+  for(const t of M.tunnels){c.strokeStyle='#f2c230';c.setLineDash([8,6]);c.lineWidth=3;c.beginPath();c.moveTo(mkSX(t[0]),mkSY(t[1]));c.lineTo(mkSX(t[2]),mkSY(t[3]));c.stroke();c.setLineDash([]);
+    c.beginPath();c.arc(mkSX(t[0]),mkSY(t[1]),9,0,7);c.fillStyle=t[4]?'#e5483b':'#3fbf6a';c.fill();c.beginPath();c.arc(mkSX(t[2]),mkSY(t[3]),8,0,7);c.strokeStyle='#7fc8ff';c.lineWidth=3;c.stroke()}
+  if(MK.pend){c.beginPath();c.arc(mkSX(MK.pend.x),mkSY(MK.pend.y),12,0,7);c.strokeStyle='#f2c230';c.lineWidth=3;c.stroke()}
+  for(const [x,y] of M.meds){c.fillStyle='#f4f4f4';c.fillRect(mkSX(x)-6,mkSY(y)-6,12,12);c.fillStyle='#e5483b';c.fillRect(mkSX(x)-4,mkSY(y)-1.5,8,3);c.fillRect(mkSX(x)-1.5,mkSY(y)-4,3,8)}
+  for(const [x,y] of M.keys){c.fillStyle='#3fbf6a';c.fillRect(mkSX(x)-7,mkSY(y)-4,14,8)}
+  for(const [x,y] of M.guards){c.beginPath();c.arc(mkSX(x),mkSY(y),6,0,7);c.fillStyle='#2b4fb0';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}
+  for(const [x,y] of M.dogs){c.beginPath();c.arc(mkSX(x),mkSY(y),5,0,7);c.fillStyle='#7a4a22';c.fill();c.strokeStyle='#f2c230';c.lineWidth=1.5;c.stroke()}
+  if(M.boss){c.beginPath();c.arc(mkSX(M.len-230),mkSY(640),12,0,7);c.fillStyle='#c0392b';c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 12px Barlow';c.fillText('BOSS',mkSX(M.len-230),mkSY(640)-16)}
+  const tip={guard:'Tap the field to put a guard there.',dog:'Tap to put a police dog there.',med:'Tap to put a first aid kit there.',key:'Tap to put a key card there. Key cards open locked tunnels.',
+    tunnel:MK.pend?'Now tap where the tunnel comes out.':'Tap where the tunnel goes in, then where it comes out.',ltunnel:MK.pend?'Now tap where the locked tunnel comes out.':'Tap where the locked tunnel goes in, then where it comes out. Add a key card too.',erase:'Tap something to remove it.'}[MK.tool];
+  $('mkTip').textContent=`${tip}  ·  ${M.guards.length} guards, ${M.dogs.length} dogs, ${M.meds.length} first aid, ${M.keys.length} key cards, ${M.tunnels.length} tunnels`}
+const mkSnap=()=>{MK.hist.push(JSON.stringify(MK.map));if(MK.hist.length>60)MK.hist.shift()};
+mkC.addEventListener('pointerdown',e=>{if(!MK)return;e.preventDefault();const r=mkC.getBoundingClientRect(),M=MK.map;
+  const x=clamp((e.clientX-r.left)/r.width*M.len,140,M.len-60),y=clamp(40+(e.clientY-r.top)/r.height*1200,70,1210),P2D=(a,b)=>Math.hypot(mkSX(a)-mkSX(x),mkSY(b)-mkSY(y)),t=MK.tool;
+  if(t==='erase'){let best=null,bd=20;for(const k of['guards','dogs','meds','keys'])M[k].forEach((o,i)=>{const d=P2D(o[0],o[1]);if(d<bd){bd=d;best=[k,i]}});
+    M.tunnels.forEach((o,i)=>{const d=Math.min(P2D(o[0],o[1]),P2D(o[2],o[3]));if(d<bd){bd=d;best=['tunnels',i]}});if(best){mkSnap();M[best[0]].splice(best[1],1)}}
+  else if(t==='tunnel'||t==='ltunnel'){if(!MK.pend)MK.pend={x,y};else{if(Math.hypot(x-MK.pend.x,y-MK.pend.y)>120){mkSnap();M.tunnels.push([MK.pend.x,MK.pend.y,x,y,t==='ltunnel'?1:0])}MK.pend=null}}
+  else{const k={guard:'guards',dog:'dogs',med:'meds',key:'keys'}[t];if((k==='guards'||k==='dogs')&&M.guards.length+M.dogs.length>=150){$('mkTip').textContent='That is the most guards and dogs a level can have (150).';return}
+    mkSnap();M[k].push([Math.round(x),Math.round(y)])}
+  mkDraw()});
+$('mkName').oninput=()=>{MK.map.name=$('mkName').value};
+$('mkLen').onchange=()=>{const M=MK.map,n=+$('mkLen').value;mkSnap();M.len=n;const ok=o=>o[0]<n-60;for(const k of['guards','dogs','meds','keys'])M[k]=M[k].filter(ok);M.tunnels=M.tunnels.filter(t=>t[0]<n-60&&t[2]<n-60);mkDraw()};
+$('mkPlace').onchange=()=>{MK.map.place=+$('mkPlace').value;mkDraw()};
+$('mkDiff').onchange=()=>{MK.map.diff=clamp(parseInt($('mkDiff').value)||1,1,100);$('mkDiff').value=MK.map.diff};
+$('mkBoss').onchange=()=>{MK.map.boss=$('mkBoss').checked;mkDraw()};
+$('mkRand').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10&&M.guards.length+M.dogs.length<150;i++)M.guards.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
+$('mkUndo').onclick=()=>{if(MK.hist.length){MK.map=JSON.parse(MK.hist.pop());MK.pend=null;$('mkLen').value=MK.map.len;$('mkBoss').checked=MK.map.boss;mkDraw()}};
+$('mkClear').onclick=()=>{mkSnap();Object.assign(MK.map,{guards:[],dogs:[],meds:[],keys:[],tunnels:[]});MK.pend=null;mkDraw()};
+function mkSave(){const M=MK.map;M.name=($('mkName').value.trim()||'My level '+(S.maps.length+1)).slice(0,18);$('mkName').value=M.name;M.diff=clamp(parseInt($('mkDiff').value)||1,1,100);
+  const i=S.maps.findIndex(m=>m.id===M.id),copy=JSON.parse(JSON.stringify(M));if(i>=0)S.maps[i]=copy;else{if(S.maps.length>=30){$('mkTip').textContent='You have 30 levels already. Delete one in My levels first.';return false}S.maps.push(copy)}save();return true}
+$('mkSave').onclick=()=>{if(mkSave())$('mkTip').textContent=`Saved "${MK.map.name}". Play it any time from My levels in the owner panel.`};
+$('mkPlay').onclick=()=>{if(!mkSave())return;const m=S.maps.find(m=>m.id===MK.map.id);$('maker').classList.remove('on');$('ov').classList.remove('on');soundsOff();startLevel(m)};
+$('mkX').onclick=()=>{$('maker').classList.remove('on');openOwner()};
+function openMine(){unlockPtr();const L=$('mineL');L.innerHTML='';
+  if(!S.maps.length)L.innerHTML='<p style="margin:0;color:var(--dim)">No levels yet. Tap "Make a new level" to draw your first one.</p>';
+  S.maps.forEach((m,i)=>{const r=document.createElement('div');r.className='r';const t=document.createElement('div');t.style.cssText='flex:2 1 180px;font-size:14px;line-height:1.3';
+    t.innerHTML=`<b style="color:var(--yel);font-size:16px"></b><br>${m.guards.length} guards, ${m.dogs.length} dogs, ${m.tunnels.length} tunnels${m.boss?', boss':''} · ${PLACES[m.place].n}`;t.querySelector('b').textContent=m.name;r.appendChild(t);
+    for(const [l,f,c] of[['Play',()=>{$('mine').classList.remove('on');$('ov').classList.remove('on');soundsOff();startLevel(m)},'go'],['Edit',()=>{$('mine').classList.remove('on');openMaker(m)}],
+      ['Delete',()=>{if(confirm('Delete "'+m.name+'"? This cannot be undone.')){S.maps.splice(i,1);save();openMine()}}]]){const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=f;r.appendChild(b)}
+    L.appendChild(r)});$('mine').classList.add('on')}
+$('mineNew').onclick=()=>{$('mine').classList.remove('on');openMaker()};
+$('mineX').onclick=()=>{$('mine').classList.remove('on');openOwner()};
 $('oReset').onclick=()=>{S=keepOwner()(fresh());god=false;save();$('ov').classList.remove('on');goHub();openOwner()};
 
 /* ---------- Start ---------- */
