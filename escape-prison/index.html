@@ -1566,7 +1566,6 @@ mkC.addEventListener('pointerdown',e=>{if(!MK)return;e.preventDefault();const r=
 // hold and drag to paint: the faster you swipe, the more you drop
 function mkPut(x,y){const M=MK.map,k={guard:'guards',dog:'dogs',med:'meds',key:'keys'}[MK.tool];if(!k)return;
   x=clamp(x,140,M.len-60);y=clamp(y,70,1210);
-  if((k==='guards'||k==='dogs')&&M.guards.length+M.dogs.length>=150){$('mkTip').textContent='That is the most guards and dogs a level can have (150).';return}
   M[k].push([Math.round(x),Math.round(y)]);mkDraw()}
 mkC.addEventListener('pointermove',e=>{const q=MK&&MK.paint;if(!q||e.pointerId!==q.id)return;const r=mkC.getBoundingClientRect(),M=MK.map;
   const d=Math.hypot(e.clientX-q.sx,e.clientY-q.sy);if(d<12)return;
@@ -1579,8 +1578,8 @@ $('mkLen').onchange=()=>{const M=MK.map,n=+$('mkLen').value;mkSnap();M.len=n;con
 $('mkPlace').onchange=()=>{MK.map.place=+$('mkPlace').value;mkDraw()};
 $('mkDiff').onchange=()=>{MK.map.diff=clamp(parseInt($('mkDiff').value)||1,1,100);$('mkDiff').value=MK.map.diff};
 $('mkBoss').onchange=()=>{MK.map.boss=$('mkBoss').checked;mkDraw()};
-$('mkDogs').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10&&M.guards.length+M.dogs.length<150;i++)M.dogs.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
-$('mkRand').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10&&M.guards.length+M.dogs.length<150;i++)M.guards.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
+$('mkDogs').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10;i++)M.dogs.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
+$('mkRand').onclick=()=>{const M=MK.map;mkSnap();for(let i=0;i<10;i++)M.guards.push([Math.round(rnd(420,M.len-120)),Math.round(rnd(70,1210))]);mkDraw()};
 $('mkUndo').onclick=()=>{if(MK.hist.length){MK.map=JSON.parse(MK.hist.pop());MK.pend=null;$('mkLen').value=MK.map.len;$('mkBoss').checked=MK.map.boss;mkDraw()}};
 $('mkClear').onclick=()=>{mkSnap();Object.assign(MK.map,{guards:[],dogs:[],meds:[],keys:[],tunnels:[]});MK.pend=null;mkDraw()};
 function mkSave(){const M=MK.map;M.name=($('mkName').value.trim()||'My level '+(S.maps.length+1)).slice(0,18);$('mkName').value=M.name;M.diff=clamp(parseInt($('mkDiff').value)||1,1,100);
