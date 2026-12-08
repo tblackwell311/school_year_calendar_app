@@ -842,7 +842,7 @@ function drawPrev(){const c=$('zprev'),g=c.getContext('2d');g.clearRect(0,0,c.wi
 showParts();drawPrev();
 /* owner's app */
 let ownerOK=false,wasPaused=false,ownerGifts={};
-const getPass=()=>{try{return localStorage.getItem('oe-pass')||'owner123'}catch(e){return 'owner123'}};
+const getPass=()=>{try{return localStorage.getItem('oe-pass')||'1234'}catch(e){return '1234'}};
 $('ownBtn').onclick=()=>{wasPaused=paused;paused=true;$('own').hidden=false;$('lock').hidden=ownerOK;$('cheatBox').hidden=!ownerOK;$('passMsg').textContent='';if(!ownerOK)$('pass').focus()};
 $('ownClose').onclick=()=>{$('own').hidden=true;paused=wasPaused};
 $('unlockF').addEventListener('submit',e=>{e.preventDefault();if($('pass').value===getPass()){ownerOK=true;$('lock').hidden=true;$('cheatBox').hidden=false;$('pass').value=''}else $('passMsg').textContent='Wrong passcode.'});
