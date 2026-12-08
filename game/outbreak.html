@@ -40,9 +40,9 @@ kbd{background:#2a3522;border:1px solid #44553a;border-bottom-width:3px;border-r
 .how div{background:var(--panel);border-radius:10px;padding:12px 14px}
 .how b{color:var(--ink)}
 .design{margin:8px 0 8px;text-align:left}
-.setup{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:stretch;margin:8px 0}.setup .design{margin:0}@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
-.mwheel{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;background:#11170d;border:1px solid #33422a;border-radius:10px;padding:8px 12px;margin:0}.mwheel h3{margin:0 0 4px;font-size:17px}
-.mwbox{position:relative;flex:none}#mwc{width:104px;height:104px;display:block}.mwptr{position:absolute;left:50%;top:-4px;margin-left:-8px;border:8px solid transparent;border-top:14px solid #fff;filter:drop-shadow(0 1px 1px #000)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch;margin:8px 0}.setup .design{margin:0}@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+.mwheel{display:flex;gap:22px;align-items:center;justify-content:center;text-align:left;background:#11170d;border:1px solid #33422a;border-radius:10px;padding:8px 12px;margin:0}.mwheel h3{margin:0 0 4px;font-size:17px}
+.mwbox{position:relative;flex:none}#mwc{width:170px;height:170px;display:block}.mwptr{position:absolute;left:50%;top:-4px;margin-left:-8px;border:8px solid transparent;border-top:14px solid #fff;filter:drop-shadow(0 1px 1px #000)}
 .design h3{margin:0 0 6px;font-size:17px}
 .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 92px;gap:8px;align-items:stretch}
 @media(max-width:560px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -90,11 +90,8 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
         <div><h3 class="p2">Player 2 (right screen)</h3><kbd>↑</kbd> <kbd>↓</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> turn<br><kbd>/</kbd> or click the right screen: swing (chop, mine, fight)<br><kbd>,</kbd> choose item, <kbd>.</kbd> build or craft<br><kbd>K</kbd> switch weapon<br><kbd>]</kbd> look up, <kbd>'</kbd> look down<br><kbd>Y</kbd> switch top view / front view<br><kbd>L</kbd> cartoon graphics on / off</div>
       </div>
       <div class="setup"><div class="mwheel"><div class="mwbox"><canvas id="mwc" width="240" height="240" aria-label="Monster wheel"></canvas><span class="mwptr"></span></div>
-        <div><h3>Monster wheel</h3><p id="mwRes" style="margin:0 0 6px;font-size:14px">Spin to choose what attacks you!</p><button class="spin" id="mwSpin" type="button" style="font-size:15px;min-height:40px"><span class="wheel"></span>Spin the wheel</button></div></div>
-      <div class="design"><h3>Design your zombies</h3>
-        <div class="parts" id="parts"></div>
-        <button class="linkb" id="zreset" type="button">Reset to normal zombies</button>
-      </div></div>
+        <div style="max-width:380px"><h3 style="font-size:20px">Monster wheel</h3><p id="mwRes" style="margin:0 0 8px;font-size:15px">Spin to choose what attacks you: zombies, spiders, birds, monsters, or everything!</p><button class="spin" id="mwSpin" type="button" style="font-size:15px;min-height:40px"><span class="wheel"></span>Spin the wheel</button></div></div>
+      </div>
       <label class="row" style="justify-content:center;margin:4px 0 8px"><input type="checkbox" id="pvp" checked style="width:20px;height:20px"> Players can hit each other (battle mode)</label>
       <button class="btn" id="go">Start</button>
       <p style="color:var(--dim);font-size:14px;margin:6px 0 0"><kbd>P</kbd> pauses. Two players share one keyboard, so play on a computer.</p>
@@ -289,7 +286,7 @@ const spiderS=(f,c)=>mk(160,90,g=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.
   g.fillStyle='#ddd';g.beginPath();g.moveTo(75,74);g.lineTo(77,84);g.lineTo(79,74);g.moveTo(81,74);g.lineTo(83,84);g.lineTo(85,74);g.fill()});
 const SPIC={spider:{leg:'#1c1612',body:'#1a1410',hi:'#5a4a3a',mark:'#c0281e',eye:'#ff3020'},bigspider:{leg:'#2a1236',body:'#24102e',hi:'#7a3a9a',mark:'#7aff4a',eye:'#9cff5a'}};
 SPR.sp={};for(const k in SPIC)SPR.sp[k]=[0,1].map(f=>shades(spiderS(f,SPIC[k])));
-let zcol={};try{zcol=JSON.parse(localStorage.getItem('oe-zcol')||'{}')||{}}catch(e){}
+const zcol={};
 function zlook(o){const c={...o};if(zcol.head){c.skin=zcol.head;c.skinD=shadeC(zcol.head,-45)}if(zcol.body){c.body=zcol.body;c.dark=shadeC(zcol.body,-45)}if(zcol.knees)c.pants=zcol.knees;if(zcol.feet)c.shoes=zcol.feet;return c}
 let zBuilt='';function buildZombies(){const key=JSON.stringify(zcol);if(key===zBuilt)return;zBuilt=key;
   SPR.zombie=ZLOOK.map(o=>[0,1,2,3].map(f=>shades(person({...zlook(o),zombie:1},f))));for(const k in LOOK)SPR.z[k]=[0,1,2,3].map(f=>shades(person({...zlook(LOOK[k]),zombie:1},f)))}
@@ -884,18 +881,6 @@ function spinWheel(done){if(spinning)return;spinning=true;$('go').disabled=true;
 drawWheel();
 $('mwSpin').onclick=()=>spinWheel();
 $('go').onclick=()=>{$('go').blur();if(!theme)spinWheel(start);else start()};
-/* zombie designer */
-const PARTS=[['head','Head'],['body','Shoulders to belly'],['knees','Knees'],['feet','Feet']];
-const wheelCol=()=>`#${[0,0,0].map(()=>R(256).toString(16).padStart(2,'0')).join('')}`;
-function saveZ(){try{localStorage.setItem('oe-zcol',JSON.stringify(zcol))}catch(e){}drawPrev();}
-$('parts').innerHTML=PARTS.map(([k,n])=>`<div class="part"><span>${n}</span><label class="sw" id="sw-${k}" title="Choose any colour">blank<input type="color" id="c-${k}" aria-label="${n} colour"></label><button class="spin" type="button" data-k="${k}"><span class="wheel"></span>Spin</button></div>`).join('')+'<canvas id="zprev" width="92" height="130" aria-label="Zombie preview"></canvas>';
-function showParts(){for(const[k]of PARTS){const sw=$('sw-'+k),c=zcol[k];sw.classList.toggle('set',!!c);sw.style.background=c||'';sw.firstChild.textContent=c?'':'blank';if(c)$('c-'+k).value=c}}
-for(const[k]of PARTS)$('c-'+k).addEventListener('input',e=>{zcol[k]=e.target.value;showParts();saveZ()});
-$('parts').addEventListener('click',e=>{const b=e.target.closest('.spin');if(!b)return;const w=b.querySelector('.wheel');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
-  let n=0;const k=b.dataset.k,iv=setInterval(()=>{zcol[k]=wheelCol();showParts();if(++n>8){clearInterval(iv);saveZ()}},90)});
-$('zreset').onclick=()=>{zcol={};showParts();saveZ()};
-function drawPrev(){const c=$('zprev'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const img=person({...zlook(ZLOOK[0]),zombie:1},0);g.drawImage(img,14,2,64,128)}
-showParts();drawPrev();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='play'&&!paused)update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
