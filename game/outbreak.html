@@ -24,13 +24,13 @@ h1{font:400 clamp(30px,4.6vw,48px)/1.05 "Black Ops One",Impact,sans-serif;margin
 .msg{min-height:26px;font-weight:700;color:#ffd39a;margin:0 0 8px}
 .stage{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2f3b27}
 canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
-.ov{position:absolute;inset:0;display:grid;place-items:start center;background:rgba(6,10,5,.88);padding:16px;overflow:auto}
+.ov{position:absolute;inset:0;display:grid;place-items:start center;background:rgba(6,10,5,.88);padding:8px 16px;overflow:auto}
 .ov[hidden]{display:none}
-.card{margin-block:auto;max-width:660px;background:var(--panel);border:1px solid #3a4a30;border-radius:14px;padding:clamp(12px,2vw,20px);text-align:center}
+.card{margin-block:auto;max-width:940px;background:var(--panel);border:1px solid #3a4a30;border-radius:14px;padding:clamp(12px,2vw,20px);text-align:center}
 .card h2{font:400 clamp(26px,3.4vw,34px)/1.05 "Black Ops One",sans-serif;margin:0 0 6px;color:var(--haz)}
-.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin:10px 0}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin:8px 0}
 @media(max-width:560px){.keys{grid-template-columns:minmax(0,1fr)}}
-.keys div{background:#11170d;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45}
+.keys div{background:#11170d;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.3}
 .keys h3{margin:0 0 4px;font-size:17px}.p1{color:var(--p1)}.p2{color:var(--p2)}
 kbd{background:#2a3522;border:1px solid #44553a;border-bottom-width:3px;border-radius:5px;padding:0 6px;font:inherit;font-size:14px;white-space:nowrap}
 .btn{font:400 22px "Black Ops One",sans-serif;background:var(--haz);color:#2a1300;border:0;border-radius:10px;padding:10px 26px;cursor:pointer;min-height:48px;box-shadow:0 5px 0 #a24f00}
@@ -40,6 +40,9 @@ kbd{background:#2a3522;border:1px solid #44553a;border-bottom-width:3px;border-r
 .how div{background:var(--panel);border-radius:10px;padding:12px 14px}
 .how b{color:var(--ink)}
 .design{margin:8px 0 8px;text-align:left}
+.setup{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:stretch;margin:8px 0}.setup .design{margin:0}@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+.mwheel{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;background:#11170d;border:1px solid #33422a;border-radius:10px;padding:8px 12px;margin:0}.mwheel h3{margin:0 0 4px;font-size:17px}
+.mwbox{position:relative;flex:none}#mwc{width:104px;height:104px;display:block}.mwptr{position:absolute;left:50%;top:-4px;margin-left:-8px;border:8px solid transparent;border-top:14px solid #fff;filter:drop-shadow(0 1px 1px #000)}
 .design h3{margin:0 0 6px;font-size:17px}
 .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 92px;gap:8px;align-items:stretch}
 @media(max-width:560px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -73,7 +76,6 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
       <span class="chip"><b id="day">Day 1</b></span>
       <span class="chip">Weather <b id="wx">Clear</b></span>
       <span class="chip">Rescue <b id="res">no radio</b></span>
-      <button class="chip ownb" id="ownBtn" type="button">Owner's app</button>
     </div>
   </div>
   <p class="msg" id="msg"></p>
@@ -82,46 +84,27 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
     <div class="ov" id="ov"><div class="card">
       <h2 id="ovT">Outbreak Escape</h2>
       <p id="ovP" style="margin:0">Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands. Beat monsters to get stronger.</p>
+      <p class="kid" style="margin:4px 0 0">Remember: zombies and monsters aren't real. Except the ones under your bed.</p>
       <div class="keys">
-        <div><h3 class="p1">Player 1 (left screen)</h3><kbd>W</kbd> <kbd>S</kbd> walk, <kbd>A</kbd> <kbd>D</kbd> turn<br><kbd>F</kbd> or click the left screen: swing (chop, mine, fight)<br><kbd>Q</kbd> choose item, <kbd>E</kbd> build or craft<br><kbd>G</kbd> switch weapon<br><kbd>R</kbd> look up, <kbd>C</kbd> look down<br><kbd>T</kbd> switch top view / front view</div>
-        <div><h3 class="p2">Player 2 (right screen)</h3><kbd>↑</kbd> <kbd>↓</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> turn<br><kbd>/</kbd> or click the right screen: swing (chop, mine, fight)<br><kbd>,</kbd> choose item, <kbd>.</kbd> build or craft<br><kbd>K</kbd> switch weapon<br><kbd>]</kbd> look up, <kbd>'</kbd> look down<br><kbd>Y</kbd> switch top view / front view</div>
+        <div><h3 class="p1">Player 1 (left screen)</h3><kbd>W</kbd> <kbd>S</kbd> walk, <kbd>A</kbd> <kbd>D</kbd> turn<br><kbd>F</kbd> or click the left screen: swing (chop, mine, fight)<br><kbd>Q</kbd> choose item, <kbd>X</kbd> build or craft<br><kbd>G</kbd> switch weapon<br><kbd>R</kbd> look up, <kbd>C</kbd> look down<br><kbd>T</kbd> switch top view / front view<br><kbd>E</kbd> cartoon graphics on / off</div>
+        <div><h3 class="p2">Player 2 (right screen)</h3><kbd>↑</kbd> <kbd>↓</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> turn<br><kbd>/</kbd> or click the right screen: swing (chop, mine, fight)<br><kbd>,</kbd> choose item, <kbd>.</kbd> build or craft<br><kbd>K</kbd> switch weapon<br><kbd>]</kbd> look up, <kbd>'</kbd> look down<br><kbd>Y</kbd> switch top view / front view<br><kbd>L</kbd> cartoon graphics on / off</div>
       </div>
+      <div class="setup"><div class="mwheel"><div class="mwbox"><canvas id="mwc" width="240" height="240" aria-label="Monster wheel"></canvas><span class="mwptr"></span></div>
+        <div><h3>Monster wheel</h3><p id="mwRes" style="margin:0 0 6px;font-size:14px">Spin to choose what attacks you!</p><button class="spin" id="mwSpin" type="button" style="font-size:15px;min-height:40px"><span class="wheel"></span>Spin the wheel</button></div></div>
       <div class="design"><h3>Design your zombies</h3>
         <div class="parts" id="parts"></div>
         <button class="linkb" id="zreset" type="button">Reset to normal zombies</button>
-      </div>
-      <label class="row" style="justify-content:center"><input type="checkbox" id="pvp" checked style="width:20px;height:20px"> Players can hit each other (battle mode)</label>
+      </div></div>
+      <label class="row" style="justify-content:center;margin:4px 0 8px"><input type="checkbox" id="pvp" checked style="width:20px;height:20px"> Players can hit each other (battle mode)</label>
       <button class="btn" id="go">Start</button>
-      <p class="kid" style="margin:8px 0 0">Remember: zombies and monsters aren't real. Except the ones under your bed.</p>
       <p style="color:var(--dim);font-size:14px;margin:6px 0 0"><kbd>P</kbd> pauses. Two players share one keyboard, so play on a computer.</p>
-    </div></div>
-    <div class="ov" id="own" hidden><div class="card own">
-      <h2>Owner's app</h2>
-      <div id="lock"><p>Only the owner knows the passcode.</p>
-        <form id="unlockF" class="row"><input type="password" id="pass" placeholder="Passcode" autocomplete="off" aria-label="Passcode"><button class="btn" style="font-size:18px">Unlock</button></form>
-        <p id="passMsg" style="color:#ff9a8a;min-height:22px"></p></div>
-      <div id="cheatBox" hidden>
-        <div class="row">Give to: <span class="seg" id="giveTo"><button type="button" data-g="1">Player 1</button><button type="button" data-g="2">Player 2</button><button type="button" data-g="3" class="on">Both</button></span></div>
-        <div class="cheats">
-          <button data-c="speed">+100 speed</button><button data-c="gear">All the best gear</button>
-          <button data-c="blade">Owner's Blade (owner only)</button><button data-c="god">No damage</button>
-          <button data-c="mats">999 of every supply</button><button data-c="str">+10 strength</button>
-          <button data-c="heal">Full health</button><button data-c="clear">Clear all zombies</button>
-          <button data-c="day">Make it day</button><button data-c="night">Make it night</button>
-          <button data-c="heli">Call the helicopter now</button><button data-c="reset">Remove all cheats</button>
-        </div>
-        <div class="row">Weather: <select id="wxSel" style="font:inherit;font-size:15px;padding:4px;border-radius:6px;background:#0e130b;color:var(--ink)"><option value="auto">Changes by itself</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option><option value="storm">Thunderstorm</option></select></div>
-        <div class="row">Zombie speed: <input type="range" id="zsp" min="0.3" max="2" step="0.1" value="1" aria-label="Zombie speed"> <span id="zspV">1x</span></div>
-        <div class="row">New passcode: <input type="text" id="newPass" style="max-width:180px" maxlength="20"><button class="spin" id="savePass" type="button">Save</button><span id="passSaved"></span></div>
-        <p id="cheatMsg" style="color:#ffe9a0;min-height:22px;margin:4px 0"></p>
-      </div>
-      <div style="text-align:center"><button class="btn" id="ownClose" type="button" style="font-size:18px">Close</button></div>
     </div></div>
   </div>
   <div class="how">
     <div><b>Chop and mine.</b> Walk up to a tree or rock, aim at it and swing (key or click). Trees give wood, rocks give stone. Iron rocks (orange specks) need a pickaxe.</div>
     <div><b>Craft.</b> Choose Sword or Pickaxe and press build to upgrade. Both players share the supplies.</div>
     <div><b>Build.</b> Walls slow zombies down, but they'll chew through. Campfires light up the dark and heal you.</div>
+    <div><b>Monster wheel.</b> Spin before each game. Spiders crawl in packs, and giant spiders give +3 strength. Birds fly over walls, and giant hawks give +3 strength.</div>
     <div><b>Know your zombies.</b> Mutants are tough. Crow zombies fly over walls. Voice zombies scream for help. Army leaders make zombies near them stronger. Mailmen throw letters. Grandmas are slow but their purse knocks you back.</div>
     <div><b>Monsters.</b> Imps are weak and fast (+1 strength). Brutes are giant (+2). Titans are huge and very strong (+5). Nights bring many more zombies.</div>
     <div><b>Loot.</b> Swords and pickaxes are lying around the map: walk over them. Break crates in abandoned houses, and raid the abandoned shop (red brick, striped awning) for the best stuff.</div>
@@ -287,6 +270,25 @@ const crowS=f=>mk(100,64,(g,w,h)=>{const wy=f?-18:14;g.fillStyle='#161616';
   g.fillStyle='#9cff5a';g.shadowColor='#9cff5a';g.shadowBlur=6;g.beginPath();g.arc(46,20,2.2,0,7);g.arc(54,20,2.2,0,7);g.fill();g.shadowBlur=0;
   g.fillStyle='#5a6a4a';g.fillRect(44,40,4,6);g.fillRect(53,38,3,5)});
 SPR.z={crow:[0,1].map(f=>shades(crowS(f)))};
+const birdS=(f,c)=>mk(120,76,g=>{const wy=f?-20:16;g.fillStyle=c.w;
+  g.beginPath();g.moveTo(48,36);g.quadraticCurveTo(18,36+wy,2,26+wy*1.4);g.lineTo(46,46);g.fill();g.beginPath();g.moveTo(72,36);g.quadraticCurveTo(102,36+wy,118,26+wy*1.4);g.lineTo(74,46);g.fill();
+  const gr=g.createRadialGradient(56,34,2,60,42,18);gr.addColorStop(0,c.l);gr.addColorStop(1,c.b);g.fillStyle=gr;g.beginPath();g.ellipse(60,44,15,13,0,0,7);g.fill();
+  g.fillStyle=c.h;g.beginPath();g.arc(60,26,11,0,7);g.fill();g.fillStyle=c.k;g.beginPath();g.moveTo(55,28);g.lineTo(60,42);g.lineTo(65,28);g.fill();
+  g.fillStyle=c.e;g.shadowColor=c.e;g.shadowBlur=6;g.beginPath();g.arc(55,23,2.6,0,7);g.arc(65,23,2.6,0,7);g.fill();g.shadowBlur=0;
+  g.strokeStyle='#2a1a10';g.lineWidth=3;g.beginPath();g.moveTo(55,20);g.lineTo(52,17);g.moveTo(65,20);g.lineTo(68,17);g.stroke()});
+const BIRDC={bird:{w:'#3a6ab0',l:'#7ab0f0',b:'#24487a',h:'#2a5a9a',k:'#f0b020',e:'#ff4a3a'},hawk:{w:'#6a4424',l:'#c89a5a',b:'#4a2e16',h:'#f0ead8',k:'#f0c020',e:'#ffd020'}};
+for(const k in BIRDC)SPR.z[k]=[0,1].map(f=>shades(birdS(f,BIRDC[k])));
+const spiderS=(f,c)=>mk(160,90,g=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(80,84,64,6,0,0,7);g.fill();
+  g.strokeStyle=c.leg;g.lineCap='round';g.lineJoin='round';
+  for(let side=-1;side<=1;side+=2)for(let k=0;k<4;k++){const ph=(k+(f?1:0))%2?6:-6,sx=80+side*(10+k*3),sy=52+k*3,kx=80+side*(34+k*9),ky=18+k*6+ph,fx=80+side*(52+k*7),fy=84;
+    g.lineWidth=5.5-k*.4;g.beginPath();g.moveTo(sx,sy);g.lineTo(kx,ky);g.lineTo(fx,fy);g.stroke()}
+  let gr=g.createRadialGradient(72,40,3,80,50,34);gr.addColorStop(0,c.hi);gr.addColorStop(1,c.body);g.fillStyle=gr;g.beginPath();g.ellipse(80,46,30,24,0,0,7);g.fill();
+  g.fillStyle=c.mark;g.beginPath();g.moveTo(80,32);g.lineTo(88,44);g.lineTo(80,56);g.lineTo(72,44);g.fill();
+  gr=g.createRadialGradient(76,62,2,80,66,16);gr.addColorStop(0,c.hi);gr.addColorStop(1,c.body);g.fillStyle=gr;g.beginPath();g.ellipse(80,66,15,12,0,0,7);g.fill();
+  g.fillStyle=c.eye;g.shadowColor=c.eye;g.shadowBlur=8;for(const [x,y,rr] of [[74,62,3.2],[86,62,3.2],[70,67,2],[90,67,2],[77,57,1.8],[83,57,1.8]]){g.beginPath();g.arc(x,y,rr,0,7);g.fill()}g.shadowBlur=0;
+  g.fillStyle='#ddd';g.beginPath();g.moveTo(75,74);g.lineTo(77,84);g.lineTo(79,74);g.moveTo(81,74);g.lineTo(83,84);g.lineTo(85,74);g.fill()});
+const SPIC={spider:{leg:'#1c1612',body:'#1a1410',hi:'#5a4a3a',mark:'#c0281e',eye:'#ff3020'},bigspider:{leg:'#2a1236',body:'#24102e',hi:'#7a3a9a',mark:'#7aff4a',eye:'#9cff5a'}};
+SPR.sp={};for(const k in SPIC)SPR.sp[k]=[0,1].map(f=>shades(spiderS(f,SPIC[k])));
 let zcol={};try{zcol=JSON.parse(localStorage.getItem('oe-zcol')||'{}')||{}}catch(e){}
 function zlook(o){const c={...o};if(zcol.head){c.skin=zcol.head;c.skinD=shadeC(zcol.head,-45)}if(zcol.body){c.body=zcol.body;c.dark=shadeC(zcol.body,-45)}if(zcol.knees)c.pants=zcol.knees;if(zcol.feet)c.shoes=zcol.feet;return c}
 let zBuilt='';function buildZombies(){const key=JSON.stringify(zcol);if(key===zBuilt)return;zBuilt=key;
@@ -350,7 +352,14 @@ const ZT={walker:{n:'Zombie',hp:32,sp:[26,38],dmg:8,wd:12,r:11,h:.82,hob:1},
   titan:{n:'Titan',m:1,hp:420,sp:[40,50],dmg:30,wd:120,r:30,h:4.6,str:5},
   deer:{n:'Deer',hp:30,sp:[120,140],dmg:0,wd:0,r:12,h:1.05,animal:'prey'},
   rabbit:{n:'Rabbit',hp:8,sp:[140,160],dmg:0,wd:0,r:6,h:.26,animal:'prey'},
-  wolf:{n:'Wolf',hp:45,sp:[115,130],dmg:10,wd:0,r:11,h:.62,animal:'wolf'}};
+  wolf:{n:'Wolf',hp:45,sp:[115,130],dmg:10,wd:0,r:11,h:.62,animal:'wolf'},
+  spider:{n:'Spider',hp:20,sp:[62,78],dmg:6,wd:6,r:10,h:.42,crawl:1},
+  bigspider:{n:'Giant spider',m:1,hp:220,sp:[72,86],dmg:16,wd:30,r:24,h:1.55,str:3,crawl:1},
+  bird:{n:'Wild bird',hp:10,sp:[110,130],dmg:4,wd:0,r:8,h:.32,fly:1},
+  hawk:{n:'Giant hawk',hp:120,sp:[92,108],dmg:13,wd:0,r:14,h:1,fly:1,str:3}};
+const THEMES=[{k:'zombie',n:'Zombies',c:'#5f9a3a'},{k:'spider',n:'Spiders',c:'#6a3a8a'},{k:'bird',n:'Birds',c:'#2f7de1'},{k:'monster',n:'Monsters',c:'#c0392b'},{k:'all',n:'Everything',c:'#e8a02e'}];
+let theme=null;
+const THEME_MUL={zombie:1,spider:.8,bird:.55,monster:.35,all:1};
 const PLOOK=[{body:'#2f7de1',dark:'#173e72',skin:'#e0b48f',skinD:'#9c6c4a',hair:'#3b2a1e',pants:'#253042'},{body:'#e8692e',dark:'#7a3210',skin:'#c68b62',skinD:'#7a5034',hair:'#1b1b1b',pants:'#3a2f28'}];
 SPR.player=PLOOK.map(o=>[0,1].map(f=>shades(person(o,f))));
 const tuft=()=>mk(70,46,(g,w,h)=>{for(let i=0;i<46;i++){const x=rnd(6,64),hh=rnd(14,44),lean=rnd(-9,9);g.strokeStyle=['#5e8c3a','#7aa852','#3f6a28','#8fb860','#4c7a30'][R(5)];g.lineWidth=rnd(1.2,2.6);g.beginPath();g.moveTo(x,h);g.quadraticCurveTo(x+lean*.3,h-hh*.6,x+lean,h-hh);g.stroke()}});
@@ -445,11 +454,11 @@ function itemLabel(p){const it=ITEMS[p.sel];if(it.give&&p.has[it.give])return `$
 /* ---------- game ---------- */
 const KEYS={};
 function mkP(n,id,keys,dx){const s=findOpen(START.x+dx,START.y);return{n,id,x:s.x,y:s.y,r:13,a:-Math.PI/2,pitch:.13,hp:100,str:0,sword:0,pick:0,sel:0,hand:'sword',has:{sword:1},arrows:0,spd:0,god:0,owner:0,cd:0,swing:0,hit:0,safe:9,down:0,walk:0,tool:'sword',boarded:false,k:keys,toasts:[]}}
-function makePlayers(){players=[mkP('Player 1',0,{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',a:['KeyF'],use:['KeyE'],sw:['KeyQ'],lu:['KeyR'],ld:['KeyC'],wp:['KeyG']},-40),
+function makePlayers(){players=[mkP('Player 1',0,{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',a:['KeyF'],use:['KeyX'],sw:['KeyQ'],lu:['KeyR'],ld:['KeyC'],wp:['KeyG']},-40),
   mkP('Player 2',1,{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',a:['Slash','Numpad0','ShiftRight'],wp:['KeyK','NumpadAdd'],lu:['BracketRight','PageUp','Numpad8'],ld:['Quote','PageDown','Numpad5'],use:['Period','Numpad1'],sw:['Comma','Numpad2']},40)]}
 function start(){
-  gen();mats={wood:0,stone:0,iron:0};time=0;radio=null;rescue=0;heli=null;spawnT=3;enemies=[];letters=[];rings=[];shots=[];drops=[];makePlayers();scatterDrops();weatherReset();buildZombies();applyOwnerToNewGame();
-  state='play';paused=false;$('ov').hidden=true;say('Day 1. Chop trees and mine rocks before dark!');
+  gen();mats={wood:0,stone:0,iron:0};time=0;radio=null;rescue=0;heli=null;spawnT=3;enemies=[];letters=[];rings=[];shots=[];drops=[];makePlayers();scatterDrops();weatherReset();buildZombies();
+  state='play';paused=false;$('ov').hidden=true;say(`Day 1. The wheel picked ${theme.n}! Chop trees and mine rocks before dark.`);
 }
 function say(t){$('msg').textContent=t;msgT=4}
 function toast(p,text,col='#fff'){p.toasts.push({text,col,t:1.6});if(p.toasts.length>3)p.toasts.shift()}
@@ -478,7 +487,7 @@ function hitPlayer(p,q,dm){if(q.god){toast(p,`${q.n} is in god mode!`,'#ffd34d')
   if(was>0&&q.hp<=0){p.kills=(p.kills||0)+1;toast(p,`You knocked out ${q.n}! (${p.kills})`,'#ffd34d');say(`${p.n} knocked out ${q.n}! ${p.n} has ${p.kills} knockouts.`)}}
 function hitEnemy(p,e,dm){e.hp-=dm;e.hit=.15;if(e.hp>0||e.dead)return;e.dead=true;const Z=ZT[e.type];
   if(Z.animal==='prey'){drops.push({x:e.x,y:e.y,k:'meat'});toast(p,`${Z.n}: dropped meat`,'#ffe7a8')}
-  else if(e.m){p.str+=Z.str;toast(p,`+${Z.str} Strength`,'#ffd34d');say(`${p.n} beat a ${Z.n}! Strength is now ${p.str}.`)}else toast(p,`${Z.n} down`,'#cfe8a0')}
+  else if(Z.str){p.str+=Z.str;toast(p,`+${Z.str} Strength`,'#ffd34d');say(`${p.n} beat a ${Z.n}! Strength is now ${p.str}.`)}else toast(p,`${Z.n} down`,'#cfe8a0')}
 function use(p){
   if(!alive(p))return;const it=ITEMS[p.sel];
   if(it.up){const L=it.up==='sword'?SWORDS:PICKS,nx=L[p[it.up]+1];
@@ -499,12 +508,15 @@ function breakTile(i){const t=map[i];map[i]=G;
   if(t===RADIO&&radio&&radio.i===i){radio=null;if(!heli){rescue=0;say('The radio was destroyed! Build another one.')}}}
 function hurt(p,d){if(p.god)return;p.hp-=d;p.hit=.35;p.safe=0;if(p.hp<=0){p.hp=0;p.down=8;say(`${p.n} is down! Back in 8 seconds.`)}}
 function pickType(m){const day=Math.floor(time/150)+1,nf=nightF();
-  const W=m?{imp:5,brute:3,titan:(day>1||nf>.5)?1.2:0}:{walker:40,mutant:3+nf*9,crow:4+nf*10,voice:4,army:2,mail:5,grandma:5};
+  const tk=theme?theme.k:'zombie',ti=(day>1||nf>.5)?1.2:0;
+  const W=tk==='spider'?(m?{bigspider:1}:{spider:1}):tk==='bird'?(m?{hawk:1}:{bird:3,crow:1}):tk==='monster'?(m?{brute:3,titan:ti*1.5}:{imp:1}):
+    tk==='all'?(m?{imp:4,brute:2,titan:ti,bigspider:2,hawk:2}:{walker:20,mutant:2+nf*5,crow:3+nf*5,voice:3,army:2,mail:3,grandma:3,spider:12,bird:8}):
+    (m?{imp:5,brute:3,titan:ti}:{walker:40,mutant:3+nf*9,crow:4+nf*10,voice:4,army:2,mail:5,grandma:5});
   let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0);for(const k in W)if((r-=W[k])<0)return k;return m?'imp':'walker'}
 function spawnE(m,force){for(let k=0;k<30;k++){const x=R(MW-2)+1,y=R(MH-2)+1;if(map[idx(x,y)]!==G)continue;const px=x*T+T/2,py=y*T+T/2;
   const d=Math.min(...players.filter(alive).map(p=>Math.hypot(p.x-px,p.y-py)).concat([1e9]));if(d<(force?380:620)||d>(force?2600:1400))continue;
-  const type=force||pickType(m),Z=ZT[type];
-  for(let n=0;n<(type==='crow'||type==='wolf'?3:type==='rabbit'?2:1);n++)enemies.push({type,m:!!Z.m,x:px+n*14,y:py+n*10,r:Z.r,hp:Z.hp,max:Z.hp,sp:rnd(...Z.sp),dmg:Z.dmg,wd:Z.wd,cd:0,cd2:2,hit:0,walk:R(9),wa:0,wt:0,look:R(3),rage:0});return}}
+  const type=force||pickType(m),Z=ZT[type],big=!force&&m;
+  for(let n=0;n<(type==='crow'||type==='bird'||type==='wolf'?3:type==='spider'?2:type==='rabbit'?2:1);n++)enemies.push({type,m:!!Z.m,big,x:px+n*14,y:py+n*10,r:Z.r,hp:Z.hp,max:Z.hp,sp:rnd(...Z.sp),dmg:Z.dmg,wd:Z.wd,cd:0,cd2:2,hit:0,walk:R(9),wa:0,wt:0,look:R(3),rage:0});return}}
 function update(dt){
   time+=dt;const nf=nightF();if((msgT-=dt)<=0)$('msg').textContent='';
   for(const p of players){
@@ -522,10 +534,10 @@ function update(dt){
     if(heli&&heli.land>=1&&Math.hypot(p.x-heli.x,p.y-heli.y)<80){p.boarded=true;say(`${p.n} is on the helicopter!`)}
   }
   if((spawnT-=dt)<=0){spawnT=nf>.5?.22:.6;const day=Math.floor(time/150)+1;
-    const mc=enemies.filter(e=>e.m).length,an=enemies.filter(e=>ZT[e.type].animal),zc=enemies.length-mc-an.length;
+    const mc=enemies.filter(e=>e.big).length,an=enemies.filter(e=>ZT[e.type].animal),zc=enemies.length-mc-an.length;
     if(an.filter(e=>ZT[e.type].animal==='prey').length<16)spawnE(0,Math.random()<.55?'deer':'rabbit');
     if(nf>.5&&an.filter(e=>e.type==='wolf').length<6&&Math.random()<.08)spawnE(0,'wolf');
-    if(zc<7+day*3+nf*(40+day*5)+(rescue>0||heli?14:0)){spawnE(0);if(nf>.5)spawnE(0)}
+    if(zc<(7+day*3+nf*(40+day*5)+(rescue>0||heli?14:0))*THEME_MUL[theme?theme.k:'zombie']){spawnE(0);if(nf>.5)spawnE(0)}
     if(mc<Math.min(8,day+1+Math.round(nf*2))&&Math.random()<.25)spawnE(1)}
   for(const e of enemies)e.buff=false;
   for(const L of enemies)if(L.type==='army')for(const z of enemies)if(!z.m&&!ZT[z.type].animal&&z!==L&&Math.hypot(z.x-L.x,z.y-L.y)<230)z.buff=true;
@@ -581,12 +593,23 @@ function hudBar(){$('mW').textContent=mats.wood;$('mS').textContent=mats.stone;$
 function end(win){state='over';const m=Math.floor(time/60),s=String(Math.floor(time%60)).padStart(2,'0');
   $('ovT').textContent=win?'You escaped!':'Overrun';
   $('ovP').textContent=win?`Both survivors made it out in ${m}:${s}. Strength: ${players.map(p=>`${p.n} ${p.str}`).join(', ')}.`:`Both survivors went down at the same time after ${m}:${s}. Build walls and campfires, and stick together.`;
-  $('go').textContent='Play again';$('ov').hidden=false}
+  $('go').textContent='Play again';theme=null;$('mwRes').textContent='Spin again for a new kind of attacker!';$('ov').hidden=false}
 
 /* ---------- 3D view (ray casting) ---------- */
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 let zbuf=new Float32Array(2000),gFog=FOGD;
+const toonC=document.createElement('canvas'),tctx=toonC.getContext('2d',{willReadFrequently:true});let toonL=null;
+const POST=new Uint8ClampedArray(1024);for(let k=0;k<1024;k++){const i=Math.max(0,Math.min(255,k-384));POST[k]=Math.min(255,Math.round(i/48)*48+(i>200?30:0))}
+function toonify(vx,vw,vh){const W2=Math.ceil(vw*.5),H2=Math.ceil(vh*.5);if(toonC.width!==W2||toonC.height!==H2){toonC.width=W2;toonC.height=H2}
+  tctx.imageSmoothingEnabled=true;tctx.drawImage(cv,Math.round(vx*dpr),0,Math.ceil(vw*dpr),Math.ceil(vh*dpr),0,0,W2,H2);
+  const im=tctx.getImageData(0,0,W2,H2),d=im.data,n=W2*H2;if(!toonL||toonL.length!==n)toonL=new Float32Array(n);const L=toonL;
+  for(let i=0,j=0;i<n;i++,j+=4)L[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;
+  for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=y*W2+x,j=i*4,l=L[i];
+    const e=(x<W2-1?Math.abs(l-L[i+1]):0)+(y<H2-1?Math.abs(l-L[i+W2]):0);
+    if(e>58){d[j]=20;d[j+1]=16;d[j+2]=30;continue}
+    d[j]=POST[384+l+(d[j]-l)*1.7|0];d[j+1]=POST[384+l+(d[j+1]-l)*1.7|0];d[j+2]=POST[384+l+(d[j+2]-l)*1.7|0]}
+  tctx.putImageData(im,0,0);ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(toonC,0,0,W2,H2,0,0,vw,vh);ctx.restore()}
 function view(p,vx,vw,vh){
   const nf=nightF(),maxD=(16-7*nf)*(1-.45*wx_.fog)*(1-.18*wx_.rain),proj=(vw/2)/Math.tan(FOV/2),bob=p.down?0:Math.sin(p.walk)*3;
   const hz=Math.round(vh/2+vh*p.pitch+bob+(p.shake>0?rnd(-8,8):0)+(p.down>0?vh*.3:0)),px=p.x/T,py=p.y/T,ca=Math.cos(p.a),sa=Math.sin(p.a),fogC=mix(mix(FOGD,[132,138,146],Math.max(wx_.rain,wx_.fog)*.8),FOGN,clamp(nf*1.4,0,1)),gray=Math.max(wx_.rain,wx_.fog)*.75;gFog=fogC;
@@ -635,7 +658,8 @@ function view(p,vx,vw,vh){
   for(const S of shots)list.push({x:S.x/T,y:S.y/T,img:SPR.arrow,h:.05,lift:.5,lit:1});
   for(const e of enemies){const Z=ZT[e.type];let img;
     if(Z.animal){const mvx=Math.cos(e.ang||0),mvy=Math.sin(e.ang||0),fl=(mvx*-sa+mvy*ca)<0?1:0;img=SPR.an[e.type][fl][Math.floor(e.walk*1.5)%2]}
-    else if(Z.fly)img=SPR.z.crow[Math.floor(time*8+e.look)%2];
+    else if(Z.fly)img=SPR.z[e.type][Math.floor(time*8+e.look)%2];
+    else if(Z.crawl)img=SPR.sp[e.type][Math.floor(e.walk*1.4)%2];
     else if(e.m)img=SPR.mon[e.type][Math.floor(e.walk)%2];
     else{const f=Math.floor(e.walk*1.6/1.5708)%4;img=e.type==='walker'?SPR.zombie[e.look][f]:SPR.z[e.type][f]}
     list.push({x:e.x/T,y:e.y/T,img,h:Z.h,lift:Z.fly?.5+Math.sin(time*5+e.look)*.06:0,sx:Z.hob?Math.sin(e.walk*1.6)*.05:0,hit:e.hit,e})}
@@ -665,6 +689,7 @@ function view(p,vx,vw,vh){
   if(p.hit>0){const hg=ctx.createRadialGradient(vw/2,vh/2,vh*.25,vw/2,vh/2,vw*.7);hg.addColorStop(0,'rgba(200,0,0,0)');hg.addColorStop(1,`rgba(200,0,0,${p.hit*1.4})`);ctx.fillStyle=hg;ctx.fillRect(0,0,vw,vh)}
   weatherFx(vw,vh,nf);
   hands(p,vw,vh);
+  if(p.toon)toonify(vx,vw,vh);
   hud(p,vw,vh,nf);
   ctx.restore();
 }
@@ -716,7 +741,7 @@ function hud(p,vw,vh,nf){
    if(p.wshow>0&&alive(p)){ctx.globalAlpha=Math.min(1,p.wshow*2);const big=nm(p.hand);ctx.font='400 34px "Black Ops One",sans-serif';const bw2=Math.min(vw-20,ctx.measureText(big).width+60);
      ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(vw/2-bw2/2,vh*.24,bw2,70);ctx.fillStyle='#cfd8c4';ctx.font='700 13px "Chakra Petch",sans-serif';ctx.fillText('NOW HOLDING',vw/2,vh*.24+20);
      ctx.fillStyle=p.hand==='owner'?'#ffd34d':'#9fe3ff';ctx.font='400 34px "Black Ops One",sans-serif';ctx.fillText(big,vw/2,vh*.24+58,vw-30);ctx.globalAlpha=1}}
-  const k=p.id===0?['Q','E','T']:[',','.','Y'];const lab=`[${k[0]}] ${itemLabel(p)}  [${k[1]}] use   [${k[2]}] ${p.top?'front':'top'} view`;
+  const k=p.id===0?['Q','X','T']:[',','.','Y'];const lab=`[${k[0]}] ${itemLabel(p)}  [${k[1]}] use   [${k[2]}] ${p.top?'front':'top'} view`;
   ctx.font='700 14px "Chakra Petch",sans-serif';const w=Math.min(vw-20,ctx.measureText(lab).width+24);
   ctx.fillStyle='rgba(8,12,6,.78)';ctx.fillRect(vw/2-w/2,vh-42,w,30);ctx.fillStyle='#ffd39a';ctx.fillText(lab,vw/2,vh-22,vw-30);
   if(heli&&!p.boarded){const d=Math.round(Math.hypot(heli.x-p.x,heli.y-p.y)/T);ctx.fillStyle='#ffe14a';ctx.fillText(`Helicopter ${d} steps away`,vw/2,vh-92)}
@@ -729,7 +754,7 @@ function minimap(p,vw){
   const C=['#3c5a2c','#1e4a18','#8a8880','#c47a35','#a8763f','#9a9890','#ff8a1e','#e0e0e0','#2f6f9a','#b06a4a','#d23c30','#c8a060','#9a7a5a','#6a6e74','#8a6a45'];
   for(let y=-Rr;y<=Rr;y++)for(let x=-Rr;x<=Rr;x++){const a=tx+x,b=ty+y;if(a<0||b<0||a>=MW||b>=MH)continue;ctx.fillStyle=C[map[idx(a,b)]];ctx.fillRect(x0+(x+Rr)*S,y0+(y+Rr)*S,S,S)}
   const dot=(wx,wy,c,r)=>{const mx=(wx/T-tx+Rr)*S,my=(wy/T-ty+Rr)*S;if(mx<0||my<0||mx>sz||my>sz)return;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x0+mx,y0+my,r,0,7);ctx.fill()};
-  for(const e of enemies)dot(e.x,e.y,e.m?'#ffb21e':e.type==='crow'?'#111':'#ff3b3b',e.m?(e.type==='titan'?5:3.5):2.5);
+  for(const e of enemies)dot(e.x,e.y,e.m?'#ffb21e':ZT[e.type].fly?'#111':'#ff3b3b',e.m?(e.type==='titan'?5:3.5):2.5);
   for(const q of players)if(q!==p&&!q.boarded)dot(q.x,q.y,PLOOK[q.id].body,3.5);
   if(heli)dot(heli.x,heli.y,'#ffe14a',5);
   const cx=x0+(p.x/T-tx+Rr)*S,cy=y0+(p.y/T-ty+Rr)*S;ctx.fillStyle='#fff';ctx.beginPath();
@@ -773,8 +798,11 @@ function topAnimal(e){const t=e.type;ctx.save();ctx.translate(e.x,e.y);ctx.fillS
   if(t==='rabbit'){ctx.fillStyle=c[0];ell(14,-5,7,2.5);ell(14,5,7,2.5);ctx.fillStyle='#fff';ell(-18,0,4,4)}
   if(t==='wolf'){ctx.fillStyle=c[1];ell(-20,0,8,3);ctx.fillStyle='#ffcc33';ell(22,-2,1,1);ell(22,2,1,1)}
   if(e.hit>0){ctx.fillStyle='rgba(255,80,60,.45)';ell(0,0,18,9)}ctx.restore()}
-function topCrow(x,y,a,flap){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.22)';ell(14,20,10,6);ctx.rotate(a);const w=7+Math.sin(flap)*5;
-  ctx.fillStyle='#141414';ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(-4,-w*2);ctx.lineTo(-9,0);ctx.lineTo(-4,w*2);ctx.fill();ell(0,0,9,4.5);
+function topSpider(e,c){const s=e.r/10;ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.ang||0);ctx.scale(s,s);ctx.fillStyle='rgba(0,0,0,.25)';ell(2,3,13,10);
+  ctx.strokeStyle=c.leg;ctx.lineWidth=1.6;const w=Math.sin(e.walk*8)*2;for(let sd=-1;sd<=1;sd+=2)for(let k=0;k<4;k++){const ax=4-k*3;ctx.beginPath();ctx.moveTo(ax,0);ctx.lineTo(ax+(1.5-k)*3,sd*8+(k%2?w:-w));ctx.lineTo(ax+(1.5-k)*5,sd*13);ctx.stroke()}
+  ctx.fillStyle=c.body;ell(-5,0,8,6.5);ctx.fillStyle=c.mark;ell(-5,0,2.5,2);ctx.fillStyle=c.body;ell(5,0,4.5,4);ctx.fillStyle=c.eye;ell(8,-1.6,1,1);ell(8,1.6,1,1);ctx.restore()}
+function topCrow(x,y,a,flap,c){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.22)';ell(14,20,10,6);ctx.rotate(a);const w=7+Math.sin(flap)*5;
+  ctx.fillStyle=c?c.w:'#141414';ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(-4,-w*2);ctx.lineTo(-9,0);ctx.lineTo(-4,w*2);ctx.fill();ell(0,0,9,4.5);
   ctx.fillStyle='#e0a020';ctx.beginPath();ctx.moveTo(8,-1.5);ctx.lineTo(14,0);ctx.lineTo(8,1.5);ctx.fill();ctx.fillStyle='#9cff5a';ell(6,-1.8,1.1,1.1);ell(6,1.8,1.1,1.1);ctx.restore()}
 function topTile(t,i,x,y){const v=vari[i];
   if(t===WATER){ctx.fillStyle='#2f6688';ctx.fillRect(x,y,T+.5,T+.5);ctx.strokeStyle='rgba(200,230,255,.25)';ctx.lineWidth=1.5;const o=Math.sin(time*2+i)*4;ctx.beginPath();ctx.moveTo(x+6,y+16+o);ctx.quadraticCurveTo(x+18,y+10+o,x+30,y+16+o);ctx.stroke();return}
@@ -800,11 +828,11 @@ function topView(p,vx,vw,vh){
   for(const d of drops){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(-rot);ctx.drawImage(SPR.item[d.k].d[0],-10,-16,20,32);ctx.restore()}
   for(const S of shots){ctx.strokeStyle='#d8c8a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(S.x,S.y);ctx.lineTo(S.x-S.vx*.03,S.y-S.vy*.03);ctx.stroke()}
   for(const q of players)if(!q.boarded)topHuman(q.x,q.y,q.a,{...PLOOK[q.id],walk:q.walk,swing:q.swing,tool:q.tool,pick:q.pick,sword:q.hand==='sword'?q.sword:2,hand:q.hand,hit:q.hit,ghost:q.down>0},1);
-  for(const e of enemies){const Z=ZT[e.type];if(Z.fly)continue;if(Z.animal){topAnimal(e);continue}const look=e.m?{body:MPAL[e.type].b[1],skin:MPAL[e.type].hd[1],hair:MPAL[e.type].hd[2],eye:MPAL[e.type].eye,monster:1}:zlook(e.type==='walker'?ZLOOK[e.look]:LOOK[e.type]);
+  for(const e of enemies){const Z=ZT[e.type];if(Z.fly)continue;if(Z.animal){topAnimal(e);continue}if(Z.crawl){topSpider(e,SPIC[e.type]);continue}const look=e.m?{body:MPAL[e.type].b[1],skin:MPAL[e.type].hd[1],hair:MPAL[e.type].hd[2],eye:MPAL[e.type].eye,monster:1}:zlook(e.type==='walker'?ZLOOK[e.look]:LOOK[e.type]);
     topHuman(e.x,e.y,e.ang||0,{...look,zombie:1,walk:e.walk,hit:e.hit},e.m?Z.h*.6+.6:Z.h*1.3)}
   for(const L of letters){ctx.save();ctx.translate(L.x,L.y);ctx.rotate(time*8);ctx.drawImage(SPR.letter,-8,-6,16,11);ctx.restore()}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(map[i]===TREE)ctx.drawImage(TTREE[vari[i]%3],x*T-T/2,y*T-T/2)}
-  for(const e of enemies)if(ZT[e.type].fly)topCrow(e.x,e.y,e.ang||0,time*14+e.look);
+  for(const e of enemies)if(ZT[e.type].fly){if(e.type==='crow')topCrow(e.x,e.y,e.ang||0,time*14+e.look);else{ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.type==='hawk'?2.4:1.2,e.type==='hawk'?2.4:1.2);ctx.translate(-e.x,-e.y);topCrow(e.x,e.y,e.ang||0,time*14+e.look,BIRDC[e.type]);ctx.restore()}}
   if(heli){const s2=1+(1-heli.land)*.7;ctx.save();ctx.translate(heli.x,heli.y);ctx.fillStyle='rgba(0,0,0,.35)';ell(20,24,46,18);ctx.scale(s2,s2);ctx.fillStyle='#4d5a3a';ctx.fillRect(-70,-5,50,10);
     const g=ctx.createRadialGradient(8,-8,4,0,0,40);g.addColorStop(0,'#8c9c6c');g.addColorStop(1,'#3c4a2c');ctx.fillStyle=g;ell(0,0,36,20);ctx.strokeStyle='#1d1d1d';ctx.lineWidth=4;
     for(let k=0;k<2;k++){const a=time*30+k*Math.PI/2;ctx.beginPath();ctx.moveTo(-Math.cos(a)*62,-Math.sin(a)*62);ctx.lineTo(Math.cos(a)*62,Math.sin(a)*62);ctx.stroke()}ctx.restore()}
@@ -818,7 +846,7 @@ function topView(p,vx,vw,vh){
   light(cx,cy,110);light(cx,cy-130,190);for(const q of players)if(q!==p&&!q.boarded)light(...scr(q.x,q.y),110);for(const f of fires)light(...scr(f.x,f.y),240);if(heli)light(...scr(heli.x,heli.y),260);
   ctx.drawImage(dark,0,0,W2,H2,0,0,vw,vh);
   if(p.hit>0){const hg=ctx.createRadialGradient(vw/2,vh/2,vh*.25,vw/2,vh/2,vw*.7);hg.addColorStop(0,'rgba(200,0,0,0)');hg.addColorStop(1,`rgba(200,0,0,${p.hit*1.4})`);ctx.fillStyle=hg;ctx.fillRect(0,0,vw,vh)}
-  weatherFx(vw,vh,nf);hud(p,vw,vh,nf);ctx.restore();
+  weatherFx(vw,vh,nf);if(p.toon)toonify(vx,vw,vh);hud(p,vw,vh,nf);ctx.restore();
 }
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
@@ -834,15 +862,28 @@ const ro=new ResizeObserver(fit);ro.observe(stage);window.addEventListener('resi
 
 /* ---------- input & loop ---------- */
 const GAMEKEYS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Slash','Period','Comma','Space','Quote','Enter','BracketRight','PageUp','PageDown']);
-addEventListener('keydown',e=>{if(state!=='play'||!$('own').hidden)return;if(GAMEKEYS.has(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(state!=='play')return;if(GAMEKEYS.has(e.code))e.preventDefault();
   if(e.code==='KeyP'&&!e.repeat){paused=!paused;return}
   KEYS[e.code]=true;if(e.repeat||paused)return;
+  if(e.code==='KeyE'||e.code==='KeyL'){const q=players[e.code==='KeyE'?0:1];q.toon=!q.toon;toast(q,q.toon?'Cartoon graphics':'Normal graphics','#9fe3ff');return}
   if(e.code==='KeyT'||e.code==='KeyY'){const q=players[e.code==='KeyT'?0:1];q.top=!q.top;toast(q,q.top?'Top view':'Front view','#9fe3ff');return}
   for(const p of players){if(p.k.wp.includes(e.code)){const own=WORDER.filter(k=>p.has[k]);p.hand=own[(own.indexOf(p.hand)+1)%own.length];p.wshow=1.6}if(p.k.use.includes(e.code))use(p);if(p.k.sw.includes(e.code))p.sel=(p.sel+1)%ITEMS.length}});
 addEventListener('keyup',e=>{KEYS[e.code]=false});
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false;if(state==='play')paused=true});
 cv.addEventListener('pointerdown',e=>{if(state!=='play'||paused)return;e.preventDefault();const r=cv.getBoundingClientRect();act(players[e.clientX-r.left<r.width/2?0:1])});
-$('go').onclick=()=>{start();$('go').blur()};
+let wRot=0,spinning=false;
+function drawWheel(){const c=$('mwc'),g=c.getContext('2d'),n=THEMES.length,R0=118;g.clearRect(0,0,240,240);g.save();g.translate(120,120);g.rotate(wRot);
+  THEMES.forEach((t,i)=>{const a0=-Math.PI/2+i*2*Math.PI/n-Math.PI/n;g.fillStyle=t.c;g.beginPath();g.moveTo(0,0);g.arc(0,0,R0,a0,a0+2*Math.PI/n);g.fill();g.strokeStyle='#0e130b';g.lineWidth=3;g.stroke();
+    g.save();g.rotate(a0+Math.PI/n);g.fillStyle='#fff';g.font='700 16px "Chakra Petch",sans-serif';g.textAlign='right';g.shadowColor='#000';g.shadowBlur=3;g.fillText(t.n,R0-8,6);g.restore()});
+  g.fillStyle='#0e130b';g.beginPath();g.arc(0,0,14,0,7);g.fill();g.restore()}
+function spinWheel(done){if(spinning)return;spinning=true;$('go').disabled=true;const n=THEMES.length,pick=R(n),from=wRot%(2*Math.PI),
+  to=(2*Math.PI)*(5+R(2))-pick*2*Math.PI/n,t0=performance.now(),D=2400;$('mwRes').textContent='Spinning...';
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);wRot=from+(to-from)*e;drawWheel();
+    if(k<1)return requestAnimationFrame(step);theme=THEMES[pick];spinning=false;$('go').disabled=false;
+    $('mwRes').innerHTML=`The wheel picked <b style="color:${theme.c}">${theme.n}</b>!`;if(done)setTimeout(done,600)};requestAnimationFrame(step)}
+drawWheel();
+$('mwSpin').onclick=()=>spinWheel();
+$('go').onclick=()=>{$('go').blur();if(!theme)spinWheel(start);else start()};
 /* zombie designer */
 const PARTS=[['head','Head'],['body','Shoulders to belly'],['knees','Knees'],['feet','Feet']];
 const wheelCol=()=>`#${[0,0,0].map(()=>R(256).toString(16).padStart(2,'0')).join('')}`;
@@ -855,29 +896,6 @@ $('parts').addEventListener('click',e=>{const b=e.target.closest('.spin');if(!b)
 $('zreset').onclick=()=>{zcol={};showParts();saveZ()};
 function drawPrev(){const c=$('zprev'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const img=person({...zlook(ZLOOK[0]),zombie:1},0);g.drawImage(img,14,2,64,128)}
 showParts();drawPrev();
-/* owner's app */
-let ownerOK=false,wasPaused=false,ownerGifts={};
-const getPass=()=>{try{return localStorage.getItem('oe-pass')||'1234'}catch(e){return '1234'}};
-$('ownBtn').onclick=()=>{wasPaused=paused;paused=true;$('own').hidden=false;$('lock').hidden=ownerOK;$('cheatBox').hidden=!ownerOK;$('passMsg').textContent='';if(!ownerOK)$('pass').focus()};
-$('ownClose').onclick=()=>{$('own').hidden=true;paused=wasPaused};
-$('unlockF').addEventListener('submit',e=>{e.preventDefault();if($('pass').value===getPass()){ownerOK=true;$('lock').hidden=true;$('cheatBox').hidden=false;$('pass').value=''}else $('passMsg').textContent='Wrong passcode.'});
-$('savePass').onclick=()=>{const v=$('newPass').value.trim();if(v.length<3){$('passSaved').textContent='At least 3 characters';return}try{localStorage.setItem('oe-pass',v)}catch(e){}$('newPass').value='';$('passSaved').textContent='Saved!'};
-let giveTo=3;$('giveTo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;giveTo=+b.dataset.g;for(const x of $('giveTo').children)x.classList.toggle('on',x===b)});
-const targets=()=>players.filter(p=>giveTo&(1<<p.id));
-function cheat(c,p){if(c==='speed')p.spd=100;if(c==='gear'){p.sword=2;p.pick=2;Object.assign(p.has,{spear:1,bat:1,bow:1,torch:1});p.arrows=99;p.hand='sword'}
-  if(c==='blade'){p.has.owner=1;p.owner=1;p.hand='owner'}if(c==='god')p.god=1;if(c==='str')p.str+=10;if(c==='heal'){p.hp=100;p.down=0}
-  if(c==='reset'){Object.assign(p,{spd:0,god:0,owner:0});delete p.has.owner;if(p.hand==='owner')p.hand='sword'}}
-$('cheatBox').querySelector('.cheats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
-  if(state!=='play'){$('cheatMsg').textContent='Start a game first, then use cheats.';return}
-  if(['speed','gear','blade','god','str','heal','reset'].includes(c)){const ts=targets();
-    for(const p of ts){cheat(c,p);ownerGifts[p.id]=ownerGifts[p.id]||new Set();if(c==='reset')ownerGifts[p.id].clear();else ownerGifts[p.id].add(c)}}
-  if(c==='mats')mats={wood:999,stone:999,iron:999};if(c==='clear')enemies=enemies.filter(e=>ZT[e.type].animal);
-  if(c==='day')time=Math.floor(time/150)*150+5;if(c==='night')time=Math.floor(time/150)*150+105;
-  if(c==='heli'&&!heli){const q=players[0];const s2=findOpen(q.x,q.y-T*3);heli={x:s2.x,y:s2.y,land:0};rescue=0;say('The owner called the helicopter!')}
-  $('cheatMsg').textContent=`Done: ${b.textContent}`+(b.dataset.c==='speed'||b.dataset.c==='gear'||b.dataset.c==='blade'||b.dataset.c==='god'||b.dataset.c==='str'||b.dataset.c==='heal'||b.dataset.c==='reset'?` (${['','Player 1','Player 2','both players'][giveTo]})`:'');hudBar()});
-function applyOwnerToNewGame(){for(const p of players)for(const c of(ownerGifts[p.id]||[]))cheat(c,p)}
-$('wxSel').onchange=e=>{const v=e.target.value;if(v==='auto')wx_.lock=false;else{wx_.lock=true;wx_.k=v}hudBar()};
-$('zsp').oninput=e=>{zmul=+e.target.value;$('zspV').textContent=zmul+'x'};
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='play'&&!paused)update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
