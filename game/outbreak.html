@@ -84,7 +84,7 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
       <p id="ovP" style="margin:0">Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands. Beat monsters to get stronger.</p>
       <div class="keys">
         <div><h3 class="p1">Player 1 (left screen)</h3><kbd>W</kbd> <kbd>S</kbd> walk, <kbd>A</kbd> <kbd>D</kbd> turn<br><kbd>F</kbd> or click the left screen: swing (chop, mine, fight)<br><kbd>Q</kbd> choose item, <kbd>E</kbd> build or craft<br><kbd>G</kbd> switch weapon<br><kbd>R</kbd> look up, <kbd>C</kbd> look down<br><kbd>T</kbd> switch top view / front view</div>
-        <div><h3 class="p2">Player 2 (right screen)</h3><kbd>↑</kbd> <kbd>↓</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> turn<br><kbd>/</kbd> or click the right screen: swing (chop, mine, fight)<br><kbd>,</kbd> choose item, <kbd>.</kbd> build or craft<br><kbd>Enter</kbd> switch weapon<br><kbd>]</kbd> look up, <kbd>'</kbd> look down<br><kbd>Y</kbd> switch top view / front view</div>
+        <div><h3 class="p2">Player 2 (right screen)</h3><kbd>↑</kbd> <kbd>↓</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> turn<br><kbd>/</kbd> or click the right screen: swing (chop, mine, fight)<br><kbd>,</kbd> choose item, <kbd>.</kbd> build or craft<br><kbd>K</kbd> switch weapon<br><kbd>]</kbd> look up, <kbd>'</kbd> look down<br><kbd>Y</kbd> switch top view / front view</div>
       </div>
       <div class="design"><h3>Design your zombies</h3>
         <div class="parts" id="parts"></div>
@@ -446,7 +446,7 @@ function itemLabel(p){const it=ITEMS[p.sel];if(it.give&&p.has[it.give])return `$
 const KEYS={};
 function mkP(n,id,keys,dx){const s=findOpen(START.x+dx,START.y);return{n,id,x:s.x,y:s.y,r:13,a:-Math.PI/2,pitch:.13,hp:100,str:0,sword:0,pick:0,sel:0,hand:'sword',has:{sword:1},arrows:0,spd:0,god:0,owner:0,cd:0,swing:0,hit:0,safe:9,down:0,walk:0,tool:'sword',boarded:false,k:keys,toasts:[]}}
 function makePlayers(){players=[mkP('Player 1',0,{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',a:['KeyF'],use:['KeyE'],sw:['KeyQ'],lu:['KeyR'],ld:['KeyC'],wp:['KeyG']},-40),
-  mkP('Player 2',1,{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',a:['Slash','Numpad0','ShiftRight'],wp:['Enter','NumpadEnter','NumpadAdd'],lu:['BracketRight','PageUp','Numpad8'],ld:['Quote','PageDown','Numpad5'],use:['Period','Numpad1'],sw:['Comma','Numpad2']},40)]}
+  mkP('Player 2',1,{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',a:['Slash','Numpad0','ShiftRight'],wp:['KeyK','NumpadAdd'],lu:['BracketRight','PageUp','Numpad8'],ld:['Quote','PageDown','Numpad5'],use:['Period','Numpad1'],sw:['Comma','Numpad2']},40)]}
 function start(){
   gen();mats={wood:0,stone:0,iron:0};time=0;radio=null;rescue=0;heli=null;spawnT=3;enemies=[];letters=[];rings=[];shots=[];drops=[];makePlayers();scatterDrops();weatherReset();buildZombies();applyOwnerToNewGame();
   state='play';paused=false;$('ov').hidden=true;say('Day 1. Chop trees and mine rocks before dark!');
@@ -486,7 +486,7 @@ function use(p){
     if(!afford(nx.c))return toast(p,`Need ${costStr(nx.c)}`,'#ffb3a0');
     pay(nx.c);p[it.up]++;p.tool=it.up;if(it.up==='sword')p.hand='sword';toast(p,nx.n+'!','#9fe3ff');say(`${p.n} crafted a ${nx.n}.`);return}
   if(it.give||it.arrows){if(it.give&&p.has[it.give]){p.hand=it.give;return toast(p,`Holding ${it.n}`,'#ccc')}if(!afford(it.c))return toast(p,`Need ${costStr(it.c)}`,'#ffb3a0');
-    pay(it.c);if(it.arrows){p.arrows+=it.arrows;return toast(p,`+${it.arrows} arrows (${p.arrows})`,'#9fe3ff')}p.has[it.give]=1;p.hand=it.give;return toast(p,`Crafted ${it.n}! (switch weapons with ${p.id?'Enter':'G'})`,'#9fe3ff')}
+    pay(it.c);if(it.arrows){p.arrows+=it.arrows;return toast(p,`+${it.arrows} arrows (${p.arrows})`,'#9fe3ff')}p.has[it.give]=1;p.hand=it.give;return toast(p,`Crafted ${it.n}! (switch weapons with ${p.id?'K':'G'})`,'#9fe3ff')}
   if(it.t===RADIO&&(radio||heli))return toast(p,'Radio already built','#ccc');
   if(!afford(it.c))return toast(p,`Need ${costStr(it.c)}`,'#ffb3a0');
   const i=tileAt(p.x+Math.cos(p.a)*T,p.y+Math.sin(p.a)*T);if(i<0||!(map[i]===G||map[i]===FLOOR))return toast(p,'No room there','#ccc');
@@ -508,7 +508,7 @@ function spawnE(m,force){for(let k=0;k<30;k++){const x=R(MW-2)+1,y=R(MH-2)+1;if(
 function update(dt){
   time+=dt;const nf=nightF();if((msgT-=dt)<=0)$('msg').textContent='';
   for(const p of players){
-    for(const t of p.toasts)t.t-=dt;p.toasts=p.toasts.filter(t=>t.t>0);
+    for(const t of p.toasts)t.t-=dt;if(p.wshow>0)p.wshow-=dt;p.toasts=p.toasts.filter(t=>t.t>0);
     if(p.boarded)continue;
     if(p.down>0){p.down-=dt;p.hit=0;if(p.down<=0){const s=findOpen(radio?radio.x:START.x,radio?radio.y+T:START.y);Object.assign(p,{x:s.x,y:s.y,hp:100,down:0});say(`${p.n} is back!`)}continue}
     p.cd-=dt;p.swing=Math.max(0,p.swing-dt);p.hit=Math.max(0,p.hit-dt);p.chip=Math.max(0,(p.chip||0)-dt);p.safe+=dt;
@@ -700,7 +700,7 @@ function hud(p,vw,vh,nf){
   ctx.fillStyle='rgba(8,12,6,.72)';ctx.fillRect(10,10,Math.min(250,vw-150),66);
   ctx.fillStyle=PLOOK[p.id].body;ctx.fillText(p.n,20,29);ctx.fillStyle='#fff';ctx.fillText(`Strength ${p.str}`,110,29);
   const bw=Math.min(220,vw-170);ctx.fillStyle='#3a1010';ctx.fillRect(20,37,bw,9);ctx.fillStyle=p.hp>35?'#5fd35a':'#ff5a4e';ctx.fillRect(20,37,bw*p.hp/100,9);
-  ctx.fillStyle='#cfd8c4';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillText(`${wepName(p)}${p.has.bow?` · ${p.owner?'∞':p.arrows} arrows`:''} · ${PICKS[p.pick].n} · [${p.id?'Enter':'G'}] switch`,20,62,Math.min(240,vw-160));if(p.owner){ctx.fillStyle='#ffd34d';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.fillText('OWNER',200,29)}
+  ctx.fillStyle='#cfd8c4';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillText(`${wepName(p)}${p.has.bow?` · ${p.owner?'∞':p.arrows} arrows`:''} · ${PICKS[p.pick].n} · [${p.id?'K':'G'}] switch`,20,62,Math.min(240,vw-160));if(p.owner){ctx.fillStyle='#ffd34d';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.fillText('OWNER',200,29)}
   minimap(p,vw);
   // crosshair and target
   if(!p.top){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(vw/2-8,vh/2);ctx.lineTo(vw/2+8,vh/2);ctx.moveTo(vw/2,vh/2-8);ctx.lineTo(vw/2,vh/2+8);ctx.stroke()}
@@ -708,10 +708,18 @@ function hud(p,vw,vh,nf){
   if(alive(p)&&i>=0&&map[i]>=TREE&&map[i]!==WATER){const t=map[i];ctx.font='700 14px "Chakra Petch",sans-serif';ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(vw/2-70,vh/2+16,140,34);
     ctx.fillStyle='#fff';ctx.fillText(t<=ORE||t===CRATE?`${NAMES[t]}: swing!`:NAMES[t],vw/2,vh/2+31);ctx.fillStyle='#333';ctx.fillRect(vw/2-60,vh/2+38,120,6);ctx.fillStyle=p.chip>0?'#fff':'#ffcf6a';ctx.fillRect(vw/2-60,vh/2+38,120*Math.max(0,hp[i])/MAXHP[t],6)}
   ctx.font='700 17px "Chakra Petch",sans-serif';p.toasts.forEach((t,k)=>{ctx.globalAlpha=Math.min(1,t.t*2);ctx.fillStyle='#000';ctx.fillText(t.text,vw/2+1,vh/2-30-k*22+1);ctx.fillStyle=t.col;ctx.fillText(t.text,vw/2,vh/2-30-k*22)});ctx.globalAlpha=1;
+  {const own=WORDER.filter(x=>p.has[x]),nm=x=>x==='sword'?SWORDS[p.sword].n:WEP[x].n;ctx.font='700 13px "Chakra Petch",sans-serif';
+   const ws=own.map(x=>ctx.measureText(nm(x)).width+18),tot=ws.reduce((a,b)=>a+b,0)+(own.length-1)*6+70;let sc=Math.min(1,(vw-20)/tot),x0=vw/2-tot*sc/2;
+   ctx.save();ctx.translate(x0,vh-84);ctx.scale(sc,sc);ctx.fillStyle='rgba(8,12,6,.78)';ctx.fillRect(0,0,64,30);ctx.fillStyle='#9fe3ff';ctx.textAlign='center';ctx.fillText(`[${p.id?'K':'G'}]`,32,20);let xx=70;
+   own.forEach((x,j)=>{const on=x===p.hand;ctx.fillStyle=on?(x==='owner'?'#ffd34d':'#9fe3ff'):'rgba(8,12,6,.78)';ctx.fillRect(xx,0,ws[j],30);if(on){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(xx+1,1,ws[j]-2,28)}
+     ctx.fillStyle=on?'#111':'#cfd8c4';ctx.fillText(nm(x),xx+ws[j]/2,20);xx+=ws[j]+6});ctx.restore();
+   if(p.wshow>0&&alive(p)){ctx.globalAlpha=Math.min(1,p.wshow*2);const big=nm(p.hand);ctx.font='400 34px "Black Ops One",sans-serif';const bw2=Math.min(vw-20,ctx.measureText(big).width+60);
+     ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(vw/2-bw2/2,vh*.24,bw2,70);ctx.fillStyle='#cfd8c4';ctx.font='700 13px "Chakra Petch",sans-serif';ctx.fillText('NOW HOLDING',vw/2,vh*.24+20);
+     ctx.fillStyle=p.hand==='owner'?'#ffd34d':'#9fe3ff';ctx.font='400 34px "Black Ops One",sans-serif';ctx.fillText(big,vw/2,vh*.24+58,vw-30);ctx.globalAlpha=1}}
   const k=p.id===0?['Q','E','T']:[',','.','Y'];const lab=`[${k[0]}] ${itemLabel(p)}  [${k[1]}] use   [${k[2]}] ${p.top?'front':'top'} view`;
   ctx.font='700 14px "Chakra Petch",sans-serif';const w=Math.min(vw-20,ctx.measureText(lab).width+24);
   ctx.fillStyle='rgba(8,12,6,.78)';ctx.fillRect(vw/2-w/2,vh-42,w,30);ctx.fillStyle='#ffd39a';ctx.fillText(lab,vw/2,vh-22,vw-30);
-  if(heli&&!p.boarded){const d=Math.round(Math.hypot(heli.x-p.x,heli.y-p.y)/T);ctx.fillStyle='#ffe14a';ctx.fillText(`Helicopter ${d} steps away`,vw/2,vh-56)}
+  if(heli&&!p.boarded){const d=Math.round(Math.hypot(heli.x-p.x,heli.y-p.y)/T);ctx.fillStyle='#ffe14a';ctx.fillText(`Helicopter ${d} steps away`,vw/2,vh-92)}
   if(p.down>0||p.boarded){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,vh/2-34,vw,60);ctx.fillStyle='#fff';ctx.font='400 26px "Black Ops One",sans-serif';
     ctx.fillText(p.boarded?'On the helicopter!':`Down! Back in ${Math.ceil(p.down)}`,vw/2,vh/2+6)}
 }
@@ -830,7 +838,7 @@ addEventListener('keydown',e=>{if(state!=='play'||!$('own').hidden)return;if(GAM
   if(e.code==='KeyP'&&!e.repeat){paused=!paused;return}
   KEYS[e.code]=true;if(e.repeat||paused)return;
   if(e.code==='KeyT'||e.code==='KeyY'){const q=players[e.code==='KeyT'?0:1];q.top=!q.top;toast(q,q.top?'Top view':'Front view','#9fe3ff');return}
-  for(const p of players){if(p.k.wp.includes(e.code)){const own=WORDER.filter(k=>p.has[k]);p.hand=own[(own.indexOf(p.hand)+1)%own.length];toast(p,`Holding: ${wepName(p)}`,'#9fe3ff')}if(p.k.use.includes(e.code))use(p);if(p.k.sw.includes(e.code))p.sel=(p.sel+1)%ITEMS.length}});
+  for(const p of players){if(p.k.wp.includes(e.code)){const own=WORDER.filter(k=>p.has[k]);p.hand=own[(own.indexOf(p.hand)+1)%own.length];p.wshow=1.6}if(p.k.use.includes(e.code))use(p);if(p.k.sw.includes(e.code))p.sel=(p.sel+1)%ITEMS.length}});
 addEventListener('keyup',e=>{KEYS[e.code]=false});
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false;if(state==='play')paused=true});
 cv.addEventListener('pointerdown',e=>{if(state!=='play'||paused)return;e.preventDefault();const r=cv.getBoundingClientRect();act(players[e.clientX-r.left<r.width/2?0:1])});
