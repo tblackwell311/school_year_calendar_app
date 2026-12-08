@@ -58,6 +58,7 @@ kbd{background:#2a3522;border:1px solid #44553a;border-bottom-width:3px;border-r
 .cheats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .cheats button{font:700 14px "Chakra Petch",sans-serif;background:#2a2410;color:#ffe9a0;border:1px solid #6a5a20;border-radius:9px;min-height:44px;cursor:pointer;padding:6px}
 .cheats button:hover{background:#3a3214}
+.seg{display:inline-flex;border:1px solid #6a5a20;border-radius:9px;overflow:hidden}.seg button{font:700 14px "Chakra Petch",sans-serif;background:#2a2410;color:#ffe9a0;border:0;min-height:40px;padding:0 14px;cursor:pointer}.seg button+button{border-left:1px solid #6a5a20}.seg button.on{background:#ffd34d;color:#2a2410}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0;font-weight:700}
 .row label{display:flex;gap:6px;align-items:center}
 footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
@@ -89,6 +90,7 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
         <div class="parts" id="parts"></div>
         <button class="linkb" id="zreset" type="button">Reset to normal zombies</button>
       </div>
+      <label class="row" style="justify-content:center"><input type="checkbox" id="pvp" checked style="width:20px;height:20px"> Players can hit each other (battle mode)</label>
       <button class="btn" id="go">Start</button>
       <p class="kid" style="margin:8px 0 0">Remember: zombies and monsters aren't real. Except the ones under your bed.</p>
       <p style="color:var(--dim);font-size:14px;margin:6px 0 0"><kbd>P</kbd> pauses. Two players share one keyboard, so play on a computer.</p>
@@ -99,7 +101,7 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
         <form id="unlockF" class="row"><input type="password" id="pass" placeholder="Passcode" autocomplete="off" aria-label="Passcode"><button class="btn" style="font-size:18px">Unlock</button></form>
         <p id="passMsg" style="color:#ff9a8a;min-height:22px"></p></div>
       <div id="cheatBox" hidden>
-        <div class="row">Give to: <label><input type="checkbox" id="g1" checked> Player 1</label><label><input type="checkbox" id="g2"> Player 2</label></div>
+        <div class="row">Give to: <span class="seg" id="giveTo"><button type="button" data-g="1">Player 1</button><button type="button" data-g="2">Player 2</button><button type="button" data-g="3" class="on">Both</button></span></div>
         <div class="cheats">
           <button data-c="speed">+100 speed</button><button data-c="gear">All the best gear</button>
           <button data-c="blade">Owner's Blade (owner only)</button><button data-c="god">No damage</button>
@@ -462,6 +464,8 @@ function act(p){
   for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
     if(d<e.r+rng&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.75){hit=true;
       hitEnemy(p,e,base*(1+p.str*.15));move(e,dx/d*(16+(W.kb||0)),dy/d*(16+(W.kb||0)))}}
+  if($('pvp').checked)for(const q of players){if(q===p||!alive(q))continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+    if(d<14+rng&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.75){hit=true;hitPlayer(p,q,base*(1+p.str*.15)*.5);move(q,dx/d*(16+(W.kb||0)),dy/d*(16+(W.kb||0)))}}
   if(hit)return;
   const i=lookTile(p);if(i<0)return;const t=map[i];
   if(t===CRATE){hp[i]-=2;p.chip=.12;if(hp[i]<=0){map[i]=FLOOR;lootCrate(p,i)}return}
@@ -470,6 +474,8 @@ function act(p){
   p.tool='pick';hp[i]-=PICKS[p.pick].p*(1+p.str*.1)*(p.owner?4:1);p.chip=.12;
   if(hp[i]<=0){map[i]=G;const k=t===TREE?'wood':t===ROCK?'stone':'iron',n=t===TREE?2:1+(Math.random()<.4);mats[k]+=n;toast(p,`+${n} ${k}`,'#ffe7a8')}
 }
+function hitPlayer(p,q,dm){if(q.god){toast(p,`${q.n} is in god mode!`,'#ffd34d');return}const was=q.hp;hurt(q,dm);toast(q,`${p.n} hit you!`,'#ff9a8a');
+  if(was>0&&q.hp<=0){p.kills=(p.kills||0)+1;toast(p,`You knocked out ${q.n}! (${p.kills})`,'#ffd34d');say(`${p.n} knocked out ${q.n}! ${p.n} has ${p.kills} knockouts.`)}}
 function hitEnemy(p,e,dm){e.hp-=dm;e.hit=.15;if(e.hp>0||e.dead)return;e.dead=true;const Z=ZT[e.type];
   if(Z.animal==='prey'){drops.push({x:e.x,y:e.y,k:'meat'});toast(p,`${Z.n}: dropped meat`,'#ffe7a8')}
   else if(e.m){p.str+=Z.str;toast(p,`+${Z.str} Strength`,'#ffd34d');say(`${p.n} beat a ${Z.n}! Strength is now ${p.str}.`)}else toast(p,`${Z.n} down`,'#cfe8a0')}
@@ -545,7 +551,8 @@ function update(dt){
   }
   enemies=enemies.filter(e=>!e.dead);drops=drops.filter(d=>!d.got);
   for(const S of shots){S.x+=S.vx*dt;S.y+=S.vy*dt;S.t-=dt;const i=tileAt(S.x,S.y);if(i<0||!FLYTHRU(map[i]))S.t=0;
-    for(const e of enemies)if(!e.dead&&S.t>0&&Math.hypot(e.x-S.x,e.y-S.y)<e.r+6){hitEnemy(S.p,e,S.d);S.t=0}}
+    for(const e of enemies)if(!e.dead&&S.t>0&&Math.hypot(e.x-S.x,e.y-S.y)<e.r+6){hitEnemy(S.p,e,S.d);S.t=0}
+    if($('pvp').checked)for(const q of players)if(q!==S.p&&alive(q)&&S.t>0&&Math.hypot(q.x-S.x,q.y-S.y)<14){hitPlayer(S.p,q,S.d*.5);S.t=0}}
   shots=shots.filter(S=>S.t>0);weatherTick(dt);
   for(const L of letters){L.x+=L.vx*dt;L.y+=L.vy*dt;L.t-=dt;const i=tileAt(L.x,L.y);if(i<0||!FLYTHRU(map[i]))L.t=0;
     for(const p of players)if(alive(p)&&Math.hypot(p.x-L.x,p.y-L.y)<p.r+6){hurt(p,6);toast(p,'Hit by a letter!','#f4f0e6');L.t=0}}
@@ -847,18 +854,19 @@ $('ownBtn').onclick=()=>{wasPaused=paused;paused=true;$('own').hidden=false;$('l
 $('ownClose').onclick=()=>{$('own').hidden=true;paused=wasPaused};
 $('unlockF').addEventListener('submit',e=>{e.preventDefault();if($('pass').value===getPass()){ownerOK=true;$('lock').hidden=true;$('cheatBox').hidden=false;$('pass').value=''}else $('passMsg').textContent='Wrong passcode.'});
 $('savePass').onclick=()=>{const v=$('newPass').value.trim();if(v.length<3){$('passSaved').textContent='At least 3 characters';return}try{localStorage.setItem('oe-pass',v)}catch(e){}$('newPass').value='';$('passSaved').textContent='Saved!'};
-const targets=()=>players.filter(p=>($('g1').checked&&p.id===0)||($('g2').checked&&p.id===1));
+let giveTo=3;$('giveTo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;giveTo=+b.dataset.g;for(const x of $('giveTo').children)x.classList.toggle('on',x===b)});
+const targets=()=>players.filter(p=>giveTo&(1<<p.id));
 function cheat(c,p){if(c==='speed')p.spd=100;if(c==='gear'){p.sword=2;p.pick=2;Object.assign(p.has,{spear:1,bat:1,bow:1,torch:1});p.arrows=99;p.hand='sword'}
   if(c==='blade'){p.has.owner=1;p.owner=1;p.hand='owner'}if(c==='god')p.god=1;if(c==='str')p.str+=10;if(c==='heal'){p.hp=100;p.down=0}
   if(c==='reset'){Object.assign(p,{spd:0,god:0,owner:0});delete p.has.owner;if(p.hand==='owner')p.hand='sword'}}
 $('cheatBox').querySelector('.cheats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
   if(state!=='play'){$('cheatMsg').textContent='Start a game first, then use cheats.';return}
-  if(['speed','gear','blade','god','str','heal','reset'].includes(c)){const ts=targets();if(!ts.length){$('cheatMsg').textContent='Tick Player 1 or Player 2.';return}
+  if(['speed','gear','blade','god','str','heal','reset'].includes(c)){const ts=targets();
     for(const p of ts){cheat(c,p);ownerGifts[p.id]=ownerGifts[p.id]||new Set();if(c==='reset')ownerGifts[p.id].clear();else ownerGifts[p.id].add(c)}}
   if(c==='mats')mats={wood:999,stone:999,iron:999};if(c==='clear')enemies=enemies.filter(e=>ZT[e.type].animal);
   if(c==='day')time=Math.floor(time/150)*150+5;if(c==='night')time=Math.floor(time/150)*150+105;
   if(c==='heli'&&!heli){const q=players[0];const s2=findOpen(q.x,q.y-T*3);heli={x:s2.x,y:s2.y,land:0};rescue=0;say('The owner called the helicopter!')}
-  $('cheatMsg').textContent=`Done: ${b.textContent}`;hudBar()});
+  $('cheatMsg').textContent=`Done: ${b.textContent}`+(b.dataset.c==='speed'||b.dataset.c==='gear'||b.dataset.c==='blade'||b.dataset.c==='god'||b.dataset.c==='str'||b.dataset.c==='heal'||b.dataset.c==='reset'?` (${['','Player 1','Player 2','both players'][giveTo]})`:'');hudBar()});
 function applyOwnerToNewGame(){for(const p of players)for(const c of(ownerGifts[p.id]||[]))cheat(c,p)}
 $('wxSel').onchange=e=>{const v=e.target.value;if(v==='auto')wx_.lock=false;else{wx_.lock=true;wx_.k=v}hudBar()};
 $('zsp').oninput=e=>{zmul=+e.target.value;$('zspV').textContent=zmul+'x'};
