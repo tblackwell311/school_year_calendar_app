@@ -512,7 +512,12 @@ function gen(){
       return{x:x0,y:y0,w,h}}};
   unknownRegions();
   makeVillages();
-  {const ok=villages.filter(v=>!v.cursed),v=ok.length?ok[R(ok.length)]:villages[0];if(v){START.x=v.px;START.y=(v.y+6)*T+T/2}else{START.x=MW/2*T+T/2;START.y=MH/2*T+T/2}}
+  {const ok=villages.filter(v=>!v.cursed),v=ok.length?ok[R(ok.length)]:villages[0];START.x=MW/2*T+T/2;START.y=MH/2*T+T/2;START.a=-Math.PI/2;
+   if(v){const dirs=[[0,1],[1,0],[-1,0],[0,-1]].sort(()=>Math.random()-.5);
+     for(const[dx,dy]of dirs)for(const d of[13,14,15,12]){const x=v.x+1+dx*d,y=v.y+1+dy*d;if(x<3||x>MW-4||y<URY+5||y>MH-4)continue;let clear=true;
+       for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)if(map[idx(xx,yy)]===WATER||map[idx(xx,yy)]===HOUSE||map[idx(xx,yy)]===SHOP)clear=false;if(!clear)continue;
+       for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-2;xx<=x+2;xx++)if(map[idx(xx,yy)]!==PATH&&map[idx(xx,yy)]!==FLOOR)setT(xx,yy,G);
+       START.x=x*T;START.y=y*T+T/2;START.a=Math.atan2(-dy,-dx);dirs.length=0;break}}}
   for(let k=0;k<2;k++)build(5+R(3),5+R(2),HOUSE,1+R(2),0);
   shopAt=build(9,7,SHOP,6,1);if(shopAt)setT(shopAt.x+shopAt.w-2,shopAt.y+1,BED);
   for(let i=0;i<MW;i++){setT(i,0,TREE);setT(i,MH-1,TREE);setT(0,i,TREE);setT(MW-1,i,TREE)}
@@ -557,7 +562,7 @@ function itemLabel(p){const it=ITEMS[p.sel];if(it.give&&p.has[it.give])return `$
 
 /* ---------- game ---------- */
 const KEYS={};
-function mkP(n,id,keys,dx){const s=findOpen(START.x+dx,START.y);return{n,id,x:s.x,y:s.y,r:13,a:-Math.PI/2,pitch:.13,hp:100,str:0,sword:0,pick:0,sel:0,hand:'sword',has:{sword:1},arrows:0,spd:0,god:0,owner:0,cd:0,swing:0,hit:0,safe:9,down:0,walk:0,tool:'sword',boarded:false,k:keys,toasts:[]}}
+function mkP(n,id,keys,dx){const s=findOpen(START.x+dx,START.y);return{n,id,x:s.x,y:s.y,r:13,a:START.a??-Math.PI/2,pitch:.13,hp:100,str:0,sword:0,pick:0,sel:0,hand:'sword',has:{sword:1},arrows:0,spd:0,god:0,owner:0,cd:0,swing:0,hit:0,safe:9,down:0,walk:0,tool:'sword',boarded:false,k:keys,toasts:[]}}
 function makePlayers(){players=[mkP('Player 1',0,{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',a:['KeyF'],use:['KeyX'],sw:['KeyQ'],lu:['KeyR'],ld:['KeyC'],wp:['KeyG']},-40),
   mkP('Player 2',1,{u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',a:['Slash','Numpad0','ShiftRight'],wp:['KeyK','NumpadAdd'],lu:['BracketRight','PageUp','Numpad8'],ld:['Quote','PageDown','Numpad5'],use:['Period','Numpad1'],sw:['Comma','Numpad2']},40)]}
 function start(){
@@ -733,7 +738,9 @@ function fireLight(x,y,heal){let l=0;for(const f of fires){if(heal&&!f.heal)cont
 function hudBar(){$('mW').textContent=mats.wood;$('mS').textContent=mats.stone;$('mI').textContent=mats.iron;$('mWo').textContent=mats.wool;
   const day=Math.floor(time/150)+1,nf=nightF();$('day').textContent=`Day ${day}${nf>.5?', night':''}`;
   $('wx').textContent=WXN[wx_.k];$('res').textContent=heli?'helicopter landed':rescue>0?`${Math.ceil(rescue)}s`:'no radio'}
-function end(win){state='over';const m=Math.floor(time/60),s=String(Math.floor(time%60)).padStart(2,'0');
+function showHome(){$('ovT').textContent='Outbreak Escape';$('ovP').innerHTML='<b style="color:#ff8a7a">You both died, so you are back at the start.</b> Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands.';$('go').textContent='Start';theme=null;$('mwRes').textContent='Spin to choose what attacks you: zombies, spiders, birds, monsters, or everything!';$('ov').hidden=false}
+let lostT=0;
+function end(win){state='over';if(!win){lostT=2.5;setTimeout(showHome,2500);return}const m=Math.floor(time/60),s=String(Math.floor(time%60)).padStart(2,'0');
   $('ovT').textContent=win?'You escaped!':'Overrun';
   $('ovP').textContent=win?`Both survivors made it out in ${m}:${s}. Strength: ${players.map(p=>`${p.n} ${p.str}`).join(', ')}.`:`Both survivors went down at the same time after ${m}:${s}. Build walls and campfires, and stick together.`;
   $('go').textContent='Play again';theme=null;$('mwRes').textContent='Spin again for a new kind of attacker!';$('ov').hidden=false}
@@ -899,7 +906,7 @@ function hud(p,vw,vh,nf){
   if(p.urB>0){ctx.save();ctx.globalAlpha=Math.min(1,p.urB);const j=()=>Math.random()<.3?rnd(-6,6):0,y=vh*.3;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,y-46,vw,96);
     ctx.font='400 '+Math.min(34,vw/16)+'px "Black Ops One",sans-serif';ctx.textAlign='center';
     for(const[t2,yy]of[['THE UNKNOWN REGIONS',y-6],['HAVE BEEN ENTERED',y+34]]){ctx.fillStyle='#0ff';ctx.fillText(t2,vw/2+j()-3,yy);ctx.fillStyle='#f0f';ctx.fillText(t2,vw/2+j()+3,yy);ctx.fillStyle='#ff3a3a';ctx.fillText(t2,vw/2+j(),yy)}ctx.restore()}
-  if(p.down>0||p.boarded){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,vh/2-34,vw,60);ctx.fillStyle='#fff';ctx.font='400 26px "Black Ops One",sans-serif';
+  if((p.down>0||p.boarded)&&state==='play'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,vh/2-34,vw,60);ctx.fillStyle='#fff';ctx.font='400 26px "Black Ops One",sans-serif';
     ctx.fillText(p.boarded?'On the helicopter!':`Down! Back in ${Math.ceil(p.down)}`,vw/2,vh/2+6)}
 }
 function minimap(p,vw){
@@ -1022,6 +1029,7 @@ function draw(){
     if(q.wantSnap){q.wantSnap=0;const W2=Math.round(vw*dpr),H2=Math.round(VH*dpr);q.snap=q.snap||document.createElement('canvas');q.snap.width=W2;q.snap.height=H2;q.snap.getContext('2d').drawImage(cv,Math.round(vx*dpr),0,W2,H2,0,0,W2,H2)}});
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ff8a1e';ctx.fillRect(half-2,0,4,VH);
   if(sleepT>0&&state==='play'){ctx.fillStyle=`rgba(0,0,10,${Math.min(.92,sleepT/2.5)})`;ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='400 40px "Black Ops One",sans-serif';ctx.fillText('Sleeping... Zzz',VW/2,VH/2)}
+  if(state==='over'&&lostT>0){lostT-=1/60;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(40,0,0,.7)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#ff4a3a';ctx.textAlign='center';ctx.font='400 54px "Black Ops One",sans-serif';ctx.fillText('YOU BOTH DIED',VW/2,VH/2);ctx.fillStyle='#fff';ctx.font='700 18px "Chakra Petch",sans-serif';ctx.fillText('Going back to the start...',VW/2,VH/2+36)}
   if(paused&&state==='play'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='400 40px "Black Ops One",sans-serif';ctx.fillText('Paused (P)',VW/2,VH/2)}
 }
 function fit(){const w=stage.clientWidth;VW=w;VH=Math.round(clamp(Math.min(window.innerHeight-170,w*.55),340,800));stage.style.height=VH+'px';
