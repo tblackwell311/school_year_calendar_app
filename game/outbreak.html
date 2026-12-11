@@ -512,6 +512,7 @@ function gen(){
       return{x:x0,y:y0,w,h}}};
   unknownRegions();
   makeVillages();
+  {const ok=villages.filter(v=>!v.cursed),v=ok.length?ok[R(ok.length)]:villages[0];if(v){START.x=v.px;START.y=(v.y+6)*T+T/2}else{START.x=MW/2*T+T/2;START.y=MH/2*T+T/2}}
   for(let k=0;k<2;k++)build(5+R(3),5+R(2),HOUSE,1+R(2),0);
   shopAt=build(9,7,SHOP,6,1);if(shopAt)setT(shopAt.x+shopAt.w-2,shopAt.y+1,BED);
   for(let i=0;i<MW;i++){setT(i,0,TREE);setT(i,MH-1,TREE);setT(0,i,TREE);setT(MW-1,i,TREE)}
