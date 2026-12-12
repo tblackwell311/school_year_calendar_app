@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skip school</title>
-<meta name="claude:search" content="A realistic-looking 3D third-person escape game for one or two players on a split screen. Sneak out of school past patrolling teachers, scary teachers and the principal, seeing only what is in front of you. Get caught and you land in detention for a silly made-up crime; if you are too slow, night falls and the school's creepy mascot hunts you in the dark with jump scares. Five levels, maze, stealth, horror-lite.">
+<meta name="claude:search" content="A realistic-looking 3D third-person escape game for one or two players on a split screen, where you can hide inside any hallway locker. Sneak out of school past patrolling teachers, scary teachers and the principal, seeing only what is in front of you. Get caught and you land in detention for a silly made-up crime; if you are too slow, night falls and the school's creepy mascot hunts you in the dark with jump scares. Five levels, maze, stealth, horror-lite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -19,8 +19,8 @@ h1{font:clamp(26px,5vw,44px)/1.05 Bungee,Impact,sans-serif;margin:0;color:var(--
 #wrap{max-width:1240px;margin:auto;padding:0 16px 16px}
 #stage{position:relative;border:6px solid var(--deep);border-radius:12px;box-shadow:0 10px 0 var(--deep);background:#111;overflow:hidden}
 #stage canvas{display:block;touch-action:none}
-#fx{position:absolute;inset:0;pointer-events:none}
-.view{position:absolute;top:0;bottom:0;pointer-events:none}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+.view{position:absolute;top:0;bottom:0;pointer-events:none;z-index:2}
 .view+.view{border-left:4px solid var(--deep)}
 .view::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45))}
 .tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px}
@@ -44,7 +44,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #a07d00}
 kbd{background:var(--deep);border-radius:5px;padding:1px 7px;font:inherit;font-weight:900}
 .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
 .pad button{padding:0;font-size:20px;min-height:52px;user-select:none;-webkit-user-select:none;touch-action:none}
-.pad .f{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .b{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.pad .h{grid-column:3;grid-row:1;font-size:14px}.pad .f{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .b{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
 .pads{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .pads span{font-weight:900}
 #pad1[hidden]{display:none}
@@ -66,15 +66,15 @@ kbd{background:var(--deep);border-radius:5px;padding:1px 7px;font:inherit;font-w
     <div id="ov"><div>
       <h2>Skip school!</h2>
       <p>You've got detention <i>again</i>. Sneak out of five floors of school. You can only see what's in front of you, and the teachers, the scary teachers and the principal are patrolling.</p>
-      <p>Too slow and night falls. The lights go out and <b>Mr. Fuzzles</b>, the school mascot, wakes up. Hide in the blue lockers. Follow the green arrow to the EXIT.</p>
+      <p>Too slow and night falls. The lights go out and <b>Mr. Fuzzles</b>, the school mascot, wakes up. Walk up to any locker and press E (or HIDE) to climb inside. Follow the green arrow to the EXIT.</p>
       <div class="row"><button id="go1">1 player</button><button id="go2">2 players</button></div>
       <p id="loadmsg" style="margin-top:12px;font-size:14px">Loading 3D…</p>
     </div></div>
   </div>
   <div id="bar">
     <div id="keys">
-      <span>Player 1: <kbd>W</kbd><kbd>S</kbd> walk, <kbd>A</kbd><kbd>D</kbd> turn</span>
-      <span>Player 2: <kbd>↑</kbd><kbd>↓</kbd> walk, <kbd>←</kbd><kbd>→</kbd> turn</span>
+      <span>Player 1: <kbd>W</kbd><kbd>S</kbd> walk, <kbd>A</kbd><kbd>D</kbd> turn, <kbd>E</kbd> hide in a locker</span>
+      <span>Player 2: <kbd>↑</kbd><kbd>↓</kbd> walk, <kbd>←</kbd><kbd>→</kbd> turn, <kbd>Enter</kbd> hide</span>
       <span>Both players must reach the EXIT.</span>
     </div>
     <button id="mute">Sound: on</button>
@@ -84,12 +84,14 @@ kbd{background:var(--deep);border-radius:5px;padding:1px 7px;font:inherit;font-w
         <button class="l" data-p="0" data-k="l" aria-label="Player 1 turn left">⟲</button>
         <button class="b" data-p="0" data-k="b" aria-label="Player 1 back">▼</button>
         <button class="r" data-p="0" data-k="r" aria-label="Player 1 turn right">⟳</button>
+        <button class="h" data-p="0" data-act="1" aria-label="Player 1 hide in locker">HIDE</button>
       </div>
       <div class="pad" id="pad1" hidden aria-label="Player 2 controls">
         <button class="f" data-p="1" data-k="f" aria-label="Player 2 forward">▲</button>
         <button class="l" data-p="1" data-k="l" aria-label="Player 2 turn left">⟲</button>
         <button class="b" data-p="1" data-k="b" aria-label="Player 2 back">▼</button>
         <button class="r" data-p="1" data-k="r" aria-label="Player 2 turn right">⟳</button>
+        <button class="h" data-p="1" data-act="1" aria-label="Player 2 hide in locker">HIDE</button>
       </div>
     </div>
   </div>
@@ -384,9 +386,9 @@ function ent(x,y,mt){return{x,y,fx:x,fy:y,t:1,moving:false,mt,dir:[1,0]}}
 function epos(e){return e.moving?[e.fx+(e.x-e.fx)*e.t,e.fy+(e.y-e.fy)*e.t]:[e.x,e.y]}
 function go(e,nx,ny){e.fx=e.x;e.fy=e.y;e.dir=[nx-e.x,ny-e.y];e.x=nx;e.y=ny;e.t=0;e.moving=true}
 
-let dayLights=[],panels=[],panelOn=null,panelOff=null;
+let dayLights=[],panels=[],panelOn=null,panelOff=null;const spots=new Map();
 function buildWorld(){
-  scene.remove(world);world=new THREE.Group();scene.add(world);
+  scene.remove(world);world=new THREE.Group();scene.add(world);spots.clear();
   const L=LEVELS[lv];
   const ao=aoCanvas(),aoT=new THREE.CanvasTexture(ao),aoC=new THREE.CanvasTexture(ao);aoC.flipY=false;
   // floor
@@ -415,7 +417,7 @@ function buildWorld(){
     for(const [a,b] of DIRS){const nx=x+a,ny=y+b;if(!inside(nx,ny))continue;const t=map.g[ny][nx];if(t==='#'||t==='L'||t==='E')continue;
       if(nx===1&&ny===1)continue;
       const r=Math.random(),rot=Math.atan2(a,b),fx_=x+a*.5,fz=y+b*.5;let m=null;
-      if(r<.38){m=new THREE.Group();const front=new THREE.Mesh(G.box,[lside,lside,lside,lside,lmat,lside]);front.scale.set(.98,1.6,.16);front.position.y=.85;front.castShadow=front.receiveShadow=true;m.add(front);m.position.set(fx_+a*.08,0,fz+b*.08)}
+      if(r<.38){m=new THREE.Group();const front=new THREE.Mesh(G.box,[lside,lside,lside,lside,lmat,lside]);front.scale.set(.98,1.6,.16);front.position.y=.85;front.castShadow=front.receiveShadow=true;m.add(front);m.position.set(fx_+a*.08,0,fz+b*.08);const key=nx+','+ny;if(!spots.has(key))spots.set(key,[]);spots.get(key).push({x:nx,z:ny,d:[-a,-b]})}
       else if(r<.48){m=part(G.plane,dmat,.62,1.5,1,fx_+a*.012,.75,fz+b*.012,true)}
       else if(r<.58){m=part(G.plane,bmat,.8,.55,1,fx_+a*.012,1.3,fz+b*.012,true)}
       else if(r<.66){m=part(G.plane,STD({map:pick(posterTexs),roughness:.6}),.32,.44,1,fx_+a*.012,1.25,fz+b*.012,true)}
@@ -496,7 +498,10 @@ function updHud(){
     let m='';
     if(p.out)m=nPlayers===2?'You got out! Waiting for your friend…':'';
     else if(p.lock>0)m=`DETENTION! ${p.msg}`;
+    else if(p.msgT>0&&p.hidden)m=p.msg;
+    else if(p.inLocker)m=`Hiding in a locker. Press ${hideKey(p)} to climb out.`;
     else if(p.hidden)m='Hiding in a locker…';
+    else if(p.near&&p.msgT<=0)m=`Press ${hideKey(p)} to hide in this locker`;
     else if(p.msgT>0)m=p.msg;
     if(el.msg.dataset.m!==m){el.msg.dataset.m=m;
       if(p.lock>0){el.msg.textContent='';const b=document.createElement('span');b.textContent=p.lockWho;const c=document.createElement('span');c.className='crime';c.textContent=p.msg;el.msg.append(b,c)}
@@ -551,12 +556,20 @@ function thinkFoe(e){
 }
 function thinkMascot(m){
   let best=null,bd=99;
-  for(const p of players){if(!active(p))continue;const d=Math.abs(gx(p)-m.x)+Math.abs(gz(p)-m.y);if((p.hidden&&d>1))continue;if(d<bd){bd=d;best=p}}
+  for(const p of players){if(!active(p))continue;const d=Math.abs(gx(p)-m.x)+Math.abs(gz(p)-m.y);if(p.hidden)continue;if(d<bd){bd=d;best=p}}
   if(best){const s=stepToward(m,gx(best),gz(best),c=>c!=='#');if(s){go(m,s[0],s[1]);return}}
   patrol(m,c=>c!=='#');
 }
 
 /* ---------- update ---------- */
+function hideKey(p){return nPlayers===2&&p.i===1?'Enter':(matchMedia('(pointer:coarse)').matches?'HIDE':'E')}
+function findSpot(p){const l=spots.get(gx(p)+','+gz(p));if(!l)return null;let best=null,bd=.35;
+  for(const s of l){const dot=Math.cos(p.a)*s.d[0]+Math.sin(p.a)*s.d[1];if(dot>bd){bd=dot;best=s}}return best}
+function clank(){noise(.18,.25);tone(220,.2,'square',.05,-120)}
+function act(i){const p=players[i];if(!p||!active(p))return;
+  if(p.inLocker){const s=p.inLocker;p.inLocker=null;p.hidden=false;p.x=s.x;p.z=s.z;p.a=Math.atan2(-s.d[1],-s.d[0]);clank();return}
+  const s=findSpot(p);if(!s)return;p.inLocker=s;p.hidden=true;p.x=s.x+s.d[0]*.3;p.z=s.z+s.d[1]*.3;clank();
+  for(const f of foes)if(f.state==='chase'&&Math.hypot(f.x-p.x,f.y-p.z)>2.5){f.state='search';f.search=3}}
 function free(x,z){const r=.24;for(const [a,b] of [[-r,-r],[r,-r],[-r,r],[r,r]])if(tile(Math.round(x+a),Math.round(z+b))==='#')return false;return true}
 function update(dt){
   clock+=dt;
@@ -565,13 +578,14 @@ function update(dt){
     p.scare=Math.max(0,p.scare-dt);p.scareCd-=dt;p.msgT-=dt;
     if(p.out)continue;
     if(p.lock>0){p.lock-=dt;continue}
+    if(p.inLocker){p.hidden=true;p.moving=false;continue}
     const k=inp[p.i],k2=nPlayers===1?inp[1]:null;
     const f=(k.f||(k2&&k2.f))-(k.b||(k2&&k2.b))*.7,t=(k.r||(k2&&k2.r))-(k.l||(k2&&k2.l));
     p.a+=t*2.6*dt;
     const sp=3.1*f*dt,nx=p.x+Math.cos(p.a)*sp,nz=p.z+Math.sin(p.a)*sp;
     if(free(nx,p.z))p.x=nx;if(free(p.x,nz))p.z=nz;
     p.moving=!!f;p.walk=f?p.walk+dt*9*Math.sign(f):p.walk;
-    const wasHidden=p.hidden;p.hidden=tile(gx(p),gz(p))==='L';
+    p.hidden=tile(gx(p),gz(p))==='L';p.near=p.hidden?null:findSpot(p);
     if(tile(gx(p),gz(p))==='E'){p.out=true;p.mesh.visible=false;sfx.out();
       if(players.every(q=>q.out)){escape();return}}
   }
@@ -583,15 +597,24 @@ function update(dt){
     if(e.moving){e.t+=dt/e.mt;if(e.t>=1){e.t=1;e.moving=false}}
     if(!e.moving)thinkFoe(e);
     const [ax,ay]=epos(e);
-    for(const p of players)if(active(p)&&!p.hidden&&Math.hypot(ax-p.x,ay-p.z)<.6)detention(p,e);
+    for(const p of players)if(active(p)&&(!p.hidden||(p.inLocker&&e.state==='chase'))&&Math.hypot(ax-p.x,ay-p.z)<.6){if(p.inLocker)say(p,'They saw you climb in!',3);p.inLocker=null;detention(p,e)}
   }
   if(mascot){
     if(mascot.wake>0)mascot.wake-=dt;
     else{
+      mascot.cool=(mascot.cool||0)-dt;
+      if(mascot.sniff>0){mascot.sniff-=dt;const v=mascot.sniffing;
+        if(mascot.sniff<=0){if(v&&v.hidden&&active(v)&&Math.random()<.35){say(v,'He found you!',2);bigScare={p:v.i,t:1.6};v.scare=1.6;sfx.scare(true);return}
+          if(v)say(v,'Phew… he walked away.',2);mascot.cool=6}}
+      else{
       if(mascot.moving){mascot.t+=dt/mascot.mt;if(mascot.t>=1){mascot.t=1;mascot.moving=false}}
-      if(!mascot.moving)thinkMascot(mascot);
+      if(!mascot.moving){
+        const v=players.find(p=>active(p)&&p.hidden&&Math.abs(gx(p)-mascot.x)+Math.abs(gz(p)-mascot.y)<=1);
+        if(v&&mascot.cool<=0){mascot.sniff=2.5;mascot.sniffing=v;say(v,'Mr. Fuzzles is sniffing outside your locker… stay still!',2.5);tone(90,1.2,'sawtooth',.06,-30)}
+        else thinkMascot(mascot)}
+      }
       const [ax,ay]=epos(mascot);
-      for(const p of players){if(!active(p))continue;const dd=Math.hypot(ax-p.x,ay-p.z);
+      for(const p of players){if(!active(p)||p.hidden)continue;const dd=Math.hypot(ax-p.x,ay-p.z);
         if(dd<.6){bigScare={p:p.i,t:1.6};p.scare=1.6;sfx.scare(true);return}
         if(dd<2.6&&p.scareCd<=0){p.scare=.45;p.scareCd=7;sfx.scare(false)}}
     }
@@ -601,7 +624,7 @@ function update(dt){
 function detention(p,e){
   detCount[p.i]++;sfx.detention();
   p.lock=3;p.msg=crime();p.lockWho=`${e.name}${e.kind==='s'?' (the scary one)':''} caught you!`;
-  p.x=1;p.z=1;p.a=startFacing();p.hidden=false;
+  p.x=1;p.z=1;p.a=startFacing();p.hidden=false;p.inLocker=null;
   for(const f of foes)if(f.state==='chase'){f.state='search';f.search=2}
   e.state='patrol';
 }
@@ -621,6 +644,7 @@ function escape(){
 
 /* ---------- render ---------- */
 function camFor(p,cam){
+  if(p.inLocker){const s=p.inLocker,wx=s.x+s.d[0]*.52,wz=s.z+s.d[1]*.52;cam.position.set(wx,1.32,wz);cam.lookAt(wx-s.d[0]*3,1.05,wz-s.d[1]*3);return 0}
   const fx_=Math.cos(p.a),fz=Math.sin(p.a);
   let d=2.1;for(let s=.3;s<=2.1;s+=.05){if(tile(Math.round(p.x-fx_*s),Math.round(p.z-fz*s))==='#'){d=Math.max(.25,s-.2);break}}
   const h=1.42+(2.1-d)*.12,bob=Math.sin(p.walk*2)*.012;
@@ -643,7 +667,7 @@ function drawFuzzles(X,Y,R){
 function render(){
   if(!map){renderer.clear();return}
   // meshes
-  for(const p of players){p.mesh.position.set(p.x,Math.abs(Math.sin(p.walk))*.02,p.z);p.amt=(p.amt||0)+((p.moving?1:0)-(p.amt||0))*.2;animate(p.mesh,p.walk,p.amt);p.mesh.rotation.y=-p.a;p.mesh.visible=!p.out&&!(p.lock>0)}
+  for(const p of players){p.mesh.position.set(p.x,Math.abs(Math.sin(p.walk))*.02,p.z);p.amt=(p.amt||0)+((p.moving?1:0)-(p.amt||0))*.2;animate(p.mesh,p.walk,p.amt);p.mesh.rotation.y=-p.a;p.mesh.visible=!p.out&&!(p.lock>0)&&!p.inLocker}
   for(const e of foes){const [x,y]=epos(e);e.mesh.position.set(x,e.moving?Math.abs(Math.sin(e.t*Math.PI))*.02:0,y);e.amt=(e.amt||0)+((e.moving?1:0)-(e.amt||0))*.2;animate(e.mesh,clock*(e.state==='chase'?11:7),e.amt);
     const target=-Math.atan2(e.dir[1],e.dir[0]);let d=target-e.mesh.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));e.mesh.rotation.y+=d*.25;
     const al=e.mesh.userData.alert;al.visible=e.state!=='patrol';al.material=alertMat[e.state==='chase'?'!':'?']}
@@ -670,7 +694,9 @@ function render(){
   // scare overlay
   fx.clearRect(0,0,W,H);
   players.forEach((p,i)=>{const r=vp(i);
-    if(p.hidden&&!p.out){fx.fillStyle='rgba(20,60,120,.35)';fx.fillRect(r.x,0,r.w,H);fx.fillStyle='rgba(0,0,0,.6)';for(let k=0;k<5;k++)fx.fillRect(r.x,H*(.1+k*.17),r.w,H*.07)}
+    if(p.hidden&&!p.out){if(p.inLocker){fx.fillStyle='#101418';fx.fillRect(r.x,0,r.w,H);for(let k=0;k<7;k++)fx.clearRect(r.x+r.w*.14,H*(.14+k*.1),r.w*.72,H*.06);
+        fx.fillStyle='rgba(40,70,110,.25)';fx.fillRect(r.x,0,r.w,H)}
+      else{fx.fillStyle='rgba(20,60,120,.35)';fx.fillRect(r.x,0,r.w,H);fx.fillStyle='rgba(0,0,0,.6)';for(let k=0;k<5;k++)fx.fillRect(r.x,H*(.1+k*.17),r.w,H*.07)}}
     if(p.out&&nPlayers===2){fx.fillStyle='rgba(10,80,30,.55)';fx.fillRect(r.x,0,r.w,H)}
     if(p.scare>0){const big=bigScare&&bigScare.p===i,R=Math.min(r.w,H)*(big?.42:.33)*(big?1+(1.6-p.scare)*.15:1),sh=big?24:12;
       fx.fillStyle=Math.floor(clock*20)%2?'rgba(120,0,0,.18)':'rgba(0,0,0,0)';fx.fillRect(r.x,0,r.w,H);
@@ -682,11 +708,13 @@ function render(){
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(running)update(dt);render();requestAnimationFrame(frame)}
 const KEYS={KeyW:[0,'f'],KeyS:[0,'b'],KeyA:[0,'l'],KeyD:[0,'r'],ArrowUp:[1,'f'],ArrowDown:[1,'b'],ArrowLeft:[1,'l'],ArrowRight:[1,'r']};
-addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&running){e.preventDefault();inp[k[0]][k[1]]=1}});
+addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&running){e.preventDefault();inp[k[0]][k[1]]=1}
+  if(running&&!e.repeat){if(e.code==='KeyE'){e.preventDefault();act(0)}if(['Enter','NumpadEnter','ShiftRight','Slash'].includes(e.code)){e.preventDefault();act(nPlayers===2?1:0)}}});
 addEventListener('keyup',e=>{const k=KEYS[e.code];if(k)inp[k[0]][k[1]]=0});
 addEventListener('blur',()=>{for(const k of inp)k.f=k.b=k.l=k.r=0});
 for(const b of document.querySelectorAll('.pad button')){
   const p=+b.dataset.p,k=b.dataset.k;
+  if(b.dataset.act){b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(running)act(p)});continue}
   b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(running)inp[p][k]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>inp[p][k]=0);
 }
