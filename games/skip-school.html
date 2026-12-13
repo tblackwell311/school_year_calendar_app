@@ -57,7 +57,7 @@ kbd{background:var(--deep);border-radius:5px;padding:1px 7px;font:inherit;font-w
 .pad .s{grid-column:1;grid-row:1;font-size:13px}.pad .h{grid-column:3;grid-row:1;font-size:13px}.pad .f{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .b{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
 .pads{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 #pad1[hidden]{display:none}
-#mute{background:var(--deep);color:#fff;box-shadow:none}
+#mute,#restart{background:var(--deep);color:#fff;box-shadow:none}
 </style>
 </head>
 <body>
@@ -92,7 +92,7 @@ kbd{background:var(--deep);border-radius:5px;padding:1px 7px;font:inherit;font-w
       <span>Player 1: <kbd>W</kbd><kbd>S</kbd> walk · <kbd>A</kbd><kbd>D</kbd> turn · <kbd>Shift</kbd> run · <kbd>E</kbd> use (locker, vent, food)</span>
       <span>Player 2: <kbd>↑</kbd><kbd>↓</kbd> walk · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>Right Shift</kbd> run · <kbd>Enter</kbd> use</span>
     </div>
-    <button id="mute">Sound: on</button>
+    <div class="row"><button id="restart">Restart</button><button id="mute">Sound: on</button></div>
     <div class="pads">
       <div class="pad" id="pad0" aria-label="Player 1 controls">
         <button class="s" data-p="0" data-k="s" aria-label="Player 1 run">RUN</button>
@@ -554,7 +554,9 @@ const gx=p=>Math.round(p.x),gz=p=>Math.round(p.z);
 const active=p=>!p.out&&p.lock<=0;
 const faceA=f=>Math.atan2(f[1],f[0]);
 
+const dayDets=[0,0];
 function newDay(){
+  dayDets[0]=detCount[0];dayDets[1]=detCount[1];
   map=buildMap();buildWorld();fieldCache={};
   ph=0;phT=PHASES[0].t;night=false;bigScare=null;
   for(const p of players)world.remove(p.mesh);
@@ -900,6 +902,13 @@ for(const b of document.querySelectorAll('.pad button')){
   b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(running)inp[p][k]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>inp[p][k]=0);
 }
+document.getElementById('restart').onclick=()=>{audio();if(!ov.hidden&&!running&&!players.length)return;
+  const wasRunning=running;
+  screen('Restart?','<p>Start this day over, or go all the way back to Day 1?</p>',[
+    [`Restart day ${day+1}`,()=>{detCount[0]=dayDets[0];detCount[1]=dayDets[1];newDay();setTimeout(dayIntro,0)}],
+    ['Start over from Day 1',()=>{setTimeout(()=>startGame(nPlayers),0)}],
+    ['Keep playing',()=>{if(!wasRunning)setTimeout(()=>{running=false},0)}]]);
+};
 document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent='Sound: '+(muted?'off':'on')};
 document.getElementById('go1').onclick=()=>{audio();ov.hidden=true;startGame(1)};
 document.getElementById('go2').onclick=()=>{audio();ov.hidden=true;startGame(2)};
