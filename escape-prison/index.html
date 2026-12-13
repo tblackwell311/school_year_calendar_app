@@ -215,8 +215,8 @@ const renderer=new T3.WebGLRenderer({canvas:gl,antialias:true});renderer.setPixe
 const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(75,16/9,.03,120);cam.rotation.order='YXZ';scene.add(cam);
 const hemi=new T3.HemisphereLight(0xe8eef5,0x403830,.9);scene.add(hemi);const lampMat=new T3.MeshBasicMaterial({color:'#ffe7a8'});const sun=new T3.DirectionalLight(0xffffff,.45);sun.position.set(4,10,6);scene.add(sun);
 let VW=853,hs=1;
-// the 3D world is drawn 520 pixels tall, then stretched to fill the screen (the writing on top stays sharp)
-const PIX=520;
+// the 3D world is drawn 720 pixels tall, then stretched to fill the screen (the writing on top stays sharp)
+const PIX=720;
 function resize(){const w=gl.clientWidth,h=gl.clientHeight;if(!w||!h)return;renderer.setPixelRatio(PIX/h);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const d=Math.min(2,devicePixelRatio||1);hud.width=Math.round(w*d);hud.height=Math.round(h*d);hs=hud.height/480;VW=480*w/h}
 const ro=new ResizeObserver(resize);ro.observe(gl);
