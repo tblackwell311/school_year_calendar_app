@@ -26,6 +26,7 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .go{background:var(--org);border-color:#ffa25e;color:#1a1208}
 .stage{position:relative;border-radius:10px;overflow:hidden;border:3px solid #000;box-shadow:0 0 0 3px var(--yel),0 10px 30px #0008;background:#0b0c0e}
 .stage canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+#gl{image-rendering:pixelated}
 #hud{position:absolute;inset:0;height:100%;cursor:crosshair}
 .stage:fullscreen{border:0;border-radius:0;display:flex;align-items:center;background:#000}
 .stage:fullscreen #gl{height:100vh;aspect-ratio:auto}
@@ -214,7 +215,9 @@ const renderer=new T3.WebGLRenderer({canvas:gl,antialias:true});renderer.setPixe
 const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(75,16/9,.03,120);cam.rotation.order='YXZ';scene.add(cam);
 const hemi=new T3.HemisphereLight(0xe8eef5,0x403830,.9);scene.add(hemi);const lampMat=new T3.MeshBasicMaterial({color:'#ffe7a8'});const sun=new T3.DirectionalLight(0xffffff,.45);sun.position.set(4,10,6);scene.add(sun);
 let VW=853,hs=1;
-function resize(){const w=gl.clientWidth,h=gl.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+// the 3D world is drawn 520 pixels tall, then stretched to fill the screen (the writing on top stays sharp)
+const PIX=520;
+function resize(){const w=gl.clientWidth,h=gl.clientHeight;if(!w||!h)return;renderer.setPixelRatio(PIX/h);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const d=Math.min(2,devicePixelRatio||1);hud.width=Math.round(w*d);hud.height=Math.round(h*d);hs=hud.height/480;VW=480*w/h}
 const ro=new ResizeObserver(resize);ro.observe(gl);
 
