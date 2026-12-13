@@ -535,11 +535,11 @@ function buildWorld(){
       if(isDoor(x-b,y-a)||isDoor(x+b,y+a))continue;
       const r=Math.random(),rot=Math.atan2(a,b),fx_=x+a*.5,fz=y+b*.5;let m=null;
       if(t===','){if(r<.12)m=part(G.plane,STD({map:pick(posterTexs),roughness:.6}),.32,.44,1,fx_+a*.012,1.3,fz+b*.012,true)}
-      else if(r<.45){m=new THREE.Group();const front=new THREE.Mesh(G.box,[lside,lside,lside,lside,lmat,lside]);front.scale.set(.98,1.6,.16);front.position.y=.85;front.castShadow=front.receiveShadow=true;m.add(front);m.position.set(fx_+a*.08,0,fz+b*.08);
+      else if(r<.62){m=new THREE.Group();const front=new THREE.Mesh(G.box,[lside,lside,lside,lside,lmat,lside]);front.scale.set(.98,1.6,.16);front.position.y=.85;front.castShadow=front.receiveShadow=true;m.add(front);m.position.set(fx_+a*.08,0,fz+b*.08);
         const key=nx+','+ny;if(!spots.has(key))spots.set(key,[]);const lr=Math.random();spots.get(key).push({x:nx,z:ny,d:[-a,-b],loot:lr<.38?pick(FOODS):lr<.48?['a stinky gym sock',0]:null,robbed:false})}
-      else if(r<.52)m=part(G.plane,dmat,.62,1.5,1,fx_+a*.012,.75,fz+b*.012,true);
-      else if(r<.6)m=part(G.plane,bmat,.8,.55,1,fx_+a*.012,1.3,fz+b*.012,true);
-      else if(r<.68)m=part(G.plane,STD({map:pick(posterTexs),roughness:.6}),.32,.44,1,fx_+a*.012,1.25,fz+b*.012,true);
+      else if(r<.68)m=part(G.plane,dmat,.62,1.5,1,fx_+a*.012,.75,fz+b*.012,true);
+      else if(r<.74)m=part(G.plane,bmat,.8,.55,1,fx_+a*.012,1.3,fz+b*.012,true);
+      else if(r<.8)m=part(G.plane,STD({map:pick(posterTexs),roughness:.6}),.32,.44,1,fx_+a*.012,1.25,fz+b*.012,true);
       if(m){m.rotation.y=rot;m.receiveShadow=true;world.add(m)}}
   }
   addDetail();
@@ -750,8 +750,12 @@ function dayDone(){
 }
 
 /* ---------- actions ---------- */
-function findSpot(p){const l=spots.get(gx(p)+','+gz(p));if(!l)return null;let best=null,bd=.35;for(const s of l){const dot=Math.cos(p.a)*s.d[0]+Math.sin(p.a)*s.d[1];if(dot>bd){bd=dot;best=s}}return best}
-function findVent(p){for(const v of ventList){if(v.x!==gx(p)||v.z!==gz(p))continue;if(Math.cos(p.a)*v.d[0]+Math.sin(p.a)*v.d[1]>.35)return v}return null}
+// pick the closest locker face you are near (within ~1.3 squares) and roughly looking at
+function nearFace(p,list){let best=null,bd=1.65;const cx=Math.cos(p.a),cz=Math.sin(p.a);
+  for(const s of list){const fx_=s.x+s.d[0]*.5,fz=s.z+s.d[1]*.5,dx=fx_-p.x,dz=fz-p.z,d=Math.hypot(dx,dz);if(d>=bd||d<.01)continue;
+    if((dx*cx+dz*cz)/d<.55)continue;if(s.d[0]*cx+s.d[1]*cz<.1)continue;if(!los(p.x,p.z,s.x,s.z))continue;bd=d;best=s}return best}
+function findSpot(p){const l=[];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=spots.get((gx(p)+a)+','+(gz(p)+b));if(k)l.push(...k)}return nearFace(p,l)}
+function findVent(p){return nearFace(p,ventList)}
 function clank(){noise(.18,.25);tone(220,.2,'square',.05,-120)}
 function eat(p,n){p.stamina=Math.min(100,p.stamina+n);tone(500,.08,'square',.05);tone(700,.1,'square',.05,0,.09)}
 function watchedBy(p){return foes.find(e=>!night&&(e.role==='patrol')&&seesP(e,p,6))}
