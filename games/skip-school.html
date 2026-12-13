@@ -233,7 +233,7 @@ const cams=[new THREE.PerspectiveCamera(66,1,.04,60),new THREE.PerspectiveCamera
 const WALL=2.1;
 let W=800,H=450;
 function fit(){
-  W=stage.clientWidth;H=950;
+  W=stage.clientWidth;H=2000;
   renderer.setSize(W,H);fxc.width=W;fxc.height=H;fxc.style.width=W+'px';fxc.style.height=H+'px';
 }
 addEventListener('resize',fit);fit();
@@ -495,6 +495,7 @@ function addDetail(){
   faces.slice(9,16).forEach(([x,y,a,b],i)=>{const g=new THREE.Group(),m=i%3?grey:blue;g.add(part(G.cyl,m,.17,.55,.17,-.25,.275,.25),part(G.cyl,STD({color:0x222222,roughness:.4}),.175,.03,.175,-.25,.56,.25));g.position.set(x+a*.5,0,y+b*.5);g.rotation.y=Math.atan2(a,b);world.add(g)});
 }
 /* ---------- world ---------- */
+let lockHi=null,hiSpots=new Set();
 let dayLights=[],panels=[],panelOn=null,panelOff=null,exitLight=null;const spots=new Map();
 function mergedMesh(list,mat,shadow){
   const pos=[],nor=[],uv=[],m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),nm=new THREE.Matrix3(),v=new THREE.Vector3();
@@ -527,6 +528,7 @@ function buildWorld(){
   const lockerCol=pick(['#3c6e9e','#8a2f2f','#3f6b4a']);
   const lt=lockerTex(lockerCol),lmat=STD({map:lt,roughness:.35,metalness:.55,envMapIntensity:1.1}),lside=STD({color:lockerCol,roughness:.4,metalness:.5});
   const dmat=STD({map:doorTex,roughness:.55}),bmat=STD({map:boardTex,roughness:.95});
+  const lmatHi=lmat.clone(),lsideHi=lside.clone();lmatHi.emissive=lin(0x7a5c00);lsideHi.emissive=lin(0x7a5c00);lockHi=[lsideHi,lsideHi,lsideHi,lsideHi,lmatHi,lsideHi];hiSpots=new Set();
   const isDoor=(x,y)=>RK.some(k=>ROOMS[k].doors.some(d=>d[0]===x&&d[1]===y));
   const isVent=(x,y,a,b)=>ventList.some(v=>v.x===x&&v.z===y&&v.d[0]===-a&&v.d[1]===-b);
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
@@ -536,7 +538,7 @@ function buildWorld(){
       const r=Math.random(),rot=Math.atan2(a,b),fx_=x+a*.5,fz=y+b*.5;let m=null;
       if(t===','){if(r<.12)m=part(G.plane,STD({map:pick(posterTexs),roughness:.6}),.32,.44,1,fx_+a*.012,1.3,fz+b*.012,true)}
       else if(r<.62){m=new THREE.Group();const front=new THREE.Mesh(G.box,[lside,lside,lside,lside,lmat,lside]);front.scale.set(.98,1.6,.16);front.position.y=.85;front.castShadow=front.receiveShadow=true;m.add(front);m.position.set(fx_+a*.08,0,fz+b*.08);
-        const key=nx+','+ny;if(!spots.has(key))spots.set(key,[]);const lr=Math.random();spots.get(key).push({x:nx,z:ny,d:[-a,-b],loot:lr<.38?pick(FOODS):lr<.48?['a stinky gym sock',0]:null,robbed:false})}
+        const key=nx+','+ny;if(!spots.has(key))spots.set(key,[]);const lr=Math.random();spots.get(key).push({mesh:front,mats:front.material,x:nx,z:ny,d:[-a,-b],loot:lr<.38?pick(FOODS):lr<.48?['a stinky gym sock',0]:null,robbed:false})}
       else if(r<.68)m=part(G.plane,dmat,.62,1.5,1,fx_+a*.012,.75,fz+b*.012,true);
       else if(r<.74)m=part(G.plane,bmat,.8,.55,1,fx_+a*.012,1.3,fz+b*.012,true);
       else if(r<.8)m=part(G.plane,STD({map:pick(posterTexs),roughness:.6}),.32,.44,1,fx_+a*.012,1.25,fz+b*.012,true);
@@ -751,14 +753,18 @@ function dayDone(){
 
 /* ---------- actions ---------- */
 // pick the closest locker face you are near (within ~1.3 squares) and roughly looking at
-function nearFace(p,list){let best=null,bd=1.65;const cx=Math.cos(p.a),cz=Math.sin(p.a);
-  for(const s of list){const fx_=s.x+s.d[0]*.5,fz=s.z+s.d[1]*.5,dx=fx_-p.x,dz=fz-p.z,d=Math.hypot(dx,dz);if(d>=bd||d<.01)continue;
-    if((dx*cx+dz*cz)/d<.55)continue;if(s.d[0]*cx+s.d[1]*cz<.1)continue;if(!los(p.x,p.z,s.x,s.z))continue;bd=d;best=s}return best}
+// the closest locker/vent within reach that is not behind you; looking at it makes it win ties
+function nearFace(p,list){let best=null,bs=1e9;const cx=Math.cos(p.a),cz=Math.sin(p.a);
+  for(const s of list){const fx_=s.x+s.d[0]*.5,fz=s.z+s.d[1]*.5,dx=fx_-p.x,dz=fz-p.z,d=Math.hypot(dx,dz);if(d>1.7)continue;
+    const dot=d<.05?1:(dx*cx+dz*cz)/d;if(dot<-.25&&d>.7)continue;if(!los(p.x,p.z,s.x,s.z))continue;
+    const sc=d+(1-dot)*.5;if(sc<bs){bs=sc;best=s}}return best}
 function findSpot(p){const l=[];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=spots.get((gx(p)+a)+','+(gz(p)+b));if(k)l.push(...k)}return nearFace(p,l)}
 function findVent(p){return nearFace(p,ventList)}
 function clank(){noise(.18,.25);tone(220,.2,'square',.05,-120)}
 function eat(p,n){p.stamina=Math.min(100,p.stamina+n);tone(500,.08,'square',.05);tone(700,.1,'square',.05,0,.09)}
-function watchedBy(p){return foes.find(e=>!night&&(e.role==='patrol')&&seesP(e,p,6))}
+// a hall monitor only catches you robbing if they are close AND looking your way
+function watchedBy(p){return foes.find(e=>{if(night||e.role!=='patrol')return false;const [x,y]=epos(e),dx=p.x-x,dz=p.z-y,d=Math.hypot(dx,dz);
+  if(d>4.5||!los(x,y,p.x,p.z))return false;return d<1.2||(dx*e.dir[0]+dz*e.dir[1])/d>.4})}
 function act(i){const p=players[i];if(!p||!active(p)||p.vent)return;
   if(p.inLocker){const s=p.inLocker;p.inLocker=null;p.hidden=false;p.x=s.x;p.z=s.z;p.a=Math.atan2(-s.d[1],-s.d[0]);clank();return}
   const v=findVent(p);if(v){p.vent={from:v,to:v.to,t:0,dur:Math.max(2.2,(Math.abs(v.x-v.to.x)+Math.abs(v.z-v.to.z))*.14)};p.hidden=true;noise(.3,.2);tone(140,.3,'triangle',.06);return}
@@ -836,12 +842,15 @@ function update(dt){
     if(free(nx,p.z))p.x=nx;if(free(p.x,nz))p.z=nz;
     if(run)p.stamina=Math.max(0,p.stamina-dt*11);
     p.moving=!!f;p.running=run;p.walk=f?p.walk+dt*(run?14:9)*Math.sign(f):p.walk;
-    p.hidden=false;p.near=findSpot(p);p.nearVent=findVent(p);
+    p.hidden=false;p.nearVent=findVent(p);p.near=p.nearVent?null:findSpot(p);
     p.nearFood=PH().k==='lunch'&&!p.ate&&Math.hypot(p.x-COUNTER.x,p.z-(COUNTER.z+.2))<1.4;
     p.nearExit=!night&&Math.hypot(p.x-(COLS-2),p.z-(ROWS-2))<1.3;
     const rm=roomAt(gx(p),gz(p));if(rm!==p.room){const from=p.room;p.room=rm;onRoomChange(p,from,rm)}
     if(night&&tile(gx(p),gz(p))==='E'){p.out=true;p.mesh.visible=false;sfx.out();if(players.every(q=>q.out)){dayDone();return}}
   }
+  // glow on the locker each player can open
+  {const now=new Set(players.filter(p=>active(p)&&!p.inLocker&&!p.vent&&p.near).map(p=>p.near));
+   for(const q of hiSpots)if(!now.has(q))q.mesh.material=q.mats;for(const q of now)if(!hiSpots.has(q))q.mesh.material=lockHi;hiSpots=now}
   // teachers
   if(!night)for(const e of foes){
     if(e.bubT>0){e.bubT-=dt;if(e.bubT<=0&&e.bub){e.mesh.remove(e.bub);e.bub=null}}
