@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skip school</title>
-<meta name="claude:search" content="A detailed, realistic-looking 3D third-person school day survival and escape game for one or two players on a split screen. Live through Math, Reading, Lunch and Detention with classmates, sneak out of class, rob lockers for snacks to keep your stamina up, crawl through air vents and hide in lockers from teachers, hall monitors and the principal. When the lights go out, escape with the other kids from detention while the school's creepy mascot hunts you with jump scares.">
+<meta name="claude:search" content="A chunky retro pixel-art 3D third-person school day survival and escape game for one or two players on a split screen. Live through Math, Reading, Lunch and Detention with classmates, sneak out of class, rob lockers for snacks to keep your stamina up, crawl through air vents and hide in lockers from teachers, hall monitors and the principal. When the lights go out, escape with the other kids from detention while the school's creepy mascot hunts you with jump scares.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#9b1c1f;--ink:#fff;--acc:#ffcc00;--deep:#5e0d10}
 *{box-sizing:border-box;min-width:0}
@@ -22,22 +22,22 @@ h1{font:clamp(26px,5vw,44px)/1.05 Bungee,Impact,sans-serif;margin:0;color:var(--
 #sched span.done{text-decoration:line-through;opacity:.6}
 #wrap{max-width:1240px;margin:auto;padding:0 16px 16px}
 #stage{position:relative;border:6px solid var(--deep);border-radius:12px;box-shadow:0 10px 0 var(--deep);background:#111;overflow:hidden}
-#stage canvas{display:block;touch-action:none}
+#stage canvas{display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:1}
 .view{position:absolute;top:0;bottom:0;pointer-events:none;z-index:2}
 .view+.view{border-left:4px solid var(--deep)}
 .view::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45))}
-.tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px}
-.stam{position:absolute;left:10px;top:44px;width:min(170px,40%);height:16px;background:rgba(0,0,0,.6);border-radius:8px;overflow:hidden}
-.stam i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2fbf5f,#b6f06a)}
+.tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.7);border-radius:0;padding:2px 10px;font:22px/1.1 VT323,monospace}
+.stam{position:absolute;left:10px;top:44px;width:min(180px,40%);height:18px;background:rgba(0,0,0,.7);border:2px solid #fff;overflow:hidden}
+.stam i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,#3ddc6e 0 8px,#2fbf5f 8px 10px)}
 .stam.low i{background:#ff5a3d}
-.stam span{position:absolute;inset:0;font-size:11px;font-weight:900;line-height:16px;padding-left:8px;text-shadow:0 1px 2px #000}
-.arrow{position:absolute;right:10px;top:10px;width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:10px;font-weight:900;color:#ffe680;text-align:center;line-height:1}
+.stam span{position:absolute;inset:0;font:16px/14px VT323,monospace;padding-left:6px;text-shadow:1px 1px 0 #000}
+.arrow{position:absolute;right:10px;top:10px;width:68px;height:68px;border-radius:0;border:2px solid #fff;background:rgba(0,0,0,.7);display:grid;place-items:center;font:15px/1 VT323,monospace;color:#ffe680;text-align:center}
 .arrow i{display:block;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:22px solid var(--acc);margin:-4px auto 2px}
 .arrow.off{display:none}
-.msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.72);border-radius:12px;padding:8px 14px;font-weight:900;text-align:center;width:max-content;max-width:90%;font-size:15px}
+.msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.78);border:3px solid #fff;border-radius:0;padding:6px 14px;text-align:center;width:max-content;max-width:90%;font:24px/1.15 VT323,monospace}
 .msg:empty{display:none}
-.msg .crime{display:block;font-weight:700;color:#ffe680}
+.msg .crime{display:block;color:#ffe680}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,4,6,.86);padding:16px;text-align:center;z-index:5;overflow:auto}
 #ov[hidden]{display:none}
 #ov>div{max-width:580px}
@@ -217,8 +217,9 @@ function bfs(g,sx,sy,pass){
 /* ---------- 3D setup ---------- */
 if(!window.THREE){document.getElementById('loadmsg').textContent='The 3D library did not load. Check your connection and reload.';throw new Error('no three')}
 document.getElementById('loadmsg').textContent='';
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(2.5,Math.max(1.5,devicePixelRatio||1)));
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const PIXEL=4; // size of one art pixel, in screen pixels
+renderer.setPixelRatio(1/PIXEL);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -232,7 +233,7 @@ const cams=[new THREE.PerspectiveCamera(66,1,.04,60),new THREE.PerspectiveCamera
 const WALL=2.1;
 let W=800,H=450;
 function fit(){
-  W=stage.clientWidth;H=520;
+  W=stage.clientWidth;H=950;
   renderer.setSize(W,H);fxc.width=W;fxc.height=H;fxc.style.width=W+'px';fxc.style.height=H+'px';
 }
 addEventListener('resize',fit);fit();
@@ -240,7 +241,7 @@ addEventListener('resize',fit);fit();
 /* procedural textures */
 const ANISO=renderer.capabilities.getMaxAnisotropy();
 function cnv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
-function T_(c,rep,srgb){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);if(srgb!==false)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANISO;return t}
+function T_(c,rep,srgb){const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);if(srgb!==false)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANISO;return t}
 function normalFrom(hc,str){
   const w=hc.width,h=hc.height,src=hc.getContext('2d').getImageData(0,0,w,h).data;
   return cnv(w,h,(g)=>{const o=g.createImageData(w,h),d=o.data,Hh=(x,y)=>src[((((y+h)%h)*w)+((x+w)%w))*4]/255;
