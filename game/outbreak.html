@@ -738,12 +738,12 @@ function fireLight(x,y,heal){let l=0;for(const f of fires){if(heal&&!f.heal)cont
 function hudBar(){$('mW').textContent=mats.wood;$('mS').textContent=mats.stone;$('mI').textContent=mats.iron;$('mWo').textContent=mats.wool;
   const day=Math.floor(time/150)+1,nf=nightF();$('day').textContent=`Day ${day}${nf>.5?', night':''}`;
   $('wx').textContent=WXN[wx_.k];$('res').textContent=heli?'helicopter landed':rescue>0?`${Math.ceil(rescue)}s`:'no radio'}
-function showHome(){$('ovT').textContent='Outbreak Escape';$('ovP').innerHTML='<b style="color:#ff8a7a">You both died, so you are back at the start.</b> Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands.';$('go').textContent='Start';theme=null;$('mwRes').textContent='Spin to choose what attacks you: zombies, spiders, birds, monsters, or everything!';$('ov').hidden=false}
+function showHome(){$('ovT').textContent='Outbreak Escape';$('ovP').innerHTML='<b style="color:#ff8a7a">You both died, so you are back at the start.</b> Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands.';$('go').textContent='Start';resetWheel();$('mwRes').textContent='Spin to choose what attacks you: zombies, spiders, birds, monsters, or everything!';$('ov').hidden=false}
 let lostT=0;
 function end(win){state='over';if(!win){lostT=2.5;setTimeout(showHome,2500);return}const m=Math.floor(time/60),s=String(Math.floor(time%60)).padStart(2,'0');
   $('ovT').textContent=win?'You escaped!':'Overrun';
   $('ovP').textContent=win?`Both survivors made it out in ${m}:${s}. Strength: ${players.map(p=>`${p.n} ${p.str}`).join(', ')}.`:`Both survivors went down at the same time after ${m}:${s}. Build walls and campfires, and stick together.`;
-  $('go').textContent='Play again';theme=null;$('mwRes').textContent='Spin again for a new kind of attacker!';$('ov').hidden=false}
+  $('go').textContent='Play again';resetWheel();$('mwRes').textContent='Spin again for a new kind of attacker!';$('ov').hidden=false}
 
 /* ---------- 3D view (ray casting) ---------- */
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
@@ -1052,10 +1052,11 @@ function drawWheel(){const c=$('mwc'),g=c.getContext('2d'),n=THEMES.length,R0=11
   THEMES.forEach((t,i)=>{const a0=-Math.PI/2+i*2*Math.PI/n-Math.PI/n;g.fillStyle=t.c;g.beginPath();g.moveTo(0,0);g.arc(0,0,R0,a0,a0+2*Math.PI/n);g.fill();g.strokeStyle='#0e130b';g.lineWidth=3;g.stroke();
     g.save();g.rotate(a0+Math.PI/n);g.fillStyle='#fff';g.font='700 16px "Chakra Petch",sans-serif';g.textAlign='right';g.shadowColor='#000';g.shadowBlur=3;g.fillText(t.n,R0-8,6);g.restore()});
   g.fillStyle='#0e130b';g.beginPath();g.arc(0,0,14,0,7);g.fill();g.restore()}
-function spinWheel(done){if(spinning)return;spinning=true;$('go').disabled=true;const n=THEMES.length,pick=R(n),from=wRot%(2*Math.PI),
+function resetWheel(){theme=null;const b=$('mwSpin');b.disabled=false;b.style.opacity='';b.innerHTML='<span class="wheel"></span>Spin the wheel'}
+function spinWheel(done){if(spinning||theme)return;spinning=true;const sb=$('mwSpin');sb.disabled=true;sb.style.opacity='.5';sb.textContent='Spinning...';$('go').disabled=true;const n=THEMES.length,pick=R(n),from=wRot%(2*Math.PI),
   to=(2*Math.PI)*(5+R(2))-pick*2*Math.PI/n,t0=performance.now(),D=2400;$('mwRes').textContent='Spinning...';
   const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);wRot=from+(to-from)*e;drawWheel();
-    if(k<1)return requestAnimationFrame(step);theme=THEMES[pick];spinning=false;$('go').disabled=false;
+    if(k<1)return requestAnimationFrame(step);theme=THEMES[pick];spinning=false;sb.textContent='Already spun (1 spin per game)';$('go').disabled=false;
     $('mwRes').innerHTML=`The wheel picked <b style="color:${theme.c}">${theme.n}</b>!`;if(done)setTimeout(done,600)};requestAnimationFrame(step)}
 drawWheel();
 $('mwSpin').onclick=()=>spinWheel();
