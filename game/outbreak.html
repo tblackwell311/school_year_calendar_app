@@ -655,12 +655,12 @@ function update(dt){
     for(const t of p.toasts)t.t-=dt;if(p.wshow>0)p.wshow-=dt;p.toasts=p.toasts.filter(t=>t.t>0);
     if(p.boarded)continue;
     {const inUR=p.y<URY*T;if(inUR&&!p.ur){p.urB=4.5;say(`${p.n}: The Unknown Regions have been entered.`)}else if(!inUR&&p.ur)toast(p,'You left the Unknown Regions','#cfe8a0');p.ur=inUR;p.urB=Math.max(0,(p.urB||0)-dt);p.near=inUR?1:clamp((URY+18-p.y/T)/18,0,1);p.frz=Math.max(0,(p.frz||0)-dt);
-     if(p.near>0&&!p.frz&&Math.random()<dt*.45*p.near){p.frz=rnd(.12,.3+.25*p.near);p.wantSnap=1}}
+     }
     if(p.down>0){p.grab=null;p.down-=dt;p.hit=0;if(p.down<=0){const s=findOpen(radio?radio.x:START.x,radio?radio.y+T:START.y);Object.assign(p,{x:s.x,y:s.y,hp:100,down:0,safe:0});say(`${p.n} is back!`)}continue}
     p.cd-=dt;p.swing=Math.max(0,p.swing-dt);p.hit=Math.max(0,p.hit-dt);p.chip=Math.max(0,(p.chip||0)-dt);p.safe+=dt;
     const turn=(KEYS[p.k.r]?1:0)-(KEYS[p.k.l]?1:0),fw=(KEYS[p.k.u]?1:0)-(KEYS[p.k.d]?.6:0);
     p.a=wrap(p.a+turn*TURN*dt);p.pitch=clamp(p.pitch+((p.k.lu.some(k=>KEYS[k])?1:0)-(p.k.ld.some(k=>KEYS[k])?1:0))*.7*dt,-.12,.34);
-    if(fw&&!p.grab&&!p.frz){const v=(SPD+p.spd)*(1-.35*(p.near||0));move(p,Math.cos(p.a)*fw*v*dt,Math.sin(p.a)*fw*v*dt);p.walk+=dt*9*v/SPD}
+    if(fw&&!p.grab&&!p.frz){const v=SPD+p.spd;move(p,Math.cos(p.a)*fw*v*dt,Math.sin(p.a)*fw*v*dt);p.walk+=dt*9*v/SPD}
     for(const d of drops)if(!d.got&&Math.hypot(d.x-p.x,d.y-p.y)<30){d.got=1;giveDrop(p,d.k)}
     if(p.k.a.some(k=>KEYS[k]))act(p);
     if(p.safe>3)p.hp=Math.min(100,p.hp+5*dt);
@@ -749,9 +749,7 @@ function end(win){state='over';if(!win){lostT=2.5;setTimeout(showHome,2500);retu
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 let zbuf=new Float32Array(2000),gFog=FOGD;
-function urFx(p,vx,vw,vh){const q=p.near||0;if(q<=0)return;ctx.fillStyle=`rgba(70,0,60,${q*(.12+nightF()*.1)})`;ctx.fillRect(0,0,vw,vh);
-  if(q>.3&&Math.random()<.03*q){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35;ctx.drawImage(cv,Math.round(vx*dpr),0,Math.round(vw*dpr),Math.round(vh*dpr),rnd(-9,9),0,vw,vh);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  if(Math.random()<.01+.06*q)for(let k=0;k<1+Math.round(2*q);k++){const y=R(vh-30),hh=4+R(22);ctx.drawImage(cv,Math.round(vx*dpr),Math.round(y*dpr),Math.round(vw*dpr),Math.round(hh*dpr),rnd(-24,24),y,vw,hh)}}
+function urFx(p,vx,vw,vh){const q=p.near||0;if(q<=0)return;ctx.fillStyle=`rgba(70,0,60,${q*.08})`;ctx.fillRect(0,0,vw,vh)}
 const toonC=document.createElement('canvas'),tctx=toonC.getContext('2d',{willReadFrequently:true});let toonL=null;
 const POST=new Uint8ClampedArray(1024);for(let k=0;k<1024;k++){const i=Math.max(0,Math.min(255,k-384));POST[k]=Math.min(255,Math.round(i/48)*48+(i>200?30:0))}
 function toonify(vx,vw,vh){const W2=Math.ceil(vw*.5),H2=Math.ceil(vh*.5);if(toonC.width!==W2||toonC.height!==H2){toonC.width=W2;toonC.height=H2}
