@@ -23,12 +23,12 @@ body:not(.play) .hud{visibility:hidden}
 #jobs button.on{background:var(--sun)}
 #top{right:16px;top:16px;text-align:right;display:flex;gap:8px;align-items:center}
 #score{font-size:26px;color:var(--cream);background:var(--red);border:3px solid var(--ink);border-radius:12px;padding:8px 14px;font-variant-numeric:tabular-nums}
-#chain{left:50%;bottom:92px;transform:translateX(-50%);text-align:center;color:var(--cream);opacity:0;transition:opacity .2s;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+#chain{left:50%;bottom:calc(var(--bar,46px) + 88px);transform:translateX(-50%);text-align:center;color:var(--cream);opacity:0;transition:opacity .2s;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
 #chain.on{opacity:1}#chain b{display:block;font-size:44px;font-weight:400}#chain span{font-size:20px}
 #bar{height:10px;width:220px;margin:6px auto 0;border:3px solid var(--ink);border-radius:9px;background:var(--cream);overflow:hidden}#bar i{display:block;height:100%;background:var(--red)}
 #big{left:0;right:0;top:20%;text-align:center;font-size:clamp(28px,6vw,60px);color:var(--sun);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;opacity:0;padding:0 16px}
 #big.go{animation:pop 1.7s both}@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}12%{opacity:1;transform:scale(1.1) rotate(-2deg)}80%{opacity:1;transform:rotate(-2deg)}100%{opacity:0}}
-#news{left:50%;bottom:16px;transform:translate(-50%,150%);width:min(560px,calc(100% - 32px));background:#fff;border:3px solid var(--ink);padding:9px 14px;transition:transform .35s;text-align:center}
+#news{left:50%;bottom:calc(var(--bar,46px) + 12px);transform:translate(-50%,300%);width:min(560px,calc(100% - 32px));background:#fff;border:3px solid var(--ink);padding:9px 14px;transition:transform .35s;text-align:center}
 #news.on{transform:translate(-50%,0)}#news b{display:block;font-size:14px;color:var(--red)}
 #flav{right:16px;top:78px;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;max-width:230px;display:none;font-size:15px}
 #flav b{display:block;font-size:17px}
@@ -50,12 +50,15 @@ kbd{font:700 14px Figtree,sans-serif;background:#fff;border:2px solid var(--ink)
 #menu nav{display:flex;flex-wrap:wrap;gap:10px}
 #menu ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:6px 24px}
 #menu li{padding:6px 0;border-bottom:2px solid #ffffff38}#menu li.done{color:var(--sun);font-weight:700}
-#touch{display:none;inset:0}#stick{position:absolute;left:20px;bottom:24px;width:124px;height:124px;border-radius:50%;background:#fff2d288;border:3px solid var(--ink);touch-action:none}
+#keys{left:0;right:0;bottom:0;background:var(--cream);border-top:3px solid var(--ink);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:9px 12px;font-weight:700;font-size:15px}
+#keys span{white-space:nowrap}body.touch #keys{display:none}
+#touch{display:none;inset:0}#stick{position:absolute;left:12px;bottom:20px;width:124px;height:124px;border-radius:50%;background:#fff2d288;border:3px solid var(--ink);touch-action:none}
 #stick i{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:var(--red);border:3px solid var(--ink)}
-#pads{position:absolute;right:14px;bottom:20px;display:grid;grid-template-columns:74px 74px;gap:8px}#pads button{height:66px;padding:0;border-radius:20px;touch-action:none}
-body.touch.play #touch{display:block}body.touch #news{bottom:170px}body.touch #chain{bottom:225px}
+#pads{position:absolute;right:10px;bottom:14px;display:grid;grid-template-columns:repeat(3,62px);gap:8px}#pads button:last-child{grid-column:span 2}#pads button{height:62px;padding:0;border-radius:20px;touch-action:none}
+body.touch.play #touch{display:block}body.touch #news{bottom:170px}body.touch #chain{bottom:268px}
 body.touch .keys{display:none}
 @media(max-width:700px){#jobs{width:200px;top:76px;left:10px;padding:6px}#jobs h2{display:none}#jobs button{font-size:14px;min-height:32px;padding:6px}#jobs button:nth-child(n+3){display:none}#top{right:10px;top:10px}#flav{right:10px;top:76px;max-width:150px}#score{font-size:20px}}
+@media(max-height:620px){#title{padding-block:14px;gap:10px}#title h1{font-size:clamp(30px,9vh,52px);-webkit-text-stroke-width:9px;max-width:none}#title p{margin-bottom:8px;font-size:16px}#panel{padding:12px}.keys{margin-bottom:8px;gap:6px 14px}#go{min-height:48px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){#big.go{animation:none;opacity:1}}
 </style>
 </head>
@@ -70,8 +73,9 @@ body.touch .keys{display:none}
 <div class="hud" id="power"><i></i></div>
 <div class="hud" id="ptr"></div>
 <div class="hud" id="news"><b>The Wobbling Gazette</b><span></span></div>
+<div class="hud" id="keys"><span><kbd>WASD</kbd> run</span><span><kbd>J</kbd> or click: headbutt (hold for bigger)</span><span><kbd>K</kbd> lick</span><span><kbd>Space</kbd> jump</span><span><kbd>B</kbd> bleat</span><span><kbd>F</kbd> flop</span><span><kbd>R</kbd> rebuild</span><span><kbd>Esc</kbd> menu</span><span>Drag to look</span></div>
 <div class="hud" id="touch"><div id="stick" style="pointer-events:auto"><i></i></div>
-<div id="pads"><button data-k="lick">Lick</button><button data-k="bleat">Bleat</button><button data-k="jump">Jump</button><button data-k="butt">Butt</button></div></div>
+<div id="pads"><button data-k="lick">Lick</button><button data-k="bleat">Bleat</button><button data-k="flop">Flop</button><button data-k="jump">Jump</button><button data-k="butt">Butt</button></div></div>
 <div id="title"><h1>Marjorie ruins the fair</h1>
 <div id="panel"><p>Lower Wobbling has waited all year for this day. You are Marjorie. You are a goat. You were not invited.</p>
 <div class="keys"><span><kbd>WASD</kbd> run</span><span><kbd>J</kbd> or click: headbutt, hold for more</span><span><kbd>K</kbd> lick</span><span><kbd>Space</kbd> jump</span><span><kbd>B</kbd> bleat</span><span><kbd>F</kbd> flop</span><span>Drag to look</span></div>
@@ -438,6 +442,7 @@ function tick(dt){time+=dt;if(playing)stepGoat(dt);stepBodies(dt);stepMisc(dt);s
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(paused)return;if(stop>0)stop-=dt;else{acc=Math.min(acc+dt,.05);while(acc>=1/60){tick(1/60);acc-=1/60}}
  wheel.rotation.z+=dt*.12;for(let i=1;i<wheel.children.length;i++)wheel.children[i].rotation.z=-wheel.rotation.z;sea.position.y=-1+Math.sin(time)*.07;drawGoat(dt);camera(dt);sun.position.set(goat.p.x+34,46,goat.p.z+22);sun.target.position.copy(goat.p);ren.render(scene,cam);drawSays(dt);if(playing){hud();band()}}
 
+const barRO=new ResizeObserver(()=>document.body.style.setProperty('--bar',$('keys').offsetHeight+'px'));barRO.observe($('keys'));
 /* ---------- input ---------- */
 const press=()=>{if(goat.flop<=0&&goat.can<=0)goat.charge=0},let_go=()=>{if(goat.charge>=0){const c=goat.charge;goat.charge=-1;butt(c)}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='Escape'||e.code=='KeyP'){if(playing)menu(!paused);return}if(!playing||paused)return;if(/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;
@@ -449,7 +454,7 @@ const calmKeys=()=>{for(const k in keys)keys[k]=0;inp.x=inp.z=0;inp.jump=false;g
  c.onpointerup=c.onpointercancel=e=>{if(e.pointerId!==id)return;id=null;if(e.pointerType=='mouse')let_go()};c.oncontextmenu=e=>e.preventDefault();
  const s=$('stick'),n=s.firstElementChild;let sid=null;const mv=e=>{const r=s.getBoundingClientRect();let a=(e.clientX-r.left-r.width/2)/50,b=(e.clientY-r.top-r.height/2)/50;const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}inp.x=a;inp.z=-b;n.style.transform=`translate(${a*36}px,${b*36}px)`};
  s.onpointerdown=e=>{sid=e.pointerId;s.setPointerCapture(sid);mv(e)};s.onpointermove=e=>{if(e.pointerId===sid)mv(e)};s.onpointerup=s.onpointercancel=()=>{sid=null;inp.x=inp.z=0;n.style.transform=''};
- for(const b of document.querySelectorAll('#pads button')){const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();if(k=='jump')inp.jump=true;if(k=='butt')press();if(k=='lick')lick();if(k=='bleat')bleat()};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(k=='jump')inp.jump=false;if(k=='butt')let_go()}}
+ for(const b of document.querySelectorAll('#pads button')){const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();if(k=='jump')inp.jump=true;if(k=='butt')press();if(k=='lick')lick();if(k=='bleat')bleat();if(k=='flop')flop(1.2)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(k=='jump')inp.jump=false;if(k=='butt')let_go()}}
  if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true})}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function menu(on){paused=on;calmKeys();$('menu').classList.toggle('on',on);if(!on){$('view').focus?.();return}$('mJobs').innerHTML=JOBS.map(j=>`<li class="${save.jobs[j[0]]?'done':''}">${save.jobs[j[0]]?'Done: ':''}${j[1]}</li>`).join('');
