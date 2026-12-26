@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Five messy games</title>
-<meta name="claude:search" content="A start page for five 3D comedy games. Pick Marjorie, the goat chaos game with four maps, two-player split screen and an outfit studio, or Tumbledown, a demolition party game about throwing furniture out of houses. Pay the Walrus has five towns, 45 odd jobs, borrowed vehicles and homes to buy. The Hole Truth is about steering a growing hole that swallows a village while a mole explains it in court. Spare Me! is a bowling alley with nervous pins. Five big picture cards. Also known as a game menu, goat game, demolition game or job simulator.">
+<title>Four messy games</title>
+<meta name="claude:search" content="A start page for four 3D comedy games. Pick Marjorie, the goat chaos game with four maps, two-player split screen and an outfit studio, or Tumbledown, a demolition party game about throwing furniture out of houses. Pay the Walrus has five towns, 45 odd jobs, borrowed vehicles and homes to buy. The Hole Truth is about steering a growing hole that swallows a village while a mole explains it in court. Four big picture cards. Also known as a game menu, goat game, demolition game or job simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700&display=swap">
 <style>
@@ -11,12 +11,12 @@
 body{background:#ffc132;color:#2a1a30;font:500 17px/1.4 Figtree,system-ui,sans-serif}
 main{min-height:100%;display:flex;flex-direction:column;gap:clamp(12px,3vh,28px);padding:clamp(16px,4vh,44px) max(4vw,16px)}
 h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(32px,6vw,60px)}
-#pick{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2.5vw,28px)}
+#pick{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2.5vw,28px)}
 #pick button{display:flex;flex-direction:column;padding:0;text-align:left;font:inherit;color:#fff;border:4px solid #2a1a30;border-radius:22px;overflow:hidden;cursor:pointer;background:#e8452c;transition:transform .15s}
-#pick button:nth-child(2){background:#5a3fae}#pick button:nth-child(3){background:#0f7f8c}#pick button:nth-child(4){background:#a02f63}#pick button:nth-child(5){background:#27406f}#pick button:hover{transform:translateY(-5px)}button:focus-visible{outline:5px solid #fff;outline-offset:3px}
+#pick button:nth-child(2){background:#5a3fae}#pick button:nth-child(3){background:#0f7f8c}#pick button:nth-child(4){background:#a02f63}#pick button:hover{transform:translateY(-5px)}button:focus-visible{outline:5px solid #fff;outline-offset:3px}
 #pick img{width:100%;flex:1 1 0;min-height:130px;object-fit:cover;display:block;border-bottom:4px solid #2a1a30}#pick span{padding:16px 20px 20px;display:flex;flex-direction:column;align-items:flex-start;flex:0 0 auto}#pick h2{font-size:clamp(22px,2.7vw,36px);margin-bottom:6px}#pick b{display:inline-block;margin-top:12px;background:#fff;color:#2a1a30;border-radius:10px;padding:10px 18px}
 #game{position:fixed;inset:0;border:0;width:100%;height:100%;background:#2a1a30}[hidden]{display:none!important}
-#pick button{grid-column:span 2}#pick button:nth-child(n+4){grid-column:span 3}@media(max-width:900px){#pick{grid-template-columns:1fr 1fr}#pick button:nth-child(n){grid-column:auto}#pick button:nth-child(5){grid-column:1/-1}#pick button{min-height:330px}}@media(max-width:620px){#pick{grid-template-columns:1fr}#pick p{display:none}#pick button{min-height:0}#pick{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){#pick button{transition:none}}p{margin:0}
+@media(max-width:1050px){#pick{grid-template-columns:1fr 1fr}#pick button{min-height:330px}}@media(max-width:620px){#pick{grid-template-columns:1fr}#pick p{display:none}#pick button{min-height:0}}@media(prefers-reduced-motion:reduce){#pick button{transition:none}}p{margin:0}
 </style>
 </head>
 <body>
@@ -24,15 +24,14 @@ h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-hei
 <div id="pick"><button data-g="goat"><img src="goat.jpg" alt="Marjorie the goat charging through a village fair"><span><h2>Marjorie ruins the fair</h2><p>The goat game. Headbutt, lick and set off chain reactions on four maps.</p><b>Play the goat game</b></span></button>
 <button data-g="tumbledown"><img src="tumbledown.jpg" alt="A cartoon crew throwing furniture out of a house with no roof"><span><h2>Tumbledown</h2><p>The demolition game. Throw the furniture out, then flatten the house.</p><b>Play the demolition game</b></span></button>
 <button data-g="walrus"><img src="walrus.jpg" alt="A crowd of yellow blobs with funny eyes standing in the road, with a big one in a captain's hat behind them"><span><h2>Pay the Walrus</h2><p>Be a wobbly yellow pudding. 45 jobs, five towns and any vehicle you can catch.</p><b>Play the jobs game</b></span></button>
-<button data-g="hole"><img src="hole.jpg" alt="A big hole in a picnic field with tables, trees and rabbits falling in"><span><h2>The Hole Truth</h2><p>You are the hole. Swallow a whole village while a mole makes excuses in court.</p><b>Play the hole game</b></span></button>
-<button data-g="bowling"><img src="bowling.jpg" alt="Bowling pins with worried faces flying everywhere as a bowl of soup hits them"><span><h2>Spare Me!</h2><p>Bowl a ball, a duck or a bowl of soup at ten very nervous pins.</p><b>Play the bowling game</b></span></button></div></main>
+<button data-g="hole"><img src="hole.jpg" alt="A big hole in a picnic field with tables, trees and rabbits falling in"><span><h2>The Hole Truth</h2><p>You are the hole. Swallow a whole village while a mole makes excuses in court.</p><b>Play the hole game</b></span></button></div></main>
 <script>
 {const m=document.getElementById('menu');let f=null,g=null;
-function play(id){g=id;m.hidden=true;f=document.createElement('iframe');f.id='game';f.title={goat:'Marjorie ruins the fair',tumbledown:'Tumbledown',walrus:'Pay the Walrus',hole:'The Hole Truth',bowling:'Spare Me!'}[id];f.allow='gamepad *; fullscreen *; autoplay *';f.src=id+'.html';f.onload=()=>f.contentWindow.focus();document.body.append(f)}
+function play(id){g=id;m.hidden=true;f=document.createElement('iframe');f.id='game';f.title={goat:'Marjorie ruins the fair',tumbledown:'Tumbledown',walrus:'Pay the Walrus',hole:'The Hole Truth'}[id];f.allow='gamepad *; fullscreen *; autoplay *';f.src=id+'.html';f.onload=()=>f.contentWindow.focus();document.body.append(f)}
 function home(){if(!f)return;const was=g;f.remove();f=g=null;m.hidden=false;document.querySelector(`[data-g=${was}]`).focus()}
 document.getElementById('pick').onclick=e=>{const b=e.target.closest('button');if(b)play(b.dataset.g)};
 addEventListener('message',e=>{if(f&&e.source===f.contentWindow&&e.data==='home')home()});
-window.claude?.hot?.snapshot?.(()=>({g}));window.claude?.hot?.ready?.(d=>{if(['goat','tumbledown','walrus','hole','bowling'].includes(d?.g)&&!f)play(d.g)})}
+window.claude?.hot?.snapshot?.(()=>({g}));window.claude?.hot?.ready?.(d=>{if(['goat','tumbledown','walrus','hole'].includes(d?.g)&&!f)play(d.g)})}
 </script>
 </body>
 </html>
