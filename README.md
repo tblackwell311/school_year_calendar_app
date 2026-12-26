@@ -3,4 +3,9 @@ An app for the school year calendar
 
 ## goat-game
 
-`goat-game/index.html` is *Marjorie ruins the fair*, a 3D goat comedy game with four maps: a seaside fair, a ski resort, a moon base and a wild west town. It has one- and two-player modes and an outfit studio. Open it in a browser with an internet connection (it loads three.js and fonts from a CDN).
+`goat-game/index.html` is a start page for two 3D comedy games:
+
+- `goat.html`, *Marjorie ruins the fair*: goat chaos on four maps, with one- and two-player modes and an outfit studio.
+- `tumbledown.html`, *Tumbledown*: throw the furniture out of three houses, then flatten them. One or two people on a keyboard, plus controllers or robot helpers.
+
+Serve the folder or open the page in a browser with an internet connection (the games load three.js and fonts from a CDN).
