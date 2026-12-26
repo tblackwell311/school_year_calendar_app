@@ -3,7 +3,7 @@ An app for the school year calendar
 
 ## goat-game
 
-`goat-game/index.html` is a start page for six 3D comedy games:
+`goat-game/index.html` is a start page for seven 3D comedy games:
 
 - `goat.html`, *Marjorie ruins the fair*: goat chaos on four maps, with one- and two-player modes and an outfit studio.
 - `tumbledown.html`, *Tumbledown*: throw the furniture out of three houses, then flatten them, while cars pass and visitors ring the doorbell. One or two people on a keyboard, plus controllers or robot helpers.
@@ -11,5 +11,6 @@ An app for the school year calendar
 - `hole.html`, *The Hole Truth*: steer a growing hole through six places while a mole explains it in court; her fibs change the level.
 - `jelly.html`, *Last Jelly Standing*: a wobbly party brawl for one or two players and computer rivals, on five maps full of things that squash you.
 - `heist.html`, *The Great Plunger Robbery*: four stripy burglars fight over cash with silly weapons on four maps with lasers and a shark, then race for the door.
+- `teapot.html`, *The Runaway Teapot*: a small crew chops, digs and lays track in front of a train pulled by a boiling teapot, station after station.
 
 Serve the folder or open the page in a browser with an internet connection (the games load three.js and fonts from a CDN).
