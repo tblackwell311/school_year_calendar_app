@@ -3,9 +3,10 @@ An app for the school year calendar
 
 ## goat-game
 
-`goat-game/index.html` is a start page for two 3D comedy games:
+`goat-game/index.html` is a start page for three 3D comedy games:
 
 - `goat.html`, *Marjorie ruins the fair*: goat chaos on four maps, with one- and two-player modes and an outfit studio.
 - `tumbledown.html`, *Tumbledown*: throw the furniture out of three houses, then flatten them, while cars pass and visitors ring the doorbell. One or two people on a keyboard, plus controllers or robot helpers.
+- `walrus.html`, *Pay the Walrus*: an otter does odd jobs in an open town, borrows any vehicle, knocks over fences and traffic lights, and buys homes.
 
 Serve the folder or open the page in a browser with an internet connection (the games load three.js and fonts from a CDN).
