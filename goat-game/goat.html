@@ -721,7 +721,7 @@ const barRO=new ResizeObserver(()=>document.body.style.setProperty('--bar',$('ke
 const press=()=>{if(goat.flop<=0&&goat.can<=0)goat.charge=0},let_go=()=>{if(goat.charge>=0){const c=goat.charge;goat.charge=-1;butt(c)}};
 const act=(g,a,down)=>{if(!playing||paused)return;as(g,()=>{if(a=='butt')down?press():let_go();else if(down)a=='lick'?lick():a=='bleat'?bleat():flop(1.2)})};
 const MAP1={KeyJ:[0,'butt'],KeyK:[0,'lick'],KeyE:[0,'lick'],KeyB:[0,'bleat'],KeyQ:[0,'bleat'],KeyF:[0,'flop']},MAP2={KeyF:[0,'butt'],KeyG:[0,'lick'],KeyE:[0,'bleat'],KeyQ:[0,'flop'],KeyL:[1,'butt'],Enter:[1,'butt'],KeyK:[1,'lick'],KeyU:[1,'bleat'],KeyI:[1,'flop']};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(dressing){if(e.code=='Escape')closeStudio();return}if(over)return;if(e.code=='Escape'||e.code=='KeyP'){if(playing)menu(!paused);return}if(!playing||paused)return;if(/^(Space|Arrow|Enter)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(dressing){if(e.code=='Escape')closeStudio();return}if(over)return;if(e.code=='Escape'||e.code=='KeyP'){if(playing)menu(!paused);return}if(!playing||paused)return;if(/^(Space|Arrow|Enter)/.test(e.code))e.preventDefault();if(e.repeat){if(!keys[e.code]&&/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=1;}return}keys[e.code]=1;
  const m=(two?MAP2:MAP1)[e.code];if(m)act(goats[m[0]],m[1],true);if(e.code=='KeyR'&&!two){build();home();big('As if nothing happened')}});
 addEventListener('keyup',e=>{keys[e.code]=0;const m=(two?MAP2:MAP1)[e.code];if(m&&m[1]=='butt')act(goats[m[0]],'butt',false)});
 const calmKeys=()=>{for(const k in keys)keys[k]=0;for(const g of goats){g.inp.x=g.inp.z=0;g.inp.jump=false;g.charge=-1}};addEventListener('blur',calmKeys);
@@ -786,6 +786,13 @@ $('go').onclick=start;$('go').disabled=false;loadMap(MAPS[location.hash.slice(1)
 window.game={MAPS,loadMap,H,walls,get M(){return M},goats,use,mode,setFit,fit,openStudio,closeStudio,WEAR,round,get goat(){return goat},get two(){return two},ratio,get clock(){return clock},set clock(v){clock=v},get save(){return save},chain,get view(){return view},tick,start,build,butt,lick,job,get bodies(){return bodies}};
 window.claude?.hot?.snapshot(()=>({on:playing}));window.claude?.hot?.ready?.(d=>{if(d?.on)start()});
 }}
+</script>
+<style>*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none}#stick{left:34px!important}</style>
+<script>
+/* holding a finger or a key down must never open a menu, select something or stop you moving */
+for(const t of['contextmenu','selectstart','dragstart'])addEventListener(t,e=>e.preventDefault());
+for(const i of['stick','pads'])document.getElementById(i)?.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+addEventListener('pointerdown',()=>window.focus());
 </script>
 </body>
 </html>

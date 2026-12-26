@@ -336,7 +336,7 @@ $('go').onclick=start;$('again').onclick=start;$('next').onclick=()=>{save.lv=(s
 const keys={};const clearKeys=()=>{for(const k in keys)keys[k]=0;for(const p of crew){p.key.x=p.key.z=p.touch.x=p.touch.z=0}};addEventListener('blur',clearKeys);
 const ACT=()=>save.n==1?{KeyF:[0,1],KeyL:[0,1],Space:[0,1],KeyG:[0,0],KeyK:[0,0],KeyJ:[0,0]}:{KeyF:[0,1],Space:[0,1],KeyG:[0,0],KeyL:[1,1],Enter:[1,1],KeyK:[1,0]};
 const axes=()=>{const k=c=>keys[c]?1:0,a=[k('KeyD')-k('KeyA'),k('KeyW')-k('KeyS')],b=[k('ArrowRight')-k('ArrowLeft'),k('ArrowUp')-k('ArrowDown')];crew[0].key={x:a[0]+(save.n==1?b[0]:0),z:a[1]+(save.n==1?b[1]:0)};if(save.n>1)crew[1].key={x:b[0],z:b[1]}};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||state!='play'&&state!='boom')return;if(e.code=='Escape'){title();return}if(/^(Space|Arrow|Enter)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;axes();const a=ACT()[e.code];if(a)a[1]?grab(crew[a[0]],true):smash(crew[a[0]])});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||state!='play'&&state!='boom')return;if(e.code=='Escape'){title();return}if(/^(Space|Arrow|Enter)/.test(e.code))e.preventDefault();if(e.repeat){if(!keys[e.code]&&/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=1;axes()}return}keys[e.code]=1;axes();const a=ACT()[e.code];if(a)a[1]?grab(crew[a[0]],true):smash(crew[a[0]])});
 addEventListener('keyup',e=>{keys[e.code]=0;axes();const a=ACT()[e.code];if(a&&a[1])grab(crew[a[0]],false)});
 {const s=$('stick'),n=s.firstElementChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect();let a=(e.clientX-r.left-r.width/2)/50,b=(e.clientY-r.top-r.height/2)/50;const l=Math.max(1,Math.hypot(a,b));a/=l;b/=l;crew[0].touch={x:a,z:-b};n.style.transform=`translate(${a*36}px,${b*36}px)`};s.onpointerdown=e=>{id=e.pointerId;s.setPointerCapture(id);mv(e)};s.onpointermove=e=>{if(e.pointerId===id)mv(e)};s.onpointerup=s.onpointercancel=()=>{id=null;crew[0].touch={x:0,z:0};n.style.transform=''};
  for(const b of document.querySelectorAll('#pads button'))if(b.dataset.k=='grab'){b.onpointerdown=e=>{e.preventDefault();grab(crew[0],true)};b.onpointerup=b.onpointercancel=()=>grab(crew[0],false)}else b.onpointerdown=e=>{e.preventDefault();smash(crew[0])}}
@@ -360,6 +360,13 @@ let last=0,acc=0,slow=0,cnt=0,ms=0;function frame(t){requestAnimationFrame(frame
 build(save.lv=HOUSES[save.lv]?save.lv:0);be([0,1,2,3].includes(save.who)?save.who:0);menus();$('go').disabled=false;$('go').textContent='Start smashing';requestAnimationFrame(frame);
 window.game={HOUSES,cam,scene,be,GUESTS,crew,save,start,title,build,tick,grab,smash,blow,route,dropSpot,walls:()=>walls,get items(){return items},get state(){return state},get clock(){return clock},set clock(v){clock=v},get score(){return score},get skip(){return skip},get plug(){return plug},solid,cc,cr,call,welcome,door:()=>door,get guest(){return guest},get cars(){return cars},get D(){return D},get gate(){return gate},nav};
 }}
+</script>
+<style>*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none}#stick{left:34px!important}</style>
+<script>
+/* holding a finger or a key down must never open a menu, select something or stop you moving */
+for(const t of['contextmenu','selectstart','dragstart'])addEventListener(t,e=>e.preventDefault());
+for(const i of['stick','pads'])document.getElementById(i)?.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+addEventListener('pointerdown',()=>window.focus());
 </script>
 </body>
 </html>

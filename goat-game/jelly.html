@@ -166,28 +166,31 @@ function place(){const l=[...men].sort(()=>R()-.5);l.forEach((p,i)=>{const a=i/6
 function letGo(p,free){const h=p.hold;if(!h)return;p.hold=null;h.held=null;if(free){h.v.set(rnd(-2,2),4,rnd(-2,2));h.stun=0;p.hurt=.5;pop(h.p,'Let go!')}}
 function hit(p,x,z,f,d){if(p.out)return;if(p.held)letGo(p.held);letGo(p);const k=1+Math.min(1.2,Math.max(0,round-12)/45);p.v.x+=x*f*k;p.v.z+=z*f*k;p.v.y=Math.max(p.v.y,2.2+f*.15);p.g=false;p.hurt=.32;p.daze+=d;if(p.hang){p.hang=0;p.v.y=0}if(p.daze>=100){p.daze=35;p.stun=2.7;pop(p.p,pick(['Night night!','Seeing ducks!','Zzzz...']))}else if(R()<.15)pop(p.p,pick(OUCH),.9)}
 const front=(p,r,w=1)=>{let b=null,q=r;for(const o of men){if(o===p||o.out||o.held)continue;const dx=o.p.x-p.p.x,dz=o.p.z-p.p.z,d=hyp(dx,dz),y=o.p.y-p.p.y;if(d<q&&Math.abs(y)<1.7&&(d<.6||Math.abs(turn(Math.atan2(dx,dz)-p.yaw))<w)){q=d;b=o}}return b};
+const mine=p=>p.hu>=0||p.pad.on;
 const free=p=>state=='play'&&ready<=0&&!p.out&&!(p.stun>0)&&!(p.hurt>0)&&!p.held&&!p.hang;
 function punch(p){if(p.held){struggle(p);return}if(!free(p)||p.cool>0||p.hold)return;p.cool=.36;p.punchT=.24;p.arm^=1;p.v.x+=Math.sin(p.yaw)*2.5;p.v.z+=Math.cos(p.yaw)*2.5;const t=front(p,1.6,1.1);if(!t){sfx.whiff();return}const x=t.p.x-p.p.x,z=t.p.z-p.p.z,d=hyp(x,z)||1;hit(t,x/d,z/d,3,19);sfx.punch();puff((t.p.x+p.p.x)/2,t.p.y+1.2,(t.p.z+p.p.z)/2,6,['#fff',GOLD,t.c],3.5,.1)}
 function butt(p){if(p.held){struggle(p);return}if(!free(p)||p.cool>0||p.hold)return;p.cool=.95;p.buttT=.34;p.v.x+=Math.sin(p.yaw)*6;p.v.z+=Math.cos(p.yaw)*6;p.miss=true}
 function struggle(p){const h=p.held;if(!h)return;h.holdT-=p.stun>0?.05:.16;p.w[0]+=rnd(-4,4)}
-function grab(p){if(p.held){struggle(p);return}if(p.hold){throwIt(p);return}if(!free(p)||p.cool>0)return;p.cool=.4;p.grabT=.3;const t=front(p,1.7,1.2);if(!t){sfx.whiff();return}if(t.hang){t.hang=0;pop(t.p,'Noooo!');return}letGo(t);p.hold=t;t.held=p;p.holdT=t.stun>0?4:1.7;sfx.grab();if(R()<.35)pop(t.p,pick(['Put me down!','Oh no.','Is this a hug?']))}
+function grab(p){if(p.held){struggle(p);return}if(p.hold){throwIt(p);return}if(!free(p)||p.cool>0)return;p.cool=.4;p.grabT=.3;const t=front(p,1.7,1.2);if(!t){sfx.whiff();return}if(t.hang){t.hang=0;pop(t.p,'Noooo!');return}letGo(t);p.hold=t;t.held=p;p.holdT=t.stun>0?4:1.7;sfx.grab();if(mine(t))pop(t.p,'Mash jump to get free!',1.6);else if(R()<.35)pop(t.p,pick(['Put me down!','Oh no.','Is this a hug?']))}
 function throwIt(p){const t=p.hold;if(!t)return;p.hold=null;t.held=null;p.cool=.4;p.grabT=.25;const s=Math.sin(p.yaw),c=Math.cos(p.yaw),k=8.2;t.p.set(p.p.x+s*.7,p.p.y+1.3,p.p.z+c*.7);t.v.set(s*k+p.v.x*.4,4.8,c*k+p.v.z*.4);t.g=false;t.stun=Math.max(t.stun,1.1);t.fly=p;t.flyT=1;sfx.toss();pop(t.p,pick(BYE))}
 function jump(p){if(p.held){struggle(p);return}if(p.hang){p.hang=0;p.v.set(-p.hx*2.5,8.6,-p.hz*2.5);p.p.y=-.6;p.climb=.35;sfx.boing();return}if(!free(p)||!p.g)return;p.v.y=p.hold?5.5:8;p.g=false;sfx.boing()}
-function lose(p,why){if(p.out||alive().length<2)return;if(p.held)letGo(p.held);letGo(p);p.out=true;p.gone=1.6;pop(p.p,why);const l=alive();if(state=='play'){slow=.3;slowT=l.length<2?.55:.22;cards()}}
+function lose(p,why){if(p.out||alive().length<2)return;if(p.held)letGo(p.held);letGo(p);p.out=true;p.gone=1.6;pop(p.p,why);const l=alive();if(state=='play'){slow=.3;slowT=l.length<2?.55:.22;cards();if(mine(p)&&l.length>1)big(p.n+' is out!','Back in the next round',2.4)}}
 function crush(p,why){if(p.out||alive().length<2)return;p.flat=1;p.v.set(0,0,0);sfx.splat();puff(p.p.x,p.p.y+.3,p.p.z,26,[p.c,p.c,'#fff'],6,.2);lose(p,why)}
 function step(p,dt){for(const k of['hurt','cool','stun','punchT','buttT','grabT','bt','flyT','climb'])if(p[k]>0)p[k]-=dt;p.daze=Math.max(0,p.daze-6*dt);
  if(p.out){p.gone-=dt;if(p.flat&&p.low&&M.i==0)p.p.x+=12*dt;if(!p.flat){p.p.y-=4*dt}return}
  if(p.held)return;const can=!(p.stun>0)&&!(p.hurt>0)&&ready<=0&&state=='play',i=p.in;
- if(p.hang){p.hang-=dt;p.v.set(0,0,0);if(p.stun>0||p.hang<=0){p.hang=0;pop(p.p,'Slippery!')}return}
+ if(p.hang){p.hang-=dt;p.v.set(0,0,0);if(mine(p)&&can){/* push back towards the floor to climb up, sideways to shuffle along */if(i.x*p.hx+i.z*p.hz<-.35){if((p.pull=(p.pull||0)+dt)>.12){p.pull=0;jump(p);return}}else p.pull=0;if(p.hz)p.p.x=clamp(p.p.x+i.x*2.6*dt,-M.a+.2,M.a-.2);else p.p.z=clamp(p.p.z+i.z*2.6*dt,-M.b+.2,M.b-.2)}if(p.stun>0||p.hang<=0){p.hang=0;pop(p.p,'Slippery!')}return}
  const L=onTop(p)?null:M.low(p.p.x,p.p.z),fast=(p.hold?3.6:5.6)*(L&&L.slow||1);if(can&&!(p.buttT>0)){const q=hyp(i.x,i.z);if(q>.1){p.yaw+=turn(Math.atan2(i.x,i.z)-p.yaw)*Math.min(1,dt*13)}const k=Math.min(1,dt*(p.g?11:3));p.v.x+=(i.x*fast-p.v.x)*k;p.v.z+=(i.z*fast-p.v.z)*k}else if(p.g){const k=Math.min(1,dt*(p.buttT>0?2:4.5));p.v.x-=p.v.x*k;p.v.z-=p.v.z*k}
  p.v.y-=G*dt;const ox=p.p.x,oz=p.p.z,oy=p.p.y;p.p.addScaledVector(p.v,dt);if(p.g){if(!L&&M.vx)p.p.x+=M.vx*dt;if(L&&L.vx)p.p.x+=L.vx*dt}p.walk+=hyp(p.v.x,p.v.z)*dt*2.5;
+ /* people do not walk off by accident: only a jump, a headbutt or somebody else gets them over the edge */
+ if(mine(p)&&p.g&&can&&!(p.buttT>0)&&Math.abs(ox)<=M.a&&Math.abs(oz)<=M.b&&oy>-.3){p.p.x=clamp(p.p.x,-M.a+.05,M.a-.05);p.p.z=clamp(p.p.z,-M.b+.05,M.b-.05)}
  /* headbutts land while the head is moving */
  if(p.buttT>0&&p.miss){const t=front(p,1.25,.9);if(t){p.miss=false;const x=t.p.x-p.p.x,z=t.p.z-p.p.z,d=hyp(x,z)||1;hit(t,x/d,z/d,5.6,45);p.v.multiplyScalar(.2);sfx.butt();shake(.2);puff(t.p.x,t.p.y+1.4,t.p.z,10,['#fff',GOLD],4.5,.12)}}else if(p.miss&&p.buttT<=0){p.miss=false;p.stun=.75;pop(p.p,'Missed!',.8)}
  /* somebody thrown knocks the others over */
  if(p.flyT>0)for(const o of men)if(o!==p&&o!==p.fly&&!o.out&&!o.held&&p.p.distanceTo(o.p)<1){const d=hyp(p.v.x,p.v.z)||1;hit(o,p.v.x/d,p.v.z/d,6,30);p.flyT=0;sfx.punch()}
  let T=onTop(p);if(T&&p.p.y<=-.75){/* under the lip: pushed back out */const dx=M.a-Math.abs(p.p.x),dz=M.b-Math.abs(p.p.z);if(dx<dz){p.p.x=Math.sign(p.p.x)*(M.a+.05);p.v.x=0}else{p.p.z=Math.sign(p.p.z)*(M.b+.05);p.v.z=0}T=false}const low=T?null:M.low(p.p.x,p.p.z,p.p.y);if(p.p.y<-70){lose(p,'Gone!');return}
  if(T){if(p.p.y<=0&&p.v.y<=0){if(!p.g&&p.v.y<-6)puff(p.p.x,.05,p.p.z,5,['#fff'],2,.08);p.p.y=0;p.v.y=0;p.g=true;p.tz=0;p.low=null;p.car=0}else if(p.p.y>.05)p.g=false}
- else{if(low.y<-1&&p.p.y<-.15&&p.p.y>-1.7&&p.v.y<=0&&!(p.stun>0)&&!(p.climb>0)&&state=='play'){const ex=Math.abs(p.p.x)-M.a,ez=Math.abs(p.p.z)-M.b;if(Math.max(ex,ez)<.95&&(p.hurt<=0||R()<.05)){p.hang=2.6;p.p.y=-1.45;if(ez>ex){p.hx=0;p.hz=Math.sign(p.p.z);p.p.z=p.hz*(M.b+.38)}else{p.hz=0;p.hx=Math.sign(p.p.x);p.p.x=p.hx*(M.a+.38)}p.yaw=Math.atan2(-p.hx,-p.hz);letGo(p);sfx.grab();pop(p.p,'Hanging on!',1);return}}
+ else{if(low.y<-1&&p.p.y<-.15&&p.p.y>-1.7&&p.v.y<=0&&!(p.stun>0)&&!(p.climb>0)&&state=='play'){const ex=Math.abs(p.p.x)-M.a,ez=Math.abs(p.p.z)-M.b;if(Math.max(ex,ez)<.95&&(p.hurt<=0||R()<.05)){p.hang=mine(p)?4.5:2.6;p.p.y=-1.45;if(ez>ex){p.hx=0;p.hz=Math.sign(p.p.z);p.p.z=p.hz*(M.b+.38)}else{p.hz=0;p.hx=Math.sign(p.p.x);p.p.x=p.hx*(M.a+.38)}p.yaw=Math.atan2(-p.hx,-p.hz);letGo(p);sfx.grab();pop(p.p,mine(p)?'Climb back up!':'Hanging on!',1.3);return}}
   const up=low.y-p.p.y;if(up>.7&&oy<low.y-.7){/* a step too tall */p.p.x=ox;p.p.z=oz}else if(up>=0&&(p.v.y<=0||up>.7)){p.p.y=low.y;p.v.y=0;if(!p.g&&low.k=='timer'&&!p.low){puff(p.p.x,low.y,p.p.z,8,['#fff',SAND],3,.12)}p.g=true;p.low=low.t;if(low.k=='dead'){if(low.t=='sea'||low.t=='goo'){sfx.splash();puff(p.p.x,low.y+.5,p.p.z,40,low.t=='sea'?['#fff','#8fdcea']:['#ffc93f','#ffe08a'],9,.25);lose(p,low.t=='sea'?'Splash!':'Gloop!')}else crush(p,'Splat!')}}else if(up<-.05)p.g=false;
   if(p.p.y<-8&&!p.said){p.said=1;sfx.fall()}}
  /* two seconds to get back, or you are out */
@@ -224,7 +227,7 @@ function menu(b){if(state!='play'&&state!='over')return;paused=b;$('menu').class
 const P1=()=>men.find(p=>p.hu==0),P2=()=>men.find(p=>p.hu==1),keys={};
 const axes=()=>{const k=c=>keys[c]?1:0,a=[k('KeyD')-k('KeyA'),k('KeyW')-k('KeyS')],b=[k('ArrowRight')-k('ArrowLeft'),k('ArrowUp')-k('ArrowDown')],p=P1(),q=P2();if(p)p.key={x:a[0]+(q?0:b[0]),z:a[1]+(q?0:b[1])};if(q)q.key={x:b[0],z:b[1]}};
 const ACT={KeyF:[0,punch],KeyG:[0,grab],KeyH:[0,butt],Space:[0,jump],KeyK:[1,punch],KeyL:[1,grab],KeyJ:[1,butt],Enter:[1,jump],ShiftRight:[1,jump]};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='Escape'){menu(!paused);return}if(state!='play'&&state!='over'||paused)return;if(/^(Arrow|Space|Enter)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;axes();const a=ACT[e.code];if(a){const p=a[0]?P2()||P1():P1();if(p&&!p.out)a[1](p)}});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='Escape'){menu(!paused);return}if(state!='play'&&state!='over'||paused)return;if(/^(Arrow|Space|Enter)/.test(e.code))e.preventDefault();if(e.repeat){if(!keys[e.code]&&/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=1;axes()}return}keys[e.code]=1;axes();const a=ACT[e.code];if(a){const p=a[0]?P2()||P1():P1();if(p&&!p.out)a[1](p)}});
 addEventListener('keyup',e=>{keys[e.code]=0;axes()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;axes()});$('view').addEventListener('pointerdown',()=>audio());
 {const s=$('stick'),n=s.firstElementChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect();let a=(e.clientX-r.left-r.width/2)/48,b=(e.clientY-r.top-r.height/2)/48;const l=Math.max(1,hyp(a,b)),p=P1();a/=l;b/=l;if(p)p.touch={x:a,z:-b};n.style.transform=`translate(${a*36}px,${b*36}px)`};s.onpointerdown=e=>{id=e.pointerId;s.setPointerCapture(id);mv(e)};s.onpointermove=e=>{if(e.pointerId===id)mv(e)};s.onpointerup=s.onpointercancel=()=>{id=null;const p=P1();if(p)p.touch={x:0,z:0};n.style.transform=''};
  for(const b of document.querySelectorAll('#pads button'))b.onpointerdown=e=>{e.preventDefault();const p=P1();if(p&&!p.out&&!paused)({punch,butt,grab,jump})[b.dataset.k](p)}}
@@ -246,6 +249,13 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000|
 window.game={MAPS,men,save,begin,title,next,tick,punch,grab,butt,jump,throwIt,hit,crush,step,menu,loadMap,place,alive,cam,get M(){return M},get state(){return state},set ready(v){ready=v},get round(){return round},get last1(){return last1}};
 title();requestAnimationFrame(loop);
 }}
+</script>
+<style>*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none}#stick{left:34px!important}</style>
+<script>
+/* holding a finger or a key down must never open a menu, select something or stop you moving */
+for(const t of['contextmenu','selectstart','dragstart'])addEventListener(t,e=>e.preventDefault());
+for(const i of['stick','pads'])document.getElementById(i)?.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+addEventListener('pointerdown',()=>window.focus());
 </script>
 </body>
 </html>

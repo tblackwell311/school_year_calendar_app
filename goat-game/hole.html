@@ -278,7 +278,7 @@ const keys={};const MV={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],Ke
 function axes(){let x=stick[0],z=stick[1];for(const k in MV)if(keys[k]){x+=MV[k][0];z+=MV[k][1]}const l=Math.max(1,hyp(x,z));input.x=x/l;input.z=z/l}
 function menu(b){if(state=='title')return;$('mRe').hidden=state!='play';paused=b;$('menu').classList.toggle('on',b);if(b)$('mGo').focus()}
 function press(c){if(paused)return;if(state=='court'){if(talk?.ask){if(c=='Digit1')talk.opts[0]();if(c=='Digit2')talk.opts[1]()}else if(c=='Space'||c=='Enter')next()}else if(state=='play'&&!paused&&c=='Space')hole.told=hole.pep,sneeze()}
-addEventListener('keydown',e=>{if(e.code=='Escape'){menu(!paused);return}if(e.target.tagName=='BUTTON'&&(e.code=='Enter'||e.code=='Space')&&(state=='title'||paused||e.target.parentNode.id=='ans'))return;if(MV[e.code]||e.code=='Space')e.preventDefault();if(e.repeat)return;keys[e.code]=1;axes();press(e.code)});addEventListener('keyup',e=>{keys[e.code]=0;axes()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;axes();drag.on=null});
+addEventListener('keydown',e=>{if(e.code=='Escape'){menu(!paused);return}if(e.target.tagName=='BUTTON'&&(e.code=='Enter'||e.code=='Space')&&(state=='title'||paused||e.target.parentNode.id=='ans'))return;if(MV[e.code]||e.code=='Space')e.preventDefault();if(e.repeat){if(!keys[e.code]&&/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=1;axes()}return}keys[e.code]=1;axes();press(e.code)});addEventListener('keyup',e=>{keys[e.code]=0;axes()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;axes();drag.on=null});
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(UP,0),pt=new V(),nd=new THREE.Vector2(),onGround=e=>{nd.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(nd,cam);return ray.ray.intersectPlane(pl,pt)?[pt.x,pt.z]:null};
 $('view').addEventListener('pointerdown',e=>{if(state!='play'||paused)return;audio();drag.on=e.pointerId;drag.l=[e.clientX,e.clientY];try{$('view').setPointerCapture(e.pointerId)}catch(_){}});
 $('view').addEventListener('pointermove',e=>{if(e.pointerId!==drag.on||state!='play')return;const a=onGround({clientX:drag.l[0],clientY:drag.l[1]}),x=a&&[...a],b=onGround(e);drag.l=[e.clientX,e.clientY];if(x&&b){drag.x+=(b[0]-x[0])*1.25;drag.z+=(b[1]-x[1])*1.25;const m=hyp(drag.x,drag.z),c=4+hole.r*2;if(m>c){drag.x*=c/m;drag.z*=c/m}}});
@@ -303,6 +303,13 @@ let last=0,slow=0,acc=0;function loop(t){requestAnimationFrame(loop);const dt=Ma
 window.game={hole,input,drag,K,LV,get items(){return items},get state(){return state},get lvl(){return lvl},get got(){return got},get total(){return total},get ended(){return ended},get talk(){return talk},get endItem(){return endItem},get W(){return W},get counts(){return counts},knots:()=>knots,save,start,tick,edible,sneeze,press,hearing,verdict,build,toTitle,say,FIN,setBath,set shot(s){shot=s}};
 toTitle();requestAnimationFrame(loop);
 }}
+</script>
+<style>*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none}#stick{left:34px!important}</style>
+<script>
+/* holding a finger or a key down must never open a menu, select something or stop you moving */
+for(const t of['contextmenu','selectstart','dragstart'])addEventListener(t,e=>e.preventDefault());
+for(const i of['stick','pads'])document.getElementById(i)?.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+addEventListener('pointerdown',()=>window.focus());
 </script>
 </body>
 </html>
