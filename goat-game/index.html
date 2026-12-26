@@ -23,7 +23,7 @@ h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-hei
 <main id="menu"><h1>Which mess are you making?</h1>
 <div id="pick"><button data-g="goat"><img src="goat.jpg" alt="Marjorie the goat charging through a village fair"><span><h2>Marjorie ruins the fair</h2><p>The goat game. Headbutt, lick and set off chain reactions on four maps.</p><b>Play the goat game</b></span></button>
 <button data-g="tumbledown"><img src="tumbledown.jpg" alt="A cartoon crew throwing furniture out of a house with no roof"><span><h2>Tumbledown</h2><p>The demolition game. Throw the furniture out, then flatten the house.</p><b>Play the demolition game</b></span></button>
-<button data-g="walrus"><img src="walrus.jpg" alt="An otter driving through a seaside town as traffic lights fall over"><span><h2>Pay the Walrus</h2><p>The odd jobs game. Earn clams, borrow any vehicle and buy a castle.</p><b>Play the jobs game</b></span></button></div></main>
+<button data-g="walrus"><img src="walrus.jpg" alt="A wobbly yellow pudding driving through a seaside town as traffic lights fall over"><span><h2>Pay the Walrus</h2><p>Be a wobbly yellow pudding. Earn clams, borrow any vehicle and buy a castle.</p><b>Play the jobs game</b></span></button></div></main>
 <script>
 {const m=document.getElementById('menu');let f=null,g=null;
 function play(id){g=id;m.hidden=true;f=document.createElement('iframe');f.id='game';f.title={goat:'Marjorie ruins the fair',tumbledown:'Tumbledown',walrus:'Pay the Walrus'}[id];f.allow='gamepad *; fullscreen *; autoplay *';f.src=id+'.html';f.onload=()=>f.contentWindow.focus();document.body.append(f)}
