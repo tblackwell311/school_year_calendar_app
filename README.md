@@ -13,6 +13,8 @@ An app for the school year calendar
 - `heist.html`, *The Great Plunger Robbery*: four stripy burglars fight over cash with silly weapons on four maps with lasers and a shark, then race for the door.
 - `teapot.html`, *The Runaway Teapot*: a small crew chops, digs and lays track in front of a train pulled by a boiling teapot, station after station.
 - `battle.html`, *The Battle of Floppington*: set up two floppy armies, from cavemen to cow catapults and mammoths, and watch them fight. You set up both sides, and every soldier is free.
-- `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor before the owner catches it, in three places.
+- `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor, in three places. The owner only gives chase once something breaks.
+
+Each game has a short how-to-play video (`goat-game/<game>.mp4`) that the start page shows when the game is opened.
 
 Serve the folder or open the page in a browser with an internet connection (the games load three.js and fonts from a CDN).
