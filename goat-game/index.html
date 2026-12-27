@@ -19,12 +19,13 @@ h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-hei
 /* the how-to-play video, over the game while it loads */
 #how{position:fixed;inset:0;z-index:2;background:#ffc132;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,20px);padding:16px max(3vw,14px);overflow:auto}
 #how h2{font-size:clamp(24px,4vw,40px);text-align:center}#how div{position:relative;flex:0 1 auto;width:min(960px,100%,calc((100dvh - 215px)*1.6));aspect-ratio:8/5;border:4px solid #2a1a30;border-radius:18px;overflow:hidden;background:#2a1a30}#how video{width:100%;height:100%;display:block}
-#how nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#how nav button{font:700 18px Figtree,system-ui,sans-serif;min-height:52px;padding:0 24px;border:4px solid #2a1a30;border-radius:14px;background:#fff;color:#2a1a30;cursor:pointer}#how #hGo{background:#e8452c;color:#fff;font:400 24px "Lilita One","Arial Black",sans-serif}#hT{text-align:center;max-width:60ch}#how button:focus-visible{outline-color:#2a1a30}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}header nav{display:flex;gap:10px}#pick button.reading{outline:6px solid #fff;outline-offset:3px}
+#how nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#how nav button,header button{font:700 18px Figtree,system-ui,sans-serif;min-height:52px;padding:0 24px;border:4px solid #2a1a30;border-radius:14px;background:#fff;color:#2a1a30;cursor:pointer}#how #hGo{background:#e8452c;color:#fff;font:400 24px "Lilita One","Arial Black",sans-serif}#hT{text-align:center;max-width:60ch}#how button:focus-visible{outline-color:#2a1a30}
 @media(max-width:1100px){#pick{grid-template-columns:1fr 1fr}#pick button:nth-child(9){grid-column:1/-1}#pick button{min-height:330px}}@media(max-width:620px){#pick{grid-template-columns:1fr}#pick p{display:none}#pick button{min-height:0}}@media(prefers-reduced-motion:reduce){#pick button{transition:none}}p{margin:0}
 </style>
 </head>
 <body>
-<main id="menu"><h1>Which mess are you making?</h1>
+<main id="menu"><header><h1>Which mess are you making?</h1><nav><button id="read">Read to me</button><button class="voice">Voice on</button></nav></header>
 <div id="pick"><button data-g="goat"><img src="goat.jpg" alt="Marjorie the goat charging through a village fair"><span><h2>Marjorie ruins the fair</h2><p>The goat game. Headbutt, lick and set off chain reactions on four maps.</p><b>Play the goat game</b></span></button>
 <button data-g="tumbledown"><img src="tumbledown.jpg" alt="A cartoon crew throwing furniture out of a house with no roof"><span><h2>Tumbledown</h2><p>The demolition game. Throw the furniture out, then flatten the house.</p><b>Play the demolition game</b></span></button>
 <button data-g="walrus"><img src="walrus.jpg" alt="A crowd of yellow blobs with funny eyes standing in the road, with a big one in a captain's hat behind them"><span><h2>Pay the Walrus</h2><p>Be a wobbly yellow pudding. 45 jobs, five towns and any vehicle you can catch.</p><b>Play the jobs game</b></span></button>
@@ -34,23 +35,30 @@ h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-hei
 <button data-g="teapot"><img src="teapot.jpg" alt="A giant red teapot pulling a little train while a hen, a frog, a badger and a tin robot rush to lay track in front of it"><span><h2>The Runaway Teapot</h2><p>The train never stops. Chop, dig and lay track in front of it, and do not let it boil over.</p><b>Play the train game</b></span></button>
 <button data-g="battle"><img src="battle.jpg" alt="Two wobbly armies in a heap around a mammoth while a cow flies over"><span><h2>The Battle of Floppington</h2><p>Line up two silly armies, shout fight, and watch everybody flop.</p><b>Play the battle game</b></span></button>
 <button data-g="cat"><img src="cat.jpg" alt="A ginger cat in a blue cap swatting a vase off the kitchen counter as the owner runs in"><span><h2>Not My Vase</h2><p>You are the cat. Swat everything onto the floor before you get caught.</p><b>Play the cat game</b></span></button></div></main>
-<section id="how" role="dialog" aria-modal="true" aria-labelledby="hH" hidden><h2 id="hH"></h2><div><video id="hV" muted playsinline preload="auto"></video></div><p id="hT"></p><nav><button id="hGo">Play the game</button><button id="hA">Watch again</button></nav></section>
+<section id="how" role="dialog" aria-modal="true" aria-labelledby="hH" hidden><h2 id="hH"></h2><div><video id="hV" playsinline preload="auto"></video></div><p id="hT"></p><nav><button id="hGo">Play the game</button><button id="hA">Watch again</button></nav></section>
 <script>
 {const m=document.getElementById('menu');let f=null,g=null;const NAMES={goat:'Marjorie ruins the fair',tumbledown:'Tumbledown',walrus:'Pay the Walrus',hole:'The Hole Truth',jelly:'Last Jelly Standing',heist:'The Great Plunger Robbery',teapot:'The Runaway Teapot',battle:'The Battle of Floppington',cat:'Not My Vase'},how=document.getElementById('how'),vid=document.getElementById('hV'),txt=document.getElementById('hT');
 /* no keyboard? say which buttons do what */
 const touch=matchMedia('(pointer:coarse)').matches,TOUCH={goat:'use the stick to run and the Butt, Lick, Jump, Bleat and Flop buttons',tumbledown:'use the stick to run and the Grab and Smash buttons',walrus:'use the stick to run or drive, and the buttons for everything else',hole:'just drag to move the hole',jelly:'use the stick to run and the Punch, Headbutt, Grab and Jump buttons',heist:'use the stick to run and the Hit, Dive, Grab and Jump buttons',teapot:'use the stick to run and the Chop, Carry and Dash buttons',battle:'tap where you want a soldier',cat:'use the stick to walk, drag to look, and use the buttons to swat, jump and pounce'};
-function lesson(id){document.getElementById('hH').textContent='How to play '+NAMES[id];txt.textContent=touch?'You have no keys, so '+TOUCH[id]+'.':'';vid.hidden=false;vid.src=id+'.mp4';how.hidden=false;roll();document.getElementById('hGo').focus()}
-function roll(){vid.currentTime=0;vid.play().catch(()=>{vid.controls=true})}
+function lesson(id){document.getElementById('hH').textContent='How to play '+NAMES[id];txt.textContent=touch?'You have no keys, so '+TOUCH[id]+'.':'';vid.hidden=false;vid.src=id+'.mp4';stopReading();how.hidden=false;roll();document.getElementById('hGo').focus()}
+/* the video talks, unless the voice is off or the browser will not allow it */
+function roll(){window.voice?.hush();vid.muted=window.voice?.on===false;vid.currentTime=0;vid.play().catch(()=>{vid.muted=true;return vid.play()}).catch(()=>{vid.controls=true})}
 function done(){if(how.hidden)return;how.hidden=true;vid.pause();vid.removeAttribute('src');vid.load();vid.controls=false;f?.contentWindow.focus()}
 document.getElementById('hGo').onclick=done;document.getElementById('hA').onclick=roll;vid.onerror=()=>{if(vid.getAttribute('src')){vid.hidden=true;txt.textContent='The video would not load, but you can still play.'}};
 
-function play(id,again){g=id;m.hidden=true;f=document.createElement('iframe');f.id='game';f.title=NAMES[id];f.allow='gamepad *; fullscreen *; autoplay *';f.src=id+'.html';f.onload=()=>{if(how.hidden)f.contentWindow.focus()};document.body.append(f);if(!again)lesson(id)}
+function play(id,again){g=id;m.hidden=true;f=document.createElement('iframe');f.id='game';f.title=NAMES[id];f.allow='gamepad *; fullscreen *; autoplay *';f.src=id+'.html'+(window.voice?.on===false?'#quiet':'');f.onload=()=>{if(how.hidden)f.contentWindow.focus()};document.body.append(f);if(!again)lesson(id)}
 function home(){if(!f)return;done();const was=g;f.remove();f=g=null;m.hidden=false;document.querySelector(`[data-g=${was}]`).focus()}
+/* read every card in turn */
+let turn=0;function stopReading(){turn++;for(const b of document.querySelectorAll('.reading'))b.classList.remove('reading');document.getElementById('read').textContent='Read to me'}
+document.getElementById('read').onclick=async e=>{const was=e.target.textContent;stopReading();window.voice?.hush();if(was!=='Read to me'||!window.voice)return;if(!voice.on)voice.set(true);const n=++turn;e.target.textContent='Stop reading';await voice.say('Which mess are you making?');
+ for(const b of document.querySelectorAll('#pick button')){if(n!==turn)return;for(const o of document.querySelectorAll('.reading'))o.classList.remove('reading');b.classList.add('reading');b.scrollIntoView({block:'nearest',behavior:'smooth'});await voice.say(voice.text(b.querySelector('h2')));if(n!==turn)return;await voice.say(b.querySelector('p').textContent)}if(n===turn)stopReading()};
+addEventListener('voicechange',()=>{if(!voice.on)stopReading()});
 document.getElementById('pick').onclick=e=>{const b=e.target.closest('button');if(b)play(b.dataset.g)};
-addEventListener('message',e=>{if(!f||e.source!==f.contentWindow)return;if(e.data==='home')home();if(e.data==='video'&&how.hidden)lesson(g)});
+addEventListener('message',e=>{if(!f||e.source!==f.contentWindow)return;if(e.data==='home')home();if(e.data==='voice-on'||e.data==='voice-off')window.voice?.set(e.data==='voice-on');if(e.data==='video'&&how.hidden)lesson(g)});
 /* keep the keys going to the game */
 for(const t of['focus','keydown','pointerdown'])addEventListener(t,e=>{if(!how.hidden){if(e.code=='Escape')done();return}if(f)setTimeout(()=>{if(how.hidden)f?.contentWindow.focus()})});
 window.claude?.hot?.snapshot?.(()=>({g}));window.claude?.hot?.ready?.(d=>{if(['goat','tumbledown','walrus','hole','jelly','heist','teapot','battle','cat'].includes(d?.g)&&!f)play(d.g,true)})}
 </script>
+<script src="voice.js"></script>
 </body>
 </html>
