@@ -15,6 +15,8 @@ An app for the school year calendar
 - `battle.html`, *The Battle of Floppington*: set up two floppy armies, from cavemen to cow catapults and mammoths, and watch them fight. You set up both sides, and every soldier is free.
 - `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor, in three places. The owner only gives chase once something breaks.
 
-Each game has a short how-to-play video (`goat-game/<game>.mp4`) that the start page shows when the game is opened.
+Each game has a short how-to-play video (`goat-game/<game>.mp4`) that the start page shows when the game is opened. A Video button in each game plays it again.
+
+A British voice reads the games aloud (`goat-game/voice.js`). Its recordings are `voice-<page>.mp3`, with the place of each line in `voice-<page>.json`; if the wording in a game changes, new lines fall back to the device's own voice until they are recorded. The recordings were made with the Kokoro speech model (Apache 2.0).
 
 Serve the folder or open the page in a browser with an internet connection (the games load three.js and fonts from a CDN).

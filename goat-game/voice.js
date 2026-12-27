@@ -31,8 +31,10 @@ async function say(s,how='now'){s=(s||'').replace(/[ \t]+/g,' ').trim();if(!on||
 const words=e=>{const o=[];(function go(n){for(const c of n.childNodes)if(c.nodeType===3){const t=c.data.replace(/\s+/g,' ').trim();if(t)o.push(t)}else if(c.nodeType===1&&!/^(CANVAS|IMG|SVG|STYLE|SCRIPT)$/i.test(c.tagName)&&c.getAttribute('aria-hidden')!=='true')go(c)})(e);return o};
 const text=e=>words(e).reduce((a,t)=>a+(a?/[.!?:,]$/.test(a)?' ':e.querySelector('kbd')?' ':'. ':'')+t,'');
 /* ---------- pointing at words reads them ---------- */
-let over=null,timer=0;const UI='button,h1,h2,p,li,label,.keys>span,#keys>span,#how>span',find=t=>{if(!t?.closest||t.closest('#pads,#stick,canvas,input'))return null;const e=t.closest(UI);return e&&text(e).length<420?e:null};
-addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||document.querySelector('.reading'))return;const t=find(e.target);if(t===over)return;over=t;clearTimeout(timer);if(t&&!document.pointerLockElement)timer=setTimeout(()=>{if(over===t&&t.isConnected&&!e.buttons)say(text(t),busy&&!pointed?'next':'now');pointed=true},320)},{passive:true});
+let over=null,timer=0;const UI='button,h1,h2,p,li,label,.keys>span,#keys>span,#how>span',playing=()=>{const h=document.getElementById('how');return h?.matches('[role=dialog]:not([hidden])')&&!h.querySelector('video')?.paused},find=t=>{if(playing()||!t?.closest||t.closest('#pads,#stick,canvas,input'))return null;const e=t.closest(UI);return e&&text(e).length<420?e:null};
+addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||document.querySelector('.reading'))return;const t=find(e.target);if(t===over)return;over=t;clearTimeout(timer);if(t&&!document.pointerLockElement)timer=setTimeout(()=>{if(over===t&&t.isConnected&&!playing())say(text(t),busy&&!pointed?'next':'now');pointed=true},320)},{passive:true});
+/* a press is not pointing: forget the words it was about to read */
+addEventListener('pointerdown',()=>clearTimeout(timer),true);
 let pointed=false,tab=0;addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const t=find(e.target);if(t&&!(t.tagName==='BUTTON'&&/^(voice|video|home)$/.test(t.className)))say(text(t))},{passive:true});
 addEventListener('keydown',e=>{if(e.code==='Tab')tab=Date.now()});addEventListener('focusin',e=>{if(Date.now()-tab<400){const t=find(e.target);if(t)say(text(t))}});
 /* ---------- things the game says by itself ---------- */
