@@ -3,7 +3,7 @@ An app for the school year calendar
 
 ## goat-game
 
-`goat-game/index.html` is a start page for nine 3D comedy games:
+`goat-game/index.html` is a start page for ten 3D comedy games:
 
 - `goat.html`, *Marjorie ruins the fair*: goat chaos on four maps, with one- and two-player modes and an outfit studio.
 - `tumbledown.html`, *Tumbledown*: throw the furniture out of three houses, then flatten them, while cars pass and visitors ring the doorbell. One or two people on a keyboard, plus controllers or robot helpers.
@@ -14,6 +14,7 @@ An app for the school year calendar
 - `teapot.html`, *The Runaway Teapot*: a small crew chops, digs and lays track in front of a train pulled by a boiling teapot, station after station.
 - `battle.html`, *The Battle of Floppington*: set up two floppy armies, from cavemen to cow catapults and mammoths, and watch them fight. You set up both sides, and every soldier is free.
 - `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor, in three places. The owner only gives chase once something breaks.
+- `sprout.html`, *The Overdue Sprout*: a top-down adventure. A brussels sprout rips up letters about a very late library book, helps silly villagers, and fetches four lost books from the woods, a barn, a goose bank and a bunker, each guarded by a daft boss.
 
 Each game has a short how-to-play video (`goat-game/<game>.mp4`) that the start page shows when the game is opened. A Video button in each game plays it again.
 
