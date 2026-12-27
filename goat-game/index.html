@@ -47,7 +47,7 @@ document.getElementById('hGo').onclick=done;document.getElementById('hA').onclic
 function play(id,again){g=id;m.hidden=true;f=document.createElement('iframe');f.id='game';f.title=NAMES[id];f.allow='gamepad *; fullscreen *; autoplay *';f.src=id+'.html';f.onload=()=>{if(how.hidden)f.contentWindow.focus()};document.body.append(f);if(!again)lesson(id)}
 function home(){if(!f)return;done();const was=g;f.remove();f=g=null;m.hidden=false;document.querySelector(`[data-g=${was}]`).focus()}
 document.getElementById('pick').onclick=e=>{const b=e.target.closest('button');if(b)play(b.dataset.g)};
-addEventListener('message',e=>{if(f&&e.source===f.contentWindow&&e.data==='home')home()});
+addEventListener('message',e=>{if(!f||e.source!==f.contentWindow)return;if(e.data==='home')home();if(e.data==='video'&&how.hidden)lesson(g)});
 /* keep the keys going to the game */
 for(const t of['focus','keydown','pointerdown'])addEventListener(t,e=>{if(!how.hidden){if(e.code=='Escape')done();return}if(f)setTimeout(()=>{if(how.hidden)f?.contentWindow.focus()})});
 window.claude?.hot?.snapshot?.(()=>({g}));window.claude?.hot?.ready?.(d=>{if(['goat','tumbledown','walrus','hole','jelly','heist','teapot','battle','cat'].includes(d?.g)&&!f)play(d.g,true)})}

@@ -41,6 +41,8 @@ h1,h2,.loud{font-family:Sniglet,"Arial Black",sans-serif;font-weight:800;line-he
 {
 const $=i=>document.getElementById(i);
 for(const b of document.querySelectorAll('.home'))b.onclick=()=>parent!==self?parent.postMessage('home','*'):location.assign('index.html');
+/* a Video button beside each one: the start page plays the how-to-play video again */
+if(parent!==self)for(const h of document.querySelectorAll('.home')){const b=document.createElement('button');b.type='button';b.className='video';b.textContent='Video';b.onclick=()=>parent.postMessage('video','*');h.before(b)}
 if(!window.THREE)$('go').textContent='The 3D library did not load. Try refreshing.';
 else{
 const V=THREE.Vector3,R=Math.random,PI=Math.PI,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),hyp=Math.hypot,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches;
