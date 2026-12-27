@@ -12,7 +12,7 @@ An app for the school year calendar
 - `jelly.html`, *Last Jelly Standing*: a wobbly party brawl for one or two players and computer rivals, on five maps full of things that squash you.
 - `heist.html`, *The Great Plunger Robbery*: four stripy burglars fight over cash with silly weapons on four maps with lasers and a shark, then race for the door.
 - `teapot.html`, *The Runaway Teapot*: a small crew chops, digs and lays track in front of a train pulled by a boiling teapot, station after station.
-- `battle.html`, *The Battle of Floppington*: set up two floppy armies, from cavemen to cow catapults and mammoths, and watch them fight. You set up both sides, and every soldier is free.
+- `battle.html`, *The Battle of Floppington*: set up two floppy armies, from cavemen to cow catapults and mammoths, and watch them fight. Buy an army to beat the computer and earn prize money, or set up both sides for free.
 - `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor, in three places. The owner only gives chase once something breaks.
 - `sprout.html`, *The Overdue Sprout*: a top-down adventure. A brussels sprout rips up letters about a very late library book, helps silly villagers, and fetches four lost books from the woods, a barn, a goose bank and a bunker, each guarded by a daft boss.
 
