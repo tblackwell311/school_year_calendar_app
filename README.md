@@ -15,7 +15,7 @@ An app for the school year calendar
 - `battle.html`, *The Battle of Floppington*: set up two floppy armies, from cavemen to cow catapults and mammoths, and watch them fight. Buy an army to beat the computer and earn prize money, or set up both sides for free.
 - `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor, in three places. The owner only gives chase once something breaks.
 - `sprout.html`, *The Overdue Sprout*: a top-down adventure. A brussels sprout rips up letters about a very late library book, helps silly villagers, and fetches four lost books from the woods, a barn, a goose bank and a bunker, each guarded by a daft boss.
-- `book.html`, *The Obliging Book*: a paper cut-out typing game. Whatever you type comes to life, described any way you like ("a pizza with legs, butterfly wings, a giant mouth and a top hat"), and helps to solve ten silly problems, each with at least three answers. There is also a blank page to make anything on.
+- `book.html`, *The Obliging Book*: a paper cut-out typing game. Whatever you type comes to life, described any way you like ("a pizza with legs, butterfly wings, a giant mouth and a top hat"), and helps to solve ten silly problems, each with at least three answers. There is also a blank page to make anything on, and a microphone button for saying it instead of typing.
 
 Each game has a short how-to-play video (`goat-game/<game>.mp4`) that the start page shows when the game is opened. A Video button in each game plays it again.
 
