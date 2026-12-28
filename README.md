@@ -3,7 +3,7 @@ An app for the school year calendar
 
 ## goat-game
 
-`goat-game/index.html` is a start page for eleven comedy games:
+`goat-game/index.html` is a start page for twelve comedy games:
 
 - `goat.html`, *Marjorie ruins the fair*: goat chaos on four maps, with one- and two-player modes and an outfit studio.
 - `tumbledown.html`, *Tumbledown*: throw the furniture out of three houses, then flatten them, while cars pass and visitors ring the doorbell. One or two people on a keyboard, plus controllers or robot helpers.
@@ -16,6 +16,7 @@ An app for the school year calendar
 - `cat.html`, *Not My Vase*: a cat swats everything it can reach onto the floor, in three places. The owner only gives chase once something breaks.
 - `sprout.html`, *The Overdue Sprout*: a top-down adventure. A brussels sprout rips up letters about a very late library book, helps silly villagers, and fetches four lost books from the woods, a barn, a goose bank and a bunker, each guarded by a daft boss.
 - `book.html`, *The Obliging Book*: a paper cut-out typing game. Whatever you type comes to life, described any way you like ("a pizza with legs, butterfly wings, a giant mouth and a top hat"), and helps to solve ten silly problems, each with at least three answers. There is also a blank page to make anything on, and a microphone button for saying it instead of typing.
+- `leap.html`, *Boing Bowl*: a foam finger on springs jumps up eight giant steps, takes lucky blocks from the geese and spins them for 32 real football players, shown as toy figures, from common to OG. Players earn money for stronger legs, and can be renamed.
 
 Each game has a short how-to-play video (`goat-game/<game>.mp4`) that the start page shows when the game is opened. A Video button in each game plays it again.
 
