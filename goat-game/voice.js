@@ -44,6 +44,7 @@ const W=[[()=>{const t=window.game?.talk;if(!t||!seen($('court')))return'';if(t.
  [()=>seen($('eT'))?text($('eT'))+'. '+text($('eP')):'','now',!!$('eT')],[()=>seen($('eHead'))?text($('eHead'))+'. '+text($('eBody')):'','now',PAGE==='tumbledown'],[()=>seen($('oHead'))?text($('oHead'))+'. '+text($('oBody')):'','now',PAGE==='goat'],
  [()=>seen($('dL'))?$('dL').textContent:'','now',PAGE==='sprout'],[()=>seen($('sheet'))&&!$('sheet').className?words($('sheet').firstChild).slice(0,-1).join('. ').replace(/:\. /g,': '):'','now',PAGE==='sprout'],[()=>seen($('map'))&&!/left$/.test($('map').textContent)&&$('map').lastElementChild?$('map').lastElementChild.textContent:'','idle',PAGE==='sprout'],
  [()=>seen($('gP'))?text($('gP')):'','now',PAGE==='teapot'],[()=>PAGE==='goat'&&!$('big').classList.contains('go')?'':seen($('big'))?text($('big')):'','next',!!$('big')],
+ [()=>seen($('ev'))&&!/Nobody/.test($('ev').textContent)?$('ev').textContent:'','idle',PAGE==='battle'],
  [()=>seen($('tip'))?text($('tip')):'','idle',!!$('tip')],[()=>seen($('info'))?text($('info')).replace(/^Red \d+, blue \d+\.\s*/,''):'','idle',PAGE==='battle'],[()=>seen($('news'))?text($('news')):'','idle',PAGE==='goat']].filter(w=>w[2]).map(w=>({f:w[0],how:w[1],was:'',now:''}));
 if(GAME)setInterval(()=>{if(!on||!awake||document.hidden)return;for(const w of W){let t='';try{t=w.f()||''}catch(e){}if(t!==w.now){w.now=t;continue}if(t===w.was)continue;w.was=t;if(t){pointed=false;say(t,w.how)}}},120);
 /* ---------- on and off ---------- */
