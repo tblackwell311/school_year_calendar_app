@@ -16,7 +16,7 @@ try{speechSynthesis.getVoices()}catch(e){}
 /* whole text if there is a recording of it, or else sentence by sentence, or else piece by piece ("Whoops", "3", "thousand", "790", "dollars") */
 const count=n=>{n=Math.floor(n);const o=[];for(const[v,w]of[[1e6,'million'],[1e3,'thousand']])if(n>=v){o.push(count(n/v),w);n%=v;if(n&&n<100)o.push('and')}if(n>100){o.push(Math.floor(n/100),'hundred');n%=100;if(n)o.push('and')}if(n||!o.length)o.push(n);return o.join(' ')};
 const spell=s=>s.replace(/(\d),(?=\d{3})/g,'$1').replace(/\$(\d+)/g,'$1 dollars').replace(/(\d+)\.(\d+)/g,(m,a,b)=>a+' point '+[...b].join(' ')).replace(/\d+/g,m=>m.length>1&&m[0]==='0'?[...m].join(' '):count(+m));
-const pieces=s=>{const o=[];for(const c of spell(s).split(/[:;,()]\s*/)){const w=key(c).split(' ').filter(Boolean);for(let i=0;i<w.length;){let j=Math.min(w.length,i+24);while(j>i&&!map[w.slice(i,j).join(' ')])j--;if(j===i)return null;o.push(w.slice(i,j).join(' '));i=j}}return o};
+const pieces=s=>{const o=[];for(const c of spell(s).split(/[:;,()]\s*/)){const w=key(c).split(' ').filter(Boolean);for(let i=0;i<w.length;){let j=Math.min(w.length,i+24);while(j>i&&!map[w.slice(i,j).join(' ')])j--;if(j===i){/* no recording of a plural? say the word for one of them */const q=PAGE==='book'&&[w.slice(i,i+3),w.slice(i,i+2),[w[i]]].flatMap(a=>{const t=a.join(' ');return[t.replace(/ies$/,'y'),t.replace(/s$/,''),t.replace(/es$/,'')].map(x=>[x,a.length])}).find(([x])=>map[x]);if(!q)return null;o.push(q[0]);i+=q[1];continue}o.push(w.slice(i,j).join(' '));i=j}}return o};
 const parts=s=>{if(map?.[key(s)])return[s];const l=(s.match(/(?:[^.!?\n]|[.!?](?!["']?(?:\s|$)))+(?:[.!?]+["']?|\n|$)/g)||[s]).map(x=>x.trim()).filter(x=>key(x));return l.flatMap(x=>map?.[key(x)]||!map?x:pieces(x)||x)};
 const clip=async(s,n)=>{const c=map?.[key(s)];if(!c||!ac)return false;if(!bytes)await get();if(!bytes||n!==run)return!!bytes;let b;try{b=await ac.decodeAudioData(bytes.slice(c[0],c[0]+c[1]))}catch(e){return false}if(n!==run)return true;
  return new Promise(r=>{src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.onended=()=>r(true);src.start();setTimeout(()=>r(true),b.duration*1000+400)})};
@@ -54,4 +54,4 @@ function set(v,tell){on=v;if(!v)hush();try{localStorage.setItem('reading-voice',
 if(GAME)for(const h of document.querySelectorAll('.home')){const b=document.createElement('button');b.type='button';b.className='voice';h.before(b)}
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b)return;if(b.classList.contains('voice'))set(!on,true);else if(b.matches('.video,.home'))hush()});
 addEventListener('pagehide',hush);label();
-window.voice={say,hush,set,text,missed,said,key,get on(){return on},get busy(){return busy},get map(){return map}}}
+window.voice={parts,say,hush,set,text,missed,said,key,get on(){return on},get busy(){return busy},get map(){return map}}}
