@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Elf hide and seek</title>
-<meta name="claude:search" content="A two-player prop hunt and hide and seek game with five elves in a house. A prize wheel picks the seeker, whose screen goes black for one minute. Everyone else starts as a household item, morphs into other objects such as a barrel or a lamp, and holds still among real ones. The seeker stays an elf and checks anything suspicious. 3D view from behind, split screen or two devices, computer elves fill in.">
+<meta name="claude:search" content="A two-player prop hunt and hide and seek game with five elves in a house. A prize wheel picks the seeker, whose screen goes black for one minute. Everyone else starts as a household item, morphs into other objects such as a barrel or a lamp, and holds still among real ones. Hiders can whistle for bonus points, drop a fake copy or dash away; the seeker, still an elf, has ten wrong guesses and one room shake. 3D view from behind, split screen or two devices, computer elves fill in.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&display=swap">
 <style>
@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--snow);font:500 17px/1.45 Grandsta
 header{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px;background:var(--deep);flex:none}
 header .sp{flex:1}
 #phase{font-weight:700;font-size:16px;line-height:1.15}
-#clock{font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+#clock{flex:none;font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
 #clock.low{color:var(--mint)}
 #crew{display:flex;gap:2px}
 #crew canvas{width:34px;height:38px}
@@ -58,12 +58,15 @@ h2{font-size:clamp(30px,5vw,44px)}
 .stick{display:none;width:112px;height:112px;border-radius:50%;background:#fff3;border:3px solid #fff8;position:relative;touch-action:none;flex:none}
 .stick i{position:absolute;left:31px;top:31px;width:44px;height:44px;border-radius:50%;background:var(--snow)}
 @media(any-pointer:coarse){.stick{display:block}}
-.act{max-width:200px;margin-left:auto}
-.act:disabled{opacity:.55;cursor:default}
-.act small{display:block;font-weight:500;font-size:13px}
+.btns{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto}
+.tricks{display:flex;gap:6px}
+.tricks button{min-height:44px;padding:5px 11px;font-size:14px;border-radius:12px}
+.act{max-width:220px}
+.act:disabled,.tricks button:disabled{opacity:.55;cursor:default}
+.act small,.tricks small{display:block;font-weight:500;font-size:13px}
 #skip{position:absolute;top:10px;right:12px}
 #toast{width:max-content;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--snow);color:var(--ink);font-weight:700;padding:9px 18px;border-radius:14px;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
-@media(max-width:560px){#crew{display:none}.stick{width:96px;height:96px}.stick i{left:23px;top:23px}.act{padding:10px 12px;font-size:15px}#pads.two .pad{flex-direction:column-reverse;align-items:center}#pads.two .act{margin:0}claude-people{display:none}#mini{top:84px}#menu{padding-inline:8px}#picks button{font-size:14px}}
+@media(max-width:560px){#crew{display:none}.stick{width:96px;height:96px}.stick i{left:23px;top:23px}.act{padding:10px 12px;font-size:15px}#pads.two .pad{flex-direction:column-reverse;align-items:center}#pads.two .btns{margin:0;align-items:center}#pads.two .tricks{gap:4px}#pads.two .tricks button{padding:4px 6px;font-size:13px}claude-people{display:none}#mini{top:84px}#menu{padding-inline:8px}#picks button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -106,7 +109,7 @@ h2{font-size:clamp(30px,5vw,44px)}
 <script>
 {
 const $=i=>document.getElementById(i), W=1200, H=800, TAU=Math.PI*2;
-const HIDE=60, SEEK=120, SPIN=5.5, R=14, REACH=34;
+const HIDE=60, SEEK=120, SPIN=5.5, GUESSES=10, WHISTLES=3, REST=12, DASH=1.1, R=14, REACH=34;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ELVES=[
   {n:'Pip',c:'#e5383b',d:'#a81c2b',skin:'#f8cfa9',hair:'#8a4b22'},
@@ -176,19 +179,21 @@ function path(x,y,goal){
 
 /* ---------- state ----------
  G is the whole round. The host (or the only device) runs it; a guest mirrors it.
- elf: x,y,h = place and heading; m = the item a hider looks like; f = found; c = 0 computer, 1 player one, 2 player two; p = points */
+ elf: x,y,h = place and heading; m = the item a hider looks like; f = found; c = 0 computer, 1 player one, 2 player two; p = points;
+ u = tricks used (1 fake, 2 dash); w = whistles blown; z = seconds until the next whistle; d = dash time left.
+ fk = fake copies (f once popped); gs = wrong guesses left; sk = room shake used; sh = [room shaking, seconds] */
 let G=null, mode='', locals=[], picks=[0,1], picking=0, brains=[], disp=[], anim=0, checked={}, notice=0;
 let muted=false;
 const inp={1:{x:0,y:0},2:{x:0,y:0}}, keys={};
 const isHost=()=>mode!=='guest', mine=p=>G.el.findIndex(e=>e.c===p), isLocal=i=>locals.includes(G.el[i].c);
 const humans=()=>G.el.filter(e=>e.c).length;
 function newGame(p1,p2){
-  G={ph:'',t:0,sd:0,e:0,k:0,w:0,el:ELVES.map((_,i)=>({x:600,y:400,h:0,m:SMALL,f:0,c:i===p1?1:i===p2?2:0,p:0})),j:[-1,0],q:[-1,0],m:['',-1,-1,0],rd:[0,0]};
+  G={ph:'',t:0,sd:0,e:0,k:0,w:0,el:ELVES.map((_,i)=>({x:600,y:400,h:0,m:SMALL,f:0,u:0,w:0,z:0,d:0,c:i===p1?1:i===p2?2:0,p:0})),j:[-1,0],q:[-1,0],fk:[],gs:GUESSES,sk:0,sh:[-1,0],m:['',-1,-1,0],rd:[0,0]};
   disp=G.el.map(e=>({...e}));head[1]=head[2]=0;spin()}
 function phase(p,t){G.ph=p;G.t=t;G.e++;G.rd=[0,0];G.q=[-1,0]}
 function spin(){phase('wheel',SPIN);G.k=rnd(5);G.w=360*6-G.k*72+(Math.random()*50-25);G.el.forEach(e=>{e.f=0})}
 function startHide(){
-  checked={};G.sd=rnd(1e9);scatter(G.sd);const first=rnd(NS);G.el.forEach((e,i)=>{const a=i/5*TAU;e.x=600+Math.cos(a)*60;e.y=400+Math.sin(a)*28;e.h=e.x>600?Math.PI/2:-Math.PI/2;e.m=SMALL+(first+i)%NS;e.f=0;if(isLocal(i))head[e.c]=e.h});
+  checked={};G.fk=[];G.gs=GUESSES;G.sk=0;G.sh=[-1,0];G.sd=rnd(1e9);scatter(G.sd);const first=rnd(NS);G.el.forEach((e,i)=>{const a=i/5*TAU;e.x=600+Math.cos(a)*60;e.y=400+Math.sin(a)*28;e.h=e.x>600?Math.PI/2:-Math.PI/2;e.m=SMALL+(first+i)%NS;e.f=0;e.u=e.w=e.z=e.d=0;if(isLocal(i))head[e.c]=e.h});
   brains=G.el.map(()=>({wait:Math.random()*1.5,path:null,goal:-1,done:false,mv:0}));
   phase(needPass()?'pass1':'hide',HIDE)}
 const needPass=()=>mode==='same'&&G.el[G.k].c>0;
@@ -198,23 +203,34 @@ function finish(){const left=G.el.filter((e,i)=>i!==G.k&&!e.f).length;
 function say(kind,i,s){G.m=[kind,i,s,G.m[3]+1]}
 function found(i){const e=G.el[i];if(e.f)return;e.f=1;say('found',i,e.m);if(G.el.every((x,k)=>k===G.k||x.f))G.t=Math.min(G.t,2.4)}
 const locked=i=>{const e=G.el[i];return e.f||(G.ph==='hide'?i===G.k:G.ph==='seek'?(i===G.k?G.q[0]>=0:needPass()):true)};
-/* Things are numbered: 0+ furniture, 100+ scattered items, 200+ elves disguised as items */
-function thing(c){if(c<100)return{x:SPOTS[c].x+SPOTS[c].w/2,y:SPOTS[c].y+SPOTS[c].h/2,m:c,h:0};return c<200?deco[c-100]:G.el[c-200]}
-const real=c=>c>=0&&(c<SPOTS.length||(c>=100&&c<100+deco.length)||(c>=200&&c<205));
+/* Things are numbered: 0+ furniture, 100+ scattered items, 200+ elves disguised as items, 300+ fake copies */
+const isElf=c=>c>=200&&c<300;
+function thing(c){if(c<100)return{x:SPOTS[c].x+SPOTS[c].w/2,y:SPOTS[c].y+SPOTS[c].h/2,m:c,h:0};return c<200?deco[c-100]:c<300?G.el[c-200]:G.fk[c-300]}
+const real=c=>c>=0&&(c<SPOTS.length||(c>=100&&c<100+deco.length)||(c>=200&&c<205)||(c>=300&&c<300+G.fk.length));
 const reach=(x,y,c)=>{if(c<100)return sgap(x,y,c);const t=thing(c);return hyp(x-t.x,y-t.y)-ITEMS[t.m].r};
-function things(){return[...SPOTS.keys(),...deco.map((_,j)=>100+j),...G.el.map((_,j)=>200+j).filter(c=>c-200!==G.k&&!G.el[c-200].f)]}
+function things(){return[...SPOTS.keys(),...deco.map((_,j)=>100+j),...G.el.map((_,j)=>200+j).filter(c=>c-200!==G.k&&!G.el[c-200].f),...G.fk.map((_,j)=>300+j).filter(c=>!G.fk[c-300].f)]}
 function near(i){ // what this elf could check (seeker) or copy (hider), favouring what is in front
   const e=G.el[i],sk=i===G.k;let b=1e9,at=-1;for(const c of things()){if(c===200+i)continue;const t=thing(c);if(!sk&&(!ITEMS[t.m].ok||t.m===e.m))continue;
     const d=reach(e.x,e.y,c);if(d>(sk?REACH:56))continue;const dx=t.x-e.x,dy=t.y-e.y,l=hyp(dx,dy)||1,q=d-26*(dx*Math.sin(e.h)-dy*Math.cos(e.h))/l;if(q<b){b=q;at=c}}return at}
 function nextShape(i){const e=G.el[i],c=near(i);return c>=0?thing(c).m:SMALL+(e.m<SMALL?0:(e.m-SMALL+1)%NS)}
+/* tricks. Hiders: 0 whistle, 1 fake copy, 2 dash. Seeker: 0 shake the room */
+function canTrick(i,n){const e=G.el[i];if(!e||locked(i))return false;const sk=G.ph==='seek';
+  if(i===G.k)return n===0&&sk&&!G.sk;
+  return n===0?sk&&e.w<WHISTLES&&e.z<=0:n===1?!(e.u&1):sk&&!(e.u&2)}
+function trick(i,n){if(!canTrick(i,n))return;const e=G.el[i],room=roomOf(e.x,e.y),b=brains[G.k];
+  if(i===G.k){G.sk=1;G.sh=[room,2.5];say('shake',i,room)}
+  else if(n===0){e.w++;e.z=REST;e.p++;b.hint=room;say('whistle',i,room)}
+  else if(n===1){e.u|=1;G.fk.push({x:e.x,y:e.y,m:e.m,h:e.h,f:0});say('fake',i,e.m)}
+  else{e.u|=2;e.d=DASH;say('dash',i,room)}}
+const pace=e=>e.d>0?470:190;
 const fits=(i,m)=>clear(G.el[i].x,G.el[i].y)>=ITEMS[m].r-7;
 function act(i){ // one press of the morph / check button
   const e=G.el[i];if(!e||locked(i)||!/hide|seek/.test(G.ph))return;
-  if(i===G.k){const c=near(i);if(c>=0)G.q=[c,.6];return}
+  if(i===G.k){const c=near(i);if(c>=0&&G.gs>0)G.q=[c,.6];return}
   const m=nextShape(i);if(fits(i,m))e.m=m;else say('room',i,m)}
-function walk(e,dx,dy,sp,dt){const l=hyp(dx,dy);if(l<.01)return;const k=Math.min(1,l)*sp*dt/l,self=G.el.indexOf(e),rad=self===G.k?R:ITEMS[e.m].r;
+function walk(e,dx,dy,sp,dt){if(e.d>0&&hyp(dx,dy)<.3){dx=Math.sin(e.h);dy=-Math.cos(e.h)}const l=hyp(dx,dy);if(l<.01)return;const k=Math.min(1,l)*sp*dt/l,self=G.el.indexOf(e),rad=self===G.k?R:ITEMS[e.m].r;
   const go=(nx,ny)=>{const c=clear(nx,ny);if(c<R||(c<rad&&c<clear(e.x,e.y)))return; // a big item squeezed in a corner may still back out
-    for(const t of[...deco,...G.el.filter((o,i)=>i!==self&&i!==G.k&&!o.f)]){const d=hyp(nx-t.x,ny-t.y);if(d<rad*.8+ITEMS[t.m].r*.9&&d<hyp(e.x-t.x,e.y-t.y))return}
+    for(const t of[...deco,...G.fk.filter(o=>!o.f),...G.el.filter((o,i)=>i!==self&&i!==G.k&&!o.f)]){const d=hyp(nx-t.x,ny-t.y);if(d<rad*.8+ITEMS[t.m].r*.9&&d<hyp(e.x-t.x,e.y-t.y))return}
     e.x=nx;e.y=ny};
   go(e.x+dx*k,e.y);go(e.x,e.y+dy*k)}
 function follow(e,b,sp,dt){let go=sp*dt;while(go>0&&b.path&&b.path.length){const[px,py]=b.path[0],d=hyp(px-e.x,py-e.y);
@@ -223,39 +239,47 @@ function botHide(i,dt){const e=G.el[i],b=brains[i];if(b.done||e.f)return;if((b.w
   if(!b.path){const ok=ITEMS.map((_,k)=>k).filter(k=>ITEMS[k].ok&&ITEMS[k].k!=='tree');b.m=Math.random()<.5?SMALL+rnd(NS):ok[rnd(ok.length)];
     b.at=place(Math.random,ITEMS[b.m].r,[...deco,...brains.filter((z,n)=>n!==i&&z.at).map(z=>({...z.at,m:z.m}))]);if(!b.at)return;
     b.path=path(e.x,e.y,(x,y)=>hyp(x-b.at.x,y-b.at.y)<30);if(!b.path){b.at=null;b.wait=.1;return}b.path.push([b.at.x,b.at.y])}
-  if(follow(e,b,150,dt)){e.m=b.m;e.h=rnd(4)*Math.PI/2;b.done=true}}
+  if(follow(e,b,e.d>0?400:150,dt)){e.m=b.m;e.h=rnd(4)*Math.PI/2;
+    if(G.ph==='hide'&&G.t>25&&!(e.u&1)&&Math.random()<.45){trick(i,1);b.path=null}else b.done=true}}
+function botTease(i,dt){const e=G.el[i],b=brains[i],s=G.el[G.k],d=hyp(e.x-s.x,e.y-s.y);
+  if(d>260&&Math.random()<dt/38)trick(i,0);
+  if(b.done&&d<85&&Math.random()<dt/5&&canTrick(i,2)){trick(i,2);b.done=false;b.path=null;b.wait=0}}
 function botSeek(i,dt){const e=G.el[i],b=brains[i];if(G.q[0]>=0)return;if((b.wait-=dt)>0)return;
   const r=roomOf(e.x,e.y),spy=G.el.findIndex((h,n)=>n!==i&&!h.f&&brains[n].mv>0&&roomOf(h.x,h.y)===r); // it saw something move
   if(spy>=0&&b.goal!==200+spy){b.goal=200+spy;b.path=null;b.re=0}
   if(b.goal<0){
-    if(!b.list||!b.list.length){let n;do n=rnd(7);while(n===b.room);if(G.j[0]>=0&&b.heard!==G.j[1]&&Math.random()<.6)n=G.j[0];b.heard=G.j[1];b.room=n;
-      b.list=things().filter(c=>{const t=thing(c);return roomOf(t.x,t.y)===n&&Math.random()<(c<100?.2:.36)})}
+    if(!b.list||!b.list.length){let n;do n=rnd(7);while(n===b.room);if(G.j[0]>=0&&b.heard!==G.j[1]&&Math.random()<.6)n=G.j[0];if(b.hint>=0&&Math.random()<.7)n=b.hint;b.hint=-1;b.heard=G.j[1];b.room=n;
+      b.list=things().filter(c=>{const t=thing(c);return roomOf(t.x,t.y)===n&&Math.random()<(c<100?.03:c<200?.15:.3)});b.shake=Math.random()<.35}
+    if(b.shake&&r===b.room){b.shake=false;if(canTrick(i,0)){trick(i,0);b.wait=1.2;b.list=things().filter(c=>isElf(c)&&roomOf(thing(c).x,thing(c).y)===r)}}
     if(!b.list.length)return;b.list.sort((m,n)=>reach(e.x,e.y,m)-reach(e.x,e.y,n));b.goal=b.list.shift();b.path=null;b.re=0}
-  if(b.goal>=200&&G.el[b.goal-200].f){b.goal=-1;return}
+  if(isElf(b.goal)&&G.el[b.goal-200].f){b.goal=-1;return}
   if(reach(e.x,e.y,b.goal)<24){const t=thing(b.goal);e.h=Math.atan2(t.x-e.x,e.y-t.y);G.q=[b.goal,.6];b.goal=-1;b.wait=1.5;return}
-  if((b.re-=dt)<=0||!b.path){const g=b.goal;b.re=g>=200?.5:9;b.path=path(e.x,e.y,(x,y)=>reach(x,y,g)<24)||path(e.x,e.y,(x,y)=>reach(x,y,g)<33);if(!b.path){b.goal=-1;return}}
-  if(follow(e,b,b.goal>=200&&spy>=0?165:150,dt)){const g=b.goal;b.goal=-1;if(reach(e.x,e.y,g)<REACH+6){G.q=[g,.6];b.wait=1.5}}}
+  if((b.re-=dt)<=0||!b.path){const g=b.goal;b.re=isElf(g)?.5:9;b.path=path(e.x,e.y,(x,y)=>reach(x,y,g)<24)||path(e.x,e.y,(x,y)=>reach(x,y,g)<33);if(!b.path){b.goal=-1;return}}
+  if(follow(e,b,isElf(b.goal)&&spy>=0?165:150,dt)){const g=b.goal;b.goal=-1;if(reach(e.x,e.y,g)<REACH+6){G.q=[g,.6];b.wait=1.5}}}
 
 function sim(dt){ // host only
   if(G.ph==='end'||G.ph==='pass1'||G.ph==='pass2')return;
   G.t-=dt;
   if(G.ph==='wheel'){if(G.t<=0)startHide();return}
-  G.el.forEach((e,i)=>{const b=brains[i],x=e.x,y=e.y;if(isLocal(i)&&!e.f){e.h=head[e.c];if(!locked(i))walk(e,inp[e.c].x,inp[e.c].y,190,dt)}
-    else if(!e.c&&!e.f){if(i===G.k)G.ph==='seek'&&botSeek(i,dt);else if(G.ph==='hide')botHide(i,dt)}
+  G.el.forEach((e,i)=>{const b=brains[i],x=e.x,y=e.y;if(isLocal(i)&&!e.f){e.h=head[e.c];if(!locked(i))walk(e,inp[e.c].x,inp[e.c].y,pace(e),dt)}
+    else if(!e.c&&!e.f){if(i===G.k)G.ph==='seek'&&G.gs>0&&botSeek(i,dt);else{botHide(i,dt);if(G.ph==='seek')botTease(i,dt)}}
+    e.d=Math.max(0,e.d-dt);e.z=Math.max(0,e.z-dt);
     b.mv=hyp(e.x-(b.px??x),e.y-(b.py??y))>.2?.35:b.mv-dt;b.px=e.x;b.py=e.y});
   if(G.ph==='hide'){
     const hid=G.el.every((e,i)=>i===G.k||e.c||brains[i].done),hs=G.el.filter((e,i)=>e.c&&i!==G.k);
     const ok=hs.length?hs.every(e=>G.rd[e.c-1]):G.rd[0]||G.rd[1];
     if(hid&&ok&&G.t>3)G.t=3;
     if(G.t<=0){if(needPass())phase('pass2',0);else startSeek()}return}
-  const s=G.el[G.k];
-  if(G.q[0]>=0&&(G.q[1]-=dt)<=0){const c=G.q[0];G.q=[-1,0];if(c>=200&&reach(s.x,s.y,c)<REACH+20)found(c-200);else if(c<200)say('empty',G.k,c)}
+  const s=G.el[G.k];G.sh[1]=Math.max(0,G.sh[1]-dt);
+  if(G.q[0]>=0&&(G.q[1]-=dt)<=0){const c=G.q[0];G.q=[-1,0];
+    if(isElf(c)){if(reach(s.x,s.y,c)<REACH+20)found(c-200);else say('away',c-200,-1)}
+    else{G.gs--;if(c>=300)G.fk[c-300].f=1;say('empty',G.k,c);if(G.gs<=0)G.t=Math.min(G.t,2.4)}}
   const beat=Math.floor((SEEK-G.t)/15);
   if(beat>G.j[1]){const h=G.el.filter((e,i)=>i!==G.k&&!e.f);if(h.length){const e=h[rnd(h.length)];G.j=[roomOf(e.x,e.y),beat];say('bell',-1,G.j[0])}}
   if(G.t<=0)finish()}
 
 /* ---------- two devices: everything travels as presence ---------- */
-let room=null, roomDead=false, hostPeer='', guestPeer='', lastA=0, myA=0, goE=-1, lost=0, sentAt=0, askAt=0;
+let room=null, roomDead=false, hostPeer='', guestPeer='', lastA=0, myA=0, lastT=[0,0,0], myT=[0,0,0], goE=-1, lost=0, sentAt=0, askAt=0;
 const send=o=>{if(room)room.presence(o).catch(()=>{})};
 const quiet=()=>send({open:null,g:null,to:null,i:null});
 const peer=id=>room&&room.peers().find(p=>p.peer===id);
@@ -264,18 +288,19 @@ const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):a;
 function readState(g){ // another device wrote this: keep only what fits
   if(!g||typeof g!=='object'||!Array.isArray(g.el)||g.el.length!==5||!['wheel','hide','seek','end'].includes(g.ph))return null;
   const a=(v,n)=>Array.isArray(v)?v:Array(n).fill(0),int=(v,l,h)=>Math.round(num(v,l,h));
-  const el=g.el.map(v=>{v=a(v,7);return{x:num(v[0],0,W),y:num(v[1],0,H),m:int(v[2],0,ITEMS.length-1),f:v[3]?1:0,c:int(v[4],0,2),p:int(v[5],0,9999),h:num(v[6],-1e4,1e4)}});
+  const el=g.el.map(v=>{v=a(v,11);return{x:num(v[0],0,W),y:num(v[1],0,H),m:int(v[2],0,ITEMS.length-1),f:v[3]?1:0,c:int(v[4],0,2),p:int(v[5],0,9999),h:num(v[6],-1e4,1e4),u:int(v[7],0,3),w:int(v[8],0,9),z:num(v[9],0,99),d:num(v[10],0,9)}});
   if(el.filter(e=>e.c===1).length!==1||el.filter(e=>e.c===2).length!==1)return null;
   const j=a(g.j,2),q=a(g.q,2),m=a(g.m,4),rd=a(g.rd,2);
-  const sd=int(g.sd,0,1e9);return{ph:g.ph,sd,t:num(g.t,0,999),e:num(g.e,0,1e9),k:int(g.k,0,4),w:num(g.w,-3600,3600),el,j:[int(j[0],-1,6),num(j[1],0,99)],q:[int(q[0],-1,204),num(q[1],0,1)],
-    m:[['found','empty','bell','room'].includes(m[0])?m[0]:'',int(m[1],-1,4),int(m[2],-1,204),num(m[3],0,1e9)],rd:[rd[0]?1:0,rd[1]?1:0]}}
-const pack=()=>({...G,t:+G.t.toFixed(2),q:[G.q[0],+G.q[1].toFixed(2)],el:G.el.map(e=>[Math.round(e.x*10)/10,Math.round(e.y*10)/10,e.m,e.f,e.c,e.p,Math.round(e.h*100)/100])});
+  const sd=int(g.sd,0,1e9),sh=a(g.sh,2),fk=a(g.fk,0).slice(0,4).map(v=>{v=a(v,5);return{x:num(v[0],0,W),y:num(v[1],0,H),m:int(v[2],0,ITEMS.length-1),h:num(v[3],-1e4,1e4),f:v[4]?1:0}});return{ph:g.ph,sd,fk,gs:int(g.gs,0,99),sk:g.sk?1:0,sh:[int(sh[0],-1,6),num(sh[1],0,9)],t:num(g.t,0,999),e:num(g.e,0,1e9),k:int(g.k,0,4),w:num(g.w,-3600,3600),el,j:[int(j[0],-1,6),num(j[1],0,99)],q:[int(q[0],-1,304),num(q[1],0,1)],
+    m:[['found','empty','bell','room','away','whistle','fake','dash','shake'].includes(m[0])?m[0]:'',int(m[1],-1,4),int(m[2],-1,304),num(m[3],0,1e9)],rd:[rd[0]?1:0,rd[1]?1:0]}}
+const counts=v=>[0,1,2].map(n=>Array.isArray(v)?num(v[n],0,1e9):0);
+const pack=()=>({...G,t:+G.t.toFixed(2),q:[G.q[0],+G.q[1].toFixed(2)],el:G.el.map(e=>[Math.round(e.x*10)/10,Math.round(e.y*10)/10,e.m,e.f,e.c,e.p,Math.round(e.h*100)/100,e.u,e.w,+e.z.toFixed(1),+e.d.toFixed(2)]),fk:G.fk.map(o=>[Math.round(o.x),Math.round(o.y),o.m,Math.round(o.h*100)/100,o.f]),sh:[G.sh[0],+G.sh[1].toFixed(2)]});
 function net(dt){
   if(!room)return;
   if(mode==='host'){
     const me=self();
     if(!guestPeer){if(!me)return;const g=room.peers().find(p=>p.kind==='viewer'&&p.presence.to===me.peer);
-      if(g){guestPeer=g.peer;lastA=num(g.presence.i&&g.presence.i.a,0,1e9);let p2=Math.round(num(g.presence.pick,0,4));if(p2===picks[0])p2=(p2+1)%5;
+      if(g){guestPeer=g.peer;lastA=num(g.presence.i&&g.presence.i.a,0,1e9);lastT=counts(g.presence.i&&g.presence.i.k);let p2=Math.round(num(g.presence.pick,0,4));if(p2===picks[0])p2=(p2+1)%5;
         send({open:null});locals=[1];newGame(picks[0],p2)}
       return}
     const g=peer(guestPeer),i=g&&g.presence.i,n=mine(2);
@@ -283,6 +308,7 @@ function net(dt){
     else{lost=0;if(i&&typeof i==='object'&&n>=0){
       if(i.e===G.e&&!locked(n)){const x=num(i.x,0,W),y=num(i.y,0,H);if(free(x,y,R-1)){G.el[n].x=x;G.el[n].y=y}}if(i.e===G.e&&!G.el[n].f)G.el[n].h=num(i.h,-1e4,1e4);
       const a=num(i.a,0,1e9);if(a!==lastA){lastA=a;act(n)}
+      const k=counts(i.k);k.forEach((v,t)=>{if(v!==lastT[t]){lastT[t]=v;trick(n,t)}});
       if(i.go===G.e){if(G.ph==='hide')G.rd[1]=1;else if(G.ph==='end')spin()}}}
     if(mode==='host'&&performance.now()-sentAt>40){sentAt=performance.now();send({g:pack()})}
   }else if(mode==='guest'){
@@ -295,14 +321,14 @@ function net(dt){
       const n=mine(2);if(old&&old.e===s.e&&!s.el[n].f){G.el[n].x=old.el[n].x;G.el[n].y=old.el[n].y}
       if(!old||old.e!==s.e){checked={};if(s.ph==='hide')head[2]=s.el[n].h}}
     else if(G.ph!=='end')G.t=Math.max(0,G.t-dt);
-    const n=mine(2),e=G.el[n];if(!e.f)e.h=head[2];if(!locked(n))walk(e,inp[2].x,inp[2].y,190,dt);
-    if(performance.now()-sentAt>40){sentAt=performance.now();send({i:{x:+e.x.toFixed(1),y:+e.y.toFixed(1),h:+head[2].toFixed(2),e:G.e,a:myA,go:goE}})}
+    const n=mine(2),e=G.el[n];if(!e.f)e.h=head[2];if(!locked(n))walk(e,inp[2].x,inp[2].y,pace(e),dt);
+    if(performance.now()-sentAt>40){sentAt=performance.now();send({i:{x:+e.x.toFixed(1),y:+e.y.toFixed(1),h:+head[2].toFixed(2),e:G.e,a:myA,k:myT,go:goE}})}
   }}
 function listGames(){
   if(mode)return;const open=room?room.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.open===1).slice(0,6):[];
   const key=open.map(p=>p.peer+p.presence.pick).join();if(key===listGames.k)return;listGames.k=key;
   $('games').replaceChildren(...open.map((p,n)=>{const b=document.createElement('button');b.className='main';b.id='join'+n;b.textContent='Join '+ELVES[Math.round(num(p.presence.pick,0,4))].n+"'s game";
-    b.onclick=()=>{audio();mode='guest';locals=[2];hostPeer=p.peer;lost=askAt=0;goE=-1;G=null;net.was=null;send({to:p.peer,pick:picks[0],open:null,i:{a:myA}})};return b}))}
+    b.onclick=()=>{audio();mode='guest';locals=[2];hostPeer=p.peer;lost=askAt=0;goE=-1;G=null;net.was=null;send({to:p.peer,pick:picks[0],open:null,i:{a:myA,k:myT}})};return b}))}
 if(window.claude&&claude.use)claude.use('room').then(r=>{if(!r){roomDead=true;return}room=r;const dead=()=>{roomDead=true;room=null;if(mode==='guest'||mode==='host')toMenu('The connection dropped. You can still share this device.')};r.onPeers(()=>listGames(),dead)}).catch(()=>{roomDead=true});
 else roomDead=true;
 
@@ -425,6 +451,7 @@ const V=(()=>{
   const build=m=>{const g=new THREE.Group(),o=ITEMS[m];MAKE[o.k](kit(g),o.w,o.h);return g};
   let decoG=new THREE.Group(),decoAt=-1;sc.add(decoG);
   const dress=()=>{if(decoAt===decoSeed)return;decoAt=decoSeed;sc.remove(decoG);decoG=new THREE.Group();deco.forEach(d=>{const g=build(d.m);g.position.set(d.x,0,d.y);g.rotation.y=Math.PI-d.h;decoG.add(g)});sc.add(decoG)};
+  let fakes=[];
   const spots=SPOTS.map((s,k)=>{const g=new THREE.Group();MAKE[s.k](kit(g),s.w,s.h);g.position.set(s.x+s.w/2,0,s.y+s.h/2);const r=ROOMS[SPOTROOM[k]];
     if(s.y+s.h/2>r.y+r.h*.6)g.rotation.y=Math.PI;sc.add(g);return g});
   // floor, walls, windows
@@ -453,6 +480,9 @@ const V=(()=>{
     q.cyl(0,45,0,8,12,11,e.c);const h2=q.cyl(0,54,-1.5,4.4,8,10,e.c);h2.rotation.x=-.3;const h3=q.cyl(0,61,-6,1,4.5,11,e.d);h3.rotation.x=-.8;q.ball(0,70,-12,3.4,gold);q.cyl(0,42.5,-.5,13.8,13.8,5.5,snow);
     const sh=new THREE.Mesh(new THREE.CircleGeometry(15,20),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.6;g.add(sh);
     const tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true}));tag.position.y=80;g.add(tag);sc.add(g);const prop=new THREE.Group();g.add(prop);const puff=new THREE.Group(),pk=kit(puff);for(let n=0;n<9;n++)pk.ball(Math.cos(n*.7)*20,12+n%3*13,Math.sin(n*.7)*20,8,snow);g.add(puff);return{g,body,legs,arms,tag,sh,prop,puff,made:{},m:-1,pop:0,t:''}});
+  const newTag=g=>{const t=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true}));g.add(t);return t};
+  function drawFakes(sv){G.fk.forEach((o,j)=>{const key=o.m+'/'+o.x+'/'+o.y;let f=fakes[j];if(!f||f.key!==key){if(f)sc.remove(f.g);const g=new THREE.Group(),in_=build(o.m);g.add(in_);g.position.set(o.x,0,o.y);in_.rotation.y=Math.PI-Math.round(o.h/(Math.PI/2))*Math.PI/2;sc.add(g);f=fakes[j]={key,g,tag:newTag(g),t:''};f.tag.position.y=TALL[ITEMS[o.m].k]+18}
+      f.g.visible=!o.f;f.g.position.x=o.x+(G.q[0]===300+j&&!still?Math.sin(anim*50)*3:0);setTag(f,sv?'':'Fake')});for(let j=G.fk.length;j<fakes.length;j++)fakes[j].g.visible=false}
   const tags={},setTag=(e,t)=>{e.tag.visible=!!t;if(!t||e.t===t)return;e.t=t;const l=tags[t]||(tags[t]=label(t));e.tag.material.map=l.x;e.tag.material.needsUpdate=true;e.tag.scale.set(8*l.a,8,1)};
   // marker on the piece of furniture you can use, and crosses on searched ones
   const mk=new THREE.Group(),glow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#a9ecd0',transparent:true,opacity:.75,depthWrite:false})),arrow=new THREE.Mesh(new THREE.ConeGeometry(5,10,4),new THREE.MeshBasicMaterial({color:'#a9ecd0'}));glow.rotation.x=-Math.PI/2;glow.position.y=.9;arrow.rotation.x=Math.PI;mk.add(glow,arrow);sc.add(mk);
@@ -470,7 +500,7 @@ const V=(()=>{
   function views(){const a=[];for(const p of locals){let i=mine(p);if(i<0||(G.ph==='hide'&&i===G.k)||(needPass()&&G.ph==='seek'&&i!==G.k))continue;if(G.el[i].f)i=G.k;if(!a.includes(i))a.push(i)}return a.length?a:[G.k]}
   function draw3(w,h,dt){
     const r=ren.getPixelRatio();if($('gl').width!==Math.floor(w*r)||$('gl').height!==Math.floor(h*r))ren.setSize(w,h,false);
-    const sv=seekerView(),vs=views();dress();
+    const sv=seekerView(),vs=views();dress();drawFakes(sv);
     G.el.forEach((e,i)=>{const m=elves[i],o=spotOf(i),d=disp[i],loc=isLocal(i)&&!e.f;
       hd[i]=loc?head[e.c]:turn(hd[i],e.h,1-Math.exp(-dt*12));
       const item=i!==G.k&&!e.f,mv=d.mv>0&&!e.f,a=mv?Math.sin(anim*13)*.75:0;m.show0=true;
@@ -478,7 +508,7 @@ const V=(()=>{
       if(item){if(m.m!==e.m){if(m.m>=0)m.pop=.35;m.m=e.m;m.prop.children.forEach(c=>{c.visible=false});(m.made[e.m]||(m.made[e.m]=build(e.m),m.prop.add(m.made[e.m]),m.made[e.m])).visible=true}
         // items hop along, then settle square to the walls like real furniture
         m.rot=mv?turn(m.rot??hd[i],hd[i],1-Math.exp(-dt*12)):turn(m.rot??hd[i],Math.round(hd[i]/(Math.PI/2))*Math.PI/2,1-Math.exp(-dt*14));m.g.rotation.y=Math.PI-m.rot;
-        m.prop.position.y=mv?Math.abs(Math.sin(anim*11))*5:0;m.prop.rotation.z=mv&&!still?Math.sin(anim*11)*.06:0}
+        m.prop.position.y=mv?Math.abs(Math.sin(anim*11))*5:0;const wob=G.ph==='seek'&&G.sh[1]>0&&roomOf(e.x,e.y)===G.sh[0];m.prop.rotation.z=wob?Math.sin(anim*(still?8:26))*.2:mv&&!still?Math.sin(anim*11)*.06:0}
       else{m.g.rotation.y=Math.PI-hd[i];if(e.f&&m.m>=0){m.pop=.35}m.m=-1;
         const cover=G.ph==='hide'&&i===G.k,cheer=e.f;m.legs[0].rotation.x=a;m.legs[1].rotation.x=-a;
         m.arms[0].rotation.x=cover?-2.5:cheer?-2.9:-a;m.arms[1].rotation.x=cover?-2.5:cheer?-2.9:a;m.body.position.y=mv?Math.abs(Math.sin(anim*13))*2:still?0:Math.sin(anim*2+i)*.5}
@@ -486,7 +516,7 @@ const V=(()=>{
       m.tag.position.y=item?TALL[ITEMS[e.m].k]+18:80;
       setTag(m,vs.length>1&&loc?'Player '+e.c:i===G.k?(loc?'':'Seeker'):!sv&&!loc&&item?ELVES[i].n:'')});
     spots.forEach((g,k)=>{g.position.x=SPOTS[k].x+SPOTS[k].w/2+(G.q[0]===k&&!still?Math.sin(anim*50)*3:0)});
-    decoG.children.forEach((g,k)=>{g.position.x=deco[k].x+(G.q[0]===100+k&&!still?Math.sin(anim*50)*3:0)});if(G.q[0]>=200&&!still)elves[G.q[0]-200].g.position.x+=Math.sin(anim*50)*3;
+    decoG.children.forEach((g,k)=>{g.position.x=deco[k].x+(G.q[0]===100+k&&!still?Math.sin(anim*50)*3:0)});if(isElf(G.q[0])&&!still)elves[G.q[0]-200].g.position.x+=Math.sin(anim*50)*3;
     ren.setScissorTest(false);ren.clear();ren.setScissorTest(true);
     vs.forEach((i,n)=>{const two=vs.length>1,wide=w>=h,gp=two?2:0;let x=0,y=0,vw=w,vh=h;if(two){if(wide){vw=w/2;x=n*vw;x+=n?gp:0;vw-=gp}else{vh=h/2;y=n?0:vh+gp;vh-=gp}}
       const k=isLocal(i)&&(G.ph==='hide'||G.ph==='seek')&&!locked(i)?near(i):-1;mk.visible=k>=0;
@@ -532,16 +562,21 @@ $('skip').onclick=()=>{if(mode==='guest')goE=G.e;else for(const p of locals)G.rd
 $('cardB').onclick=()=>{audio();if(mode==='guest')goE=G.e;else spin();ui()};
 function press(p){audio();if(!G)return;if(mode==='guest')myA++;else act(mine(p))}
 
+function pull(p,n){audio();if(!G)return;if(mode==='guest')myT=myT.map((v,k)=>v+(k===n));else trick(mine(p),n)}
 const pads={},touch=matchMedia('(any-pointer:coarse)').matches;
 function pad(p){const d=document.createElement('div');d.className='pad';const s=document.createElement('div');s.className='stick';const k=document.createElement('i');s.append(k);
   const a=document.createElement('button');a.className='act main';a.id='act'+p;a.onclick=()=>press(p);
   const mv=e=>{const b=s.getBoundingClientRect(),h=b.width/2;let x=(e.clientX-b.left-h)/(h*.7),y=(e.clientY-b.top-h)/(h*.7);const l=Math.max(1,hyp(x,y));x/=l;y/=l;pads[p].v={x,y};k.style.transform=`translate(${x*30}px,${y*30}px)`};
   s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(s.hasPointerCapture(e.pointerId))mv(e)};
   s.onpointerup=s.onpointercancel=()=>{pads[p].v={x:0,y:0};k.style.transform=''};
-  d.append(s,a);pads[p]={d,a,v:{x:0,y:0}};$('pads').append(d)}
+  const box=document.createElement('div'),row=document.createElement('div');box.className='btns';row.className='tricks';
+  const tb=[0,1,2].map(n=>{const b=document.createElement('button');b.id='trick'+p+n;b.onclick=()=>pull(p,n);row.append(b);return b});
+  box.append(row,a);d.append(s,box);pads[p]={d,a,tb,v:{x:0,y:0}};$('pads').append(d)}
 pad(1);pad(2);
 const KEY={KeyW:[1,0,-1],KeyS:[1,0,1],KeyA:[1,-1,0],KeyD:[1,1,0],ArrowUp:[2,0,-1],ArrowDown:[2,0,1],ArrowLeft:[2,-1,0],ArrowRight:[2,1,0]};
 addEventListener('keydown',e=>{if(!G||!/hide|seek/.test(G.ph))return;
+  const tk=['Digit1','Digit2','Digit3'].indexOf(e.code),tk2=['Comma','Period','Slash'].indexOf(e.code);
+  if(tk>=0||(tk2>=0&&locals.length>1)){e.preventDefault();if(!e.repeat)pull(tk>=0?locals[0]:2,tk>=0?tk:tk2);return}
   if(KEY[e.code]){keys[e.code]=1;e.preventDefault()}
   else if(/^(Space|KeyE|Enter)$/.test(e.code)){if(e.target.closest&&e.target.closest('button:not(.act)'))return;e.preventDefault();if(!e.repeat)press(locals.length>1?(e.code==='Enter'?2:1):locals[0])}});
 addEventListener('keyup',e=>{delete keys[e.code]});
@@ -561,7 +596,7 @@ function ui(){
   const k=G&&G.k,S=G&&ELVES[k].n,sec=G?Math.max(0,Math.ceil(G.t)):0,timed=ph==='hide'||ph==='seek';
   $('clock').hidden=!timed;if(timed){set($('clock'),Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));$('clock').className=sec<=10?'low':''}
   const left=G?G.el.filter((e,i)=>i!==k&&!e.f).length:0,seekerHere=G&&isLocal(k);
-  set($('phase'),{menu:'',wait:'Waiting for player 2',wheel:'Who will seek?',pass1:S+' is the seeker',pass2:'Time to seek',hide:seekerHere&&mode!=='same'?'No peeking!':'Hide from '+S+'!',seek:seekerHere?left+' still hiding':S+' is seeking',end:'Round over'}[ph]);
+  set($('phase'),{menu:'',wait:'Waiting for player 2',wheel:'Who will seek?',pass1:S+' is the seeker',pass2:'Time to seek',hide:seekerHere&&mode!=='same'?'No peeking!':'Hide from '+S+'!',seek:G&&(seekerHere?left+' hiding, ':S+' seeking, ')+G.gs+(G.gs===1?' guess':' guesses')+' left',end:'Round over'}[ph]);
   // the seeker's screen goes black
   const black=ph==='wait'||ph==='pass1'||ph==='pass2'||(ph==='hide'&&seekerHere&&mode!=='same');$('dark').hidden=!black;
   if(black){const pl=G&&G.el[k].c,hb=ph==='hide'&&humans()<2;
@@ -574,24 +609,34 @@ function ui(){
       s.textContent=ELVES[i].n+(e.c?isLocal(i)&&locals.length<2?' (you)':' (player '+e.c+')':'');b.textContent=e.p+(e.p===1?' point':' points');d.append(c,s,b);return d}));
     const o=[...$('score').children];G.el.map((e,i)=>({e,i})).sort((a,b)=>b.e.p-a.e.p).forEach(({i},n)=>face(o[n].firstChild,i));
     const star=win?k:G.el.findIndex((e,i)=>i!==k&&!e.f);face($('cardC'),star);
-    set($('cardT'),win?S+' found everyone!':left===1?ELVES[star].n+' was never found!':left+' elves were never found!');
-    set($('cardP'),'Seekers score 1 for each elf found. Hiders score 2 for staying hidden.');set($('cardB'),'Spin the wheel again');tune(...win?[523,659,784,1047]:[659,523,659,784])}
+    set($('cardT'),!win&&G.gs<=0?S+' ran out of guesses!':win?S+' found everyone!':left===1?ELVES[star].n+' was never found!':left+' elves were never found!');
+    set($('cardP'),'Seekers score 1 for each elf found. Hiders score 2 for staying hidden and 1 for each whistle.');set($('cardB'),'Spin the wheel again');tune(...win?[523,659,784,1047]:[659,523,659,784])}
   // move and action controls
   for(const p of[1,2]){const i=G?mine(p):-1,e=i>=0&&G.el[i],P=pads[p];
     const on=e&&locals.includes(p)&&timed&&!black&&!e.f&&!(ph==='hide'&&i===k)&&!(ph==='seek'&&needPass()&&i!==k);P.d.hidden=!on;if(!on){P.v={x:0,y:0};continue}
     const n=i===k?near(i):nextShape(i),nm=n>=0?ITEMS[i===k?thing(n).m:n].n:'',ok=i===k?n>=0&&G.q[0]<0:fits(i,n);
     const t=i===k?(G.q[0]>=0?'Checking…':n<0?'Walk up to something':'Check the '+nm):ok?'Morph into '+an(nm):'No room to be '+an(nm);
-    const key=(locals.length>1?'Player '+p:'')+(touch?'':locals.length>1?(p===1?': E or space':': Enter'):'Space');const sig=t+key;if(P.sig!==sig){P.sig=sig;P.a.textContent=t;const sm=document.createElement('small');sm.textContent=key;P.a.append(sm);P.a.disabled=!ok}}
+    const key=(locals.length>1?'Player '+p:'')+(touch?'':locals.length>1?(p===1?': E or space':': Enter'):'Space');const sig=t+key;if(P.sig!==sig){P.sig=sig;P.a.textContent=t;const sm=document.createElement('small');sm.textContent=key;P.a.append(sm)}
+    P.a.disabled=!ok||(i===k&&G.gs<=0);
+    const kn=touch?['','','']:locals.length>1&&p===2?[', key','. key','/ key']:['Key 1','Key 2','Key 3'];
+    P.tb.forEach((b,t)=>{const name=i===k?['Shake room'][t]:t===0?(e.w>=WHISTLES?'Whistle':e.z>0?'Whistle '+Math.ceil(e.z):'Whistle +1'):t===1?'Fake copy':'Dash';b.hidden=!name;if(!name)return;
+      const sg=name+kn[t];if(b.sig!==sg){b.sig=sg;b.textContent=name;if(kn[t]){const m=document.createElement('small');m.textContent=kn[t];b.append(m)}}b.disabled=!canTrick(i,t)})}
   $('pads').className=pads[1].d.hidden||pads[2].d.hidden?'':'two';
   const hs=G?locals.map(mine).filter(i=>i>=0&&i!==k):[];
   const can=ph==='hide'&&!black&&hs.length&&sec>3&&sec<57;$('skip').hidden=!can;if(can)set($('skip'),(mode==='guest'?goE===G.e:G.rd[locals[0]-1])?'Waiting for the others':"I'm hidden, start seeking");
   if(!G){was={};return}
   const crew=G.el.map((e,i)=>e.f+'/'+(i===k)).join();if(was.crew!==crew||was.cw!==$('crew').clientWidth){was.crew=crew;was.cw=$('crew').clientWidth;[...$('crew').children].forEach((c,i)=>{c.className=G.el[i].f?'out':'';face(c,i,{cover:i===k&&ph!=='end'})})}
-  if(was.e!==G.e){if(ph==='seek'){tune(392,523,659);toast(seekerHere?'Ready or not, here you come! Check anything that looks out of place.':'Ready or not, here comes '+S+'!')}if(ph==='hide'&&!black){tune(523,392);toast('You\'re a household item! Morph, hide and hold still.',5)}}
+  if(was.e!==G.e){if(ph==='seek'){tune(392,523,659);toast(seekerHere?'Ready or not, here you come! You can guess wrong '+GUESSES+' times.':'Ready or not, here comes '+S+'!')}if(ph==='hide'&&!black){tune(523,392);toast('You\'re a household item! Morph, hide and hold still.',5)}}
   if(was.m!==undefined&&was.m!==G.m[3]&&was.m<G.m[3]){const[kd,i,s]=G.m,nm=i>=0?ELVES[i].n:'';
     if(kd==='found'){tune(784,988);toast((isLocal(i)&&locals.length<2?'You were found':S+' found '+nm)+(s>=0&&s<ITEMS.length?', disguised as '+an(ITEMS[s].n):'')+'!')}
     else if(kd==='bell'&&s>=0&&s<7){bell=[s,anim+6];tune(1568,2093,1568);toast('Jingle! A bell rang in the '+ROOMS[s].n.toLowerCase()+'.')}
-    else if(kd==='empty'&&real(s)&&s<200){beep(170,.18,'square',0,.05);checked[s]=anim+40;if(seekerHere)toast('Just '+an(ITEMS[thing(s).m].n)+'.',1.4)}
+    else if(kd==='empty'&&real(s)&&s<200){beep(170,.18,'square',0,.05);checked[s]=anim+40;if(seekerHere)toast('Just '+an(ITEMS[thing(s).m].n)+'. '+G.gs+(G.gs===1?' guess':' guesses')+' left.',1.8)}
+    else if(kd==='empty'&&s>=300){beep(300,.1,'square',0,.06);beep(150,.25,'square',.1,.06);toast(seekerHere?'Tricked! That was a fake. '+G.gs+(G.gs===1?' guess':' guesses')+' left.':S+' fell for a fake!')}
+    else if(kd==='away'&&i>=0)toast(seekerHere?'It got away!':nm+' got away!')
+    else if(kd==='whistle'&&s>=0&&s<7){bell=[s,anim+5];beep(1700,.16,'sine',0,.14);beep(2300,.3,'sine',.14,.14);toast(isLocal(i)&&!seekerHere?'You whistled! 1 bonus point, and '+S+' heard it.':'Someone whistled in the '+ROOMS[s].n.toLowerCase()+'!')}
+    else if(kd==='fake'&&isLocal(i))toast('You left a fake '+ITEMS[G.el[i].m].n+'. Now move away from it!')
+    else if(kd==='dash'){if(isLocal(i)||!seekerHere)beep(500,.25,'sawtooth',0,.04);if(isLocal(i))toast('Run!',1)}
+    else if(kd==='shake'&&s>=0&&s<7){beep(70,.7,'sawtooth',0,.12);toast(seekerHere?'The '+ROOMS[s].n.toLowerCase()+' shakes. Look for a wobble!':S+' shook the '+ROOMS[s].n.toLowerCase()+'!')}
     else if(kd==='room'&&isLocal(i)&&s>=0&&s<ITEMS.length)toast('There is no room to be '+an(ITEMS[s].n)+' here.')}
   if(ph==='wheel'){const n=Math.floor((wheelDeg()+36)/72);if(n!==lastTick){lastTick=n;beep(900,.04,'square',0,.04)}if(was.t>=1.3&&G.t<1.3)tune(523,659,784)}
   if(timed&&sec<=5&&sec>0&&was.sec!==sec)beep(660,.08);
