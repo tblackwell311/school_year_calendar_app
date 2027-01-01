@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Outbreak Escape</title>
 <meta name="claude:search" content="A two-player split-screen first-person survival game in 3D. Two survivors share one keyboard and mouse, chop trees and mine rocks and iron, craft swords and pickaxes, build walls and campfires, and fight zombies and monsters. Defeating monsters makes you stronger. Many zombie types, monsters and animals, traps, bows, spears and bats, abandoned houses and a shop to loot, rain, fog and thunderstorms. Design your own zombie colours, switch between first-person and top view, and build a rescue radio to escape by helicopter.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +64,16 @@ kbd{background:#2a3522;border:1px solid #44553a;border-bottom-width:3px;border-r
 .seg{display:inline-flex;border:1px solid #6a5a20;border-radius:9px;overflow:hidden}.seg button{font:700 14px "Chakra Petch",sans-serif;background:#2a2410;color:#ffe9a0;border:0;min-height:40px;padding:0 14px;cursor:pointer}.seg button+button{border-left:1px solid #6a5a20}.seg button.on{background:#ffd34d;color:#2a2410}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0;font-weight:700}
 .row label{display:flex;gap:6px;align-items:center}
+#touch{position:absolute;inset:0;pointer-events:none;display:none;user-select:none;-webkit-user-select:none}
+body.touch #touch{display:block}.touchonly{display:none}body.touch .touchonly{display:block}body.touch .stage{touch-action:none}
+.tp{position:absolute;top:0;bottom:0;left:0;width:50%}.tp.p2{left:50%}
+.stick{position:absolute;left:10px;bottom:12px;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+.knob{position:absolute;left:37px;top:37px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
+.tbtns{position:absolute;right:8px;bottom:12px;display:grid;grid-template-columns:repeat(2,56px);gap:6px;pointer-events:auto}
+.tsmall{position:absolute;left:10px;bottom:140px;display:grid;grid-template-columns:repeat(2,44px);gap:6px;pointer-events:auto}
+.tb{height:46px;border-radius:12px;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.35);color:#fff;font:700 12px "Chakra Petch",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
+.tsmall .tb{height:38px;font-size:11px}.tb.big{grid-column:span 2;height:60px;font-size:16px;background:rgba(232,105,46,.6)}.tb.down{background:rgba(255,255,255,.45);color:#111}
+.tpause{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:44px;height:34px;pointer-events:auto}
 footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
 </style></head><body>
 <div class="wrap">
@@ -82,6 +92,7 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
   <p class="msg" id="msg"></p>
   <div class="stage" id="stage">
     <canvas id="c"></canvas>
+    <div id="touch"><div class="tp p1" data-p="0"></div><div class="tp p2" data-p="1"></div><button class="tb tpause" data-tap="KeyP" type="button" aria-label="Pause">II</button></div>
     <div class="ov" id="ov"><div class="card">
       <h2 id="ovT">Outbreak Escape</h2>
       <p id="ovP" style="margin:0">Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands. Beat monsters to get stronger.</p>
@@ -95,6 +106,7 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
       </div>
       <label class="row" style="justify-content:center;margin:4px 0 8px"><input type="checkbox" id="pvp" checked style="width:20px;height:20px"> Players can hit each other (battle mode)</label>
       <button class="btn" id="go">Start</button>
+      <p class="touchonly" style="color:#9fe3ff;font-weight:700;margin:6px 0 0">On a phone or tablet: turn it sideways. Each player uses their own half of the screen: the circle to walk and turn, SWING to hit, and the other buttons to build, pick items and switch weapons.</p>
       <p style="color:var(--dim);font-size:14px;margin:6px 0 0"><kbd>P</kbd> pauses. Two players share one keyboard, so play on a computer.</p>
     </div></div>
   </div>
@@ -616,7 +628,7 @@ function use(p){
 }
 function breakTile(i){const t=map[i];map[i]=G;
   if(t===RADIO&&radio&&radio.i===i){radio=null;if(!heli){rescue=0;say('The radio was destroyed! Build another one.')}}}
-function hurt(p,d){if(p.god)return;p.hp-=d*.7;p.hit=.35;p.safe=0;if(p.hp<=0){p.hp=0;p.down=5;say(`${p.n} is down! Back in 5 seconds.`)}}
+function hurt(p,d){if(p.god)return;p.hp-=d*.7;p.hit=.35;p.safe=0;if(p.hp<=0){p.hp=0;p.down=15;say(`${p.n} is down! Back in 15 seconds.`)}}
 function pickType(m){const day=Math.floor(time/150)+1,nf=nightF();
   const tk=theme?theme.k:'zombie',ti=(day>1||nf>.5)?1.2:0;
   const W=tk==='spider'?(m?{bigspider:1}:{spider:1}):tk==='bird'?(m?{hawk:1}:{bird:3,crow:1}):tk==='monster'?(m?{brute:3,titan:ti*1.5}:{imp:1}):
@@ -645,7 +657,7 @@ function wormAI(e,dt){e.st=e.st||'under';e.hit=Math.max(0,e.hit-dt);e.cool=Math.
     else if(tgt&&!e.cool&&bd<200&&Math.random()<dt*2)tgt.shake=.25;return}
   if(e.st==='grab'){const p=e.tgt;if(!p||!alive(p)){if(p)p.grab=null;e.st='up';e.t=4;return}p.x=e.x;p.y=e.y;e.t-=dt;
     if(e.hp0-e.hp>=70){p.grab=null;e.st='up';e.t=6;e.cd=1.5;const a=p.a+Math.PI;move(p,Math.cos(a)*60,Math.sin(a)*60);toast(p,'You broke free from the worm!','#9fe3ff');say(`${p.n} fought back and escaped the giant worm!`);return}
-    if(e.t<=0){p.grab=null;p.hp=0;p.down=5;p.hit=0;say(`${p.n} was swallowed whole by a giant worm! Back in 5 seconds.`);e.st='under';e.cool=14;e.tgt=null}return}
+    if(e.t<=0){p.grab=null;p.hp=0;p.down=15;p.hit=0;say(`${p.n} was swallowed whole by a giant worm! Back in 15 seconds.`);e.st='under';e.cool=14;e.tgt=null}return}
   if(e.st==='up'){e.t-=dt;for(const p of players)if(alive(p)&&!p.grab&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+22&&e.cd<=0){hurt(p,e.dmg);e.cd=1.2;toast(p,'The worm bit you!','#ff9a8a')}
     if(e.t<=0){e.st='under';e.cool=7}}}
 
@@ -1030,7 +1042,7 @@ function draw(){
   if(state==='over'&&lostT>0){lostT-=1/60;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(40,0,0,.7)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#ff4a3a';ctx.textAlign='center';ctx.font='400 54px "Black Ops One",sans-serif';ctx.fillText('YOU BOTH DIED',VW/2,VH/2);ctx.fillStyle='#fff';ctx.font='700 18px "Chakra Petch",sans-serif';ctx.fillText('Going back to the start...',VW/2,VH/2+36)}
   if(paused&&state==='play'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='400 40px "Black Ops One",sans-serif';ctx.fillText('Paused (P)',VW/2,VH/2)}
 }
-function fit(){const w=stage.clientWidth;VW=w;VH=Math.round(clamp(Math.min(window.innerHeight-170,w*.55),340,800));stage.style.height=VH+'px';
+function fit(){const w=stage.clientWidth;VW=w;VH=Math.round(document.body.classList.contains('touch')?clamp(window.innerHeight-8,240,800):clamp(Math.min(window.innerHeight-170,w*.55),340,800));stage.style.height=VH+'px';
   dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 const ro=new ResizeObserver(fit);ro.observe(stage);window.addEventListener('resize',fit);fit();
 
@@ -1044,6 +1056,27 @@ addEventListener('keydown',e=>{if(state!=='play')return;if(GAMEKEYS.has(e.code))
   for(const p of players){if(p.k.wp.includes(e.code)){const own=WORDER.filter(k=>p.has[k]);p.hand=own[(own.indexOf(p.hand)+1)%own.length];p.wshow=1.6}if(p.k.use.includes(e.code))use(p);if(p.k.sw.includes(e.code))p.sel=(p.sel+1)%ITEMS.length}});
 addEventListener('keyup',e=>{KEYS[e.code]=false});
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false;if(state==='play')paused=true});
+/* ---------- touch controls ---------- */
+const TOUCHK=[{u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',swing:'KeyF',use:'KeyX',item:'KeyQ',wep:'KeyG',view:'KeyT',toon:'KeyE',up:'KeyR',dn:'KeyC'},
+  {u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',swing:'Slash',use:'Period',item:'Comma',wep:'KeyK',view:'KeyY',toon:'KeyL',up:'BracketRight',dn:'Quote'}];
+const keyEv=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
+function setupTouch(){document.body.classList.add('touch');fit()}
+for(const pad of document.querySelectorAll('.tp')){const K=TOUCHK[+pad.dataset.p];
+  pad.innerHTML=`<div class="stick"><div class="knob"></div></div>
+    <div class="tsmall"><button class="tb" data-hold="${K.up}" type="button">Look up</button><button class="tb" data-tap="${K.view}" type="button">View</button><button class="tb" data-hold="${K.dn}" type="button">Look down</button><button class="tb" data-tap="${K.toon}" type="button">Cartoon</button></div>
+    <div class="tbtns"><button class="tb big" data-hold="${K.swing}" type="button">SWING</button><button class="tb" data-tap="${K.use}" type="button">Build</button><button class="tb" data-tap="${K.item}" type="button">Item</button><button class="tb" data-tap="${K.wep}" type="button" style="grid-column:span 2">Weapon</button></div>`;
+  const st=pad.querySelector('.stick'),kn=pad.querySelector('.knob');let sid=null;
+  const setStick=(dx,dy)=>{KEYS[K.u]=dy<-.3;KEYS[K.d]=dy>.45;KEYS[K.l]=dx<-.35;KEYS[K.r]=dx>.35;kn.style.transform=`translate(${dx*38}px,${dy*38}px)`};
+  const mv=e=>{const b=st.getBoundingClientRect();let dx=(e.clientX-b.left-b.width/2)/(b.width/2),dy=(e.clientY-b.top-b.height/2)/(b.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}setStick(dx,dy)};
+  st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;st.setPointerCapture(sid);mv(e)});
+  st.addEventListener('pointermove',e=>{if(e.pointerId===sid)mv(e)});
+  for(const ev of['pointerup','pointercancel'])st.addEventListener(ev,e=>{if(e.pointerId===sid){sid=null;setStick(0,0)}})}
+for(const b of document.querySelectorAll('#touch .tb')){
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('down');if(b.dataset.hold){b.setPointerCapture(e.pointerId);keyEv('keydown',b.dataset.hold)}else{keyEv('keydown',b.dataset.tap);keyEv('keyup',b.dataset.tap)}});
+  for(const ev of['pointerup','pointercancel'])b.addEventListener(ev,()=>{b.classList.remove('down');if(b.dataset.hold)keyEv('keyup',b.dataset.hold)});
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
+if(matchMedia('(pointer: coarse)').matches||'ontouchstart' in window)setupTouch();
+addEventListener('touchstart',()=>{if(!document.body.classList.contains('touch'))setupTouch()},{once:true,passive:true});
 cv.addEventListener('pointerdown',e=>{if(state!=='play'||paused)return;e.preventDefault();const r=cv.getBoundingClientRect();act(players[e.clientX-r.left<r.width/2?0:1])});
 let wRot=0,spinning=false;
 function drawWheel(){const c=$('mwc'),g=c.getContext('2d'),n=THEMES.length,R0=118;g.clearRect(0,0,240,240);g.save();g.translate(120,120);g.rotate(wRot);
@@ -1058,7 +1091,7 @@ function spinWheel(done){if(spinning||theme)return;spinning=true;const sb=$('mwS
     $('mwRes').innerHTML=`The wheel picked <b style="color:${theme.c}">${theme.n}</b>!`;if(done)setTimeout(done,600)};requestAnimationFrame(step)}
 drawWheel();
 $('mwSpin').onclick=()=>spinWheel();
-$('go').onclick=()=>{$('go').blur();if(!theme)spinWheel(start);else start()};
+$('go').onclick=()=>{$('go').blur();if(document.body.classList.contains('touch'))stage.scrollIntoView({block:'start',behavior:'smooth'});if(!theme)spinWheel(start);else start()};
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='play'&&!paused)update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
