@@ -74,8 +74,16 @@ body.touch #touch{display:block}.touchonly{display:none}body.touch .touchonly{di
 .tb{height:46px;border-radius:12px;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.35);color:#fff;font:700 12px "Chakra Petch",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
 .tsmall .tb{height:38px;font-size:11px}.tb.big{grid-column:span 2;height:60px;font-size:16px;background:rgba(232,105,46,.6)}.tb.down{background:rgba(255,255,255,.45);color:#111}
 .tpause{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:44px;height:34px;pointer-events:auto}
+#dev{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(6,10,5,.96);padding:16px}
+#dev .box{max-width:560px;text-align:center}#dev h2{font-family:"Black Ops One",sans-serif;color:var(--accent,#e8692e);font-size:30px;margin:0 0 8px}
+#dev .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#dev button{font:700 20px "Chakra Petch",sans-serif;padding:18px 22px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:#1c2a17;color:#fff;min-width:130px;cursor:pointer}
+#dev button span{display:block;font-size:40px}#dev button:hover{background:#e8692e}
 footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
 </style></head><body>
+<div id="dev"><div class="box"><h2>Outbreak Escape</h2><p style="font-size:20px;margin:0">What are you playing on?</p>
+  <div class="row"><button type="button" data-dev="computer"><span>💻</span>Computer</button><button type="button" data-dev="ipad"><span style="font-size:52px;line-height:40px">📱</span>iPad</button><button type="button" data-dev="phone"><span style="font-size:30px;line-height:40px">📱</span>Phone</button></div>
+  <p style="color:var(--dim);font-size:14px;margin-top:16px">iPad and phone get touch controls. Computer uses the keyboard.</p></div></div>
 <div class="wrap">
   <div class="top">
     <h1>Outbreak Escape</h1>
@@ -94,6 +102,7 @@ footer{margin-top:16px;text-align:center;color:var(--dim);font-size:14px}
     <canvas id="c"></canvas>
     <div id="touch"><div class="tp p1" data-p="0"></div><div class="tp p2" data-p="1"></div><button class="tb tpause" data-tap="KeyP" type="button" aria-label="Pause">II</button></div>
     <div class="ov" id="ov"><div class="card">
+      <p style="margin:0 0 6px;color:var(--dim);font-size:14px">Playing on: <b id="devname">?</b> · <a href="#" id="devchg" style="color:#9fe3ff">change</a></p>
       <h2 id="ovT">Outbreak Escape</h2>
       <p id="ovP" style="margin:0">Gather supplies, build a base, craft a rescue radio and hold on until the helicopter lands. Beat monsters to get stronger.</p>
       <p class="kid" style="margin:4px 0 0">Remember: zombies and monsters aren't real. Except the ones under your bed.</p>
@@ -1075,8 +1084,9 @@ for(const b of document.querySelectorAll('#touch .tb')){
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('down');if(b.dataset.hold){b.setPointerCapture(e.pointerId);keyEv('keydown',b.dataset.hold)}else{keyEv('keydown',b.dataset.tap);keyEv('keyup',b.dataset.tap)}});
   for(const ev of['pointerup','pointercancel'])b.addEventListener(ev,()=>{b.classList.remove('down');if(b.dataset.hold)keyEv('keyup',b.dataset.hold)});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
-if(matchMedia('(pointer: coarse)').matches||'ontouchstart' in window)setupTouch();
-addEventListener('touchstart',()=>{if(!document.body.classList.contains('touch'))setupTouch()},{once:true,passive:true});
+function setDevice(d){const t=d!=='computer';document.body.classList.toggle('touch',t);$('dev').style.display='none';$('devname').textContent=d==='ipad'?'iPad':d==='phone'?'Phone':'Computer';fit()}
+for(const b of document.querySelectorAll('#dev [data-dev]'))b.onclick=()=>setDevice(b.dataset.dev);
+$('devchg').onclick=e=>{e.preventDefault();$('dev').style.display='grid'};
 cv.addEventListener('pointerdown',e=>{if(state!=='play'||paused)return;e.preventDefault();const r=cv.getBoundingClientRect();act(players[e.clientX-r.left<r.width/2?0:1])});
 let wRot=0,spinning=false;
 function drawWheel(){const c=$('mwc'),g=c.getContext('2d'),n=THEMES.length,R0=118;g.clearRect(0,0,240,240);g.save();g.translate(120,120);g.rotate(wRot);
