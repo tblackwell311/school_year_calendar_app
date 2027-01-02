@@ -10,12 +10,16 @@ video{width:100%;max-width:1000px;border-radius:14px;border:3px solid #e8692e;bo
 ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px;margin:20px 0}
 li{background:#1c2a17;border:1px solid #3a4d30;border-radius:999px;padding:8px 16px;font-weight:700}
 .big{font-family:"Black Ops One",sans-serif;font-size:clamp(26px,5vw,44px);color:#ffd36b;text-align:center;margin:10px 0 4px;text-shadow:0 4px 0 #000}
+#snd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 24px "Chakra Petch",sans-serif;padding:16px 26px;border-radius:999px;border:3px solid #fff;background:#e8692e;color:#fff;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .rem{color:#c9c2b2;text-align:center;margin-top:8px}
 </style></head><body>
 <h1>OUTBREAK ESCAPE</h1>
 <p class="tag">The 2-player monster survival game</p>
-<video src="outbreak-ad.mp4" poster="poster.jpg" controls autoplay muted loop playsinline></video>
+<div style="position:relative;width:100%;max-width:1000px"><video id="v" src="outbreak-ad.mp4" poster="poster.jpg" controls autoplay muted loop playsinline></video>
+<button id="snd" type="button">🔊 Tap for sound</button></div>
 <ul><li>🧟 Zombies</li><li>🕷️ Giant spiders</li><li>🦅 Giant hawks</li><li>👹 Huge monsters</li><li>🪱 Giant worms</li><li>🎡 Monster wheel</li><li>🛏️ Beds and sheep</li><li>🏔️ The Unknown Regions</li><li>👫 2-player split screen</li><li>📱 Works on phone and iPad</li></ul>
 <p class="big">Come on down to this fun game!</p>
 <p class="rem">Remember: zombies and monsters aren't real. Except the ones under your bed.</p>
+<script>const v=document.getElementById('v'),b=document.getElementById('snd');
+b.onclick=()=>{v.muted=false;v.currentTime=0;v.play();b.remove()};v.addEventListener('volumechange',()=>{if(!v.muted)b.remove()});</script>
 </body></html>
